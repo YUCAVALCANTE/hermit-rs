@@ -55,4 +55,4 @@ grant execute on function public.apagar_minha_conta() to authenticated;
 ------------------------------------------------------------------------------------------
 alter table public.eventos drop constraint if exists eventos_jogo_check;
 alter table public.eventos drop constraint if exists eventos_jogo;
-alter table public.eventos add constraint eventos_jogo_check check (jogo in ('py', 'web', 'rs'));
+alter table public.eventos add constraint eventos_jogo check (jogo in ('py', 'web', 'rs'));
