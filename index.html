@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://play.rust-lang.org https://mssudkzjvzbbdnlwnxso.supabase.co wss://mssudkzjvzbbdnlwnxso.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Hermit.rs · Code Fauna</title>
+<meta name="description" content="Aprenda Rust do zero consertando as máquinas da estação Nacre com o Hermit. Gratuito e open source, parte da Code Fauna.">
+<link rel="icon" href="img/icone.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/hermit.css">
+</head>
+<body>
+<a class="pular" href="#principal" id="pular">Pular para o conteúdo</a>
+<header class="topo">
+  <div class="topo-int">
+    <a class="voltar-cf" href="/code-fauna/" id="voltar-cf"><span aria-hidden="true">&lt;</span> <span class="vt">Code Fauna</span><span class="so-leitor" id="voltar-leitor"> (voltar ao ecossistema)</span></a>
+    <button class="marca" type="button" id="marca" aria-label="Hermit.rs, ir para o mapa">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><use href="img/icone.svg#i"/></svg>
+      <span><strong>Hermit.rs</strong><small id="marca-sub">estação Nacre</small></span>
+    </button>
+    <span class="xp-topo" id="xp-topo" aria-live="off"></span>
+    <button class="b-icone" type="button" id="b-conta" aria-haspopup="dialog"></button>
+    <button class="b-icone" type="button" id="b-ajustes" aria-expanded="false" aria-controls="menu-ajustes"></button>
+    <div class="menu-ajustes" id="menu-ajustes" hidden></div>
+  </div>
+</header>
+<main id="principal" tabindex="-1"></main>
+<footer class="rodape">
+  <div class="rodape-int">
+    <span id="rodape-texto">Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
+    <nav id="rodape-nav" aria-label="Rodapé"></nav>
+  </div>
+</footer>
+<div id="modal-raiz"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="so-leitor" id="anuncio" aria-live="polite"></div>
+<script src="js/dados.js"></script>
+<script src="js/textos.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/arte.js"></script>
+<script src="js/nuvem.js"></script>
+<script src="js/jogo.js"></script>
+</body>
+</html>
