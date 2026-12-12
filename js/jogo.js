@@ -25,7 +25,7 @@
     return {
       v: 1, idioma: b.idioma || 'pt',
       som: b.som !== undefined ? b.som : true, escala: b.escala || 1, movimento: b.movimento || 'normal',
-      livre: false, feitas: {}, codigo: {}, consentiu: false, bemvindo: false, convite: 0, ultimaVisita: 0, ultimaMissao: '',
+      livre: false, feitas: {}, codigo: {}, certificado: null, consentiu: false, bemvindo: false, convite: 0, ultimaVisita: 0, ultimaMissao: '',
       revisao: {}, dias: {}, meta: 0, inicio: 0, ocultas: [], nomeCertificado: '', concluidoEm: 0
     };
   }
@@ -585,7 +585,8 @@
     const data = new Date(S.concluidoEm || Date.now()).toLocaleDateString(S.idioma === 'en' ? 'en-US' : 'pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
     const horas = Math.round(MISSOES.reduce((a, x) => a + minutos(x), 0) / 60);
     h += '<div class="form-certificado nao-imprimir"><label for="nome-cert">' + t('seuNome') + '</label><input id="nome-cert" type="text" maxlength="80" autocomplete="name" value="' + esc(S.nomeCertificado || '') + '">' +
-      '<p class="pequeno">' + t('nomeLocal') + '</p><div class="linha-botoes"><button type="button" class="b-pri" data-acao="imprimir">' + t('imprimir') + '</button></div></div>';
+      '<p class="pequeno">' + t('nomeLocal') + '</p><div class="linha-botoes"><button type="button" class="b-pri" data-acao="imprimir">' + t('imprimir') + '</button></div>' +
+      '<section class="cert-validacao" aria-labelledby="cert-val-t"><h2 id="cert-val-t">' + t('certValTitulo') + '</h2><div id="cert-val"></div><p id="cert-status" class="pequeno" role="status" aria-live="polite"></p></section></div>';
     h += '<article class="certificado" aria-labelledby="cert-t"><div class="cert-borda">' +
       '<div class="cert-topo">' + A.hermit({ estado: 'feliz', pecas: pecasVisiveis() }) + '<p class="cert-marca">Hermit.rs · Code Fauna</p></div>' +
       '<h1 id="cert-t">' + t('certificadoTitulo') + '</h1><p>' + t('certificaQue') + '</p>' +
@@ -593,10 +594,62 @@
       '<p>' + t('certificadoTexto')(total, MUNDOS.length, horas) + '</p>' +
       '<p class="cert-temas">' + MUNDOS.map((m) => esc(tr(m.tema))).join(' · ') + '</p>' +
       '<div class="cert-rodape"><span>' + t('concluidoEm') + ' ' + esc(data) + '</span><span>' + xpTotal() + ' XP · ' + nSelos() + '/' + MUNDOS.length + ' ' + t('nSelos') + '</span></div>' +
+      '<div id="cert-cod"></div>' +
       '<p class="cert-aviso">' + t('certificadoAviso') + '</p></div></article>';
     main.innerHTML = h;
+    pintarValidacao();
     const campo = $('#nome-cert');
-    campo.addEventListener('input', () => { S.nomeCertificado = campo.value; $('#cert-nome').textContent = campo.value || t('nomeVazio'); salvarDepois(); });
+    campo.addEventListener('input', () => { S.nomeCertificado = campo.value; $('#cert-nome').textContent = campo.value || t('nomeVazio'); salvarDepois(); pintarValidacao(); });
+  }
+
+  // Código de validação: só vale se o nome impresso for o mesmo que foi emitido pela conta.
+  function certificadoValido() {
+    const c = S.certificado;
+    return c && c.codigo && c.nome === (S.nomeCertificado || '').trim() ? c : null;
+  }
+  function pintarValidacao() {
+    const val = $('#cert-val'), cod = $('#cert-cod');
+    if (!val || !cod) return;
+    const c = certificadoValido();
+    const CF = window.CodeFaunaCertificado;
+    if (c) {
+      val.innerHTML = '<p>' + t('certValOk') + ' <code class="cert-cod-texto">' + esc(c.codigo) + '</code></p>' +
+        '<p class="pequeno"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + t('certValAbrir') + '</a></p>';
+      const qr = CF ? CF.qrSvg(c.codigo, { alt: t('certQrAlt')(c.codigo) }) : '';
+      cod.innerHTML = '<div class="cert-validar">' + (qr ? '<div class="cert-qr">' + qr + '</div>' : '') +
+        '<div><p class="cert-codigo">' + esc(c.codigo) + '</p><p class="cert-confira">' + t('certConfira') + '</p></div></div>';
+      return;
+    }
+    let h = '';
+    if (S.certificado && S.certificado.codigo) h += '<p class="pequeno">' + t('certValNomeMudou') + '</p>';
+    if (NUVEM.logado) {
+      h += '<p>' + t('certValExplica') + '</p><div class="linha-botoes"><button type="button" class="b-sec" data-acao="emitir-cert">' + t('certValEmitir') + '</button></div>';
+    } else {
+      h += '<p>' + t('certValEntrar') + '</p>' + botoesLogin();
+    }
+    val.innerHTML = h;
+    cod.innerHTML = '<p class="cert-sem-codigo">' + t('certSemCodigo') + '</p>';
+  }
+  async function emitirCert(el) {
+    const st = $('#cert-status');
+    const nome = (S.nomeCertificado || '').trim();
+    if (nome.length < 2) { st.textContent = t('certErro').nome_invalido; $('#nome-cert').focus(); return; }
+    el.disabled = true;
+    st.textContent = t('certEmitindo');
+    try {
+      const c = await NUVEM.emitirCertificado(nome);
+      S.certificado = { codigo: c.codigo, nome: c.nome, url: c.url, emitido_em: c.emitido_em };
+      S.nomeCertificado = c.nome;
+      salvar();
+      SOM.tocar('sucesso');
+      METRICAS.ev('nivel', { detalhe: 'certificado:emitido' });
+      pintarValidacao();
+      $('#cert-status').textContent = t('certPronto');
+    } catch (e) {
+      el.disabled = false;
+      const m = (e && e.motivo) || 'rede';
+      st.textContent = m === 'curso_incompleto' && e.minimo ? t('certFaltaConta')(e.minimo - (e.feitos || 0)) : (t('certErro')[m] || t('certErro').rede);
+    }
   }
 
   // ---------- Setor ----------
@@ -1085,6 +1138,7 @@
     concha() { if (modalAtual) { modalAtual = null; $('#modal-raiz').innerHTML = ''; } ir('#/concha'); },
     certificado() { ir('#/certificado'); },
     imprimir() { SOM.tocar('sucesso'); window.print(); },
+    'emitir-cert'(el) { emitirCert(el); },
     peca(el) {
       const k = el.dataset.v;
       const i = S.ocultas.indexOf(k);
@@ -1186,6 +1240,7 @@
     'apagar-conta'() { if (NUVEM.logado) abrirModal('apagar'); },
     async 'apagar-sim'() {
       const ok = await NUVEM.apagarConta();
+      if (ok) { S.certificado = null; salvar(); }
       fecharModal();
       toast(ok ? t('apagada') : t('apagarErro'));
     },

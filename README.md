@@ -26,7 +26,7 @@ São 71 missões de quatro tipos:
 
 Cada pergunta de uma missão feita entra numa revisão espaçada: o **treino de 3 minutos** traz de volta as perguntas em 1, 3, 7, 15 e 30 dias (errar traz de volta no dia seguinte). A meta diária é opcional, e a sequência de dias aceita um dia de folga. Quem já programa pode fazer um **diagnóstico rápido**, que abre os setores até o primeiro erro sem marcar nada como feito.
 
-Cada setor completo dá uma peça para a **concha do Hermit** (só enfeite, dá para escolher o que aparece). Quem conclui todas as missões emite um **certificado de conclusão** no próprio navegador, com o nome guardado só no aparelho, para imprimir ou salvar em PDF.
+Cada setor completo dá uma peça para a **concha do Hermit** (só enfeite, dá para escolher o que aparece). Quem conclui todas as missões emite um **certificado de conclusão** para imprimir ou salvar em PDF. Quem está logado na conta Code Fauna pode emiti-lo com **código de validação e QR code**: o banco confere o progresso salvo na conta antes de emitir, e qualquer pessoa confere o código em [yucavalcante.com/code-fauna/validar/](https://yucavalcante.com/code-fauna/validar/). As peças comuns (`/code-fauna/js/certificado.js` e o gerador de QR code) vêm do repositório da coleção; o guia é o `docs/certificados.md` de lá. Sem login, o certificado continua saindo, mas sem código.
 
 Não há vidas nem cronômetro. As pistas têm três níveis e uma solução aparece depois da primeira tentativa. O selo de um setor vem quando todas as missões estão feitas e as transferências certas. Quem já programa pode abrir todos os setores de uma vez.
 

@@ -43,13 +43,40 @@ window.supabase = { createClient() {
       signOut: async () => {}
     },
     from() { return tab; },
-    rpc: async () => ({ error: null })
+    rpc: async (nome, p) => {
+      if (nome !== 'emitir_certificado') return { error: null };
+      // Como o banco: só emite se o progresso salvo na conta tiver as 71 missões.
+      const feitos = window.__upsert ? Object.keys(window.__upsert.dados.feitas || {}).length : 0;
+      if (feitos < 71) return { data: null, error: { message: 'curso_incompleto', details: JSON.stringify({ feitos, minimo: 71 }) } };
+      return { data: { codigo: 'CF-HRS-7K3Q-92XM', nome: p.p_nome.trim(), jogo: 'rs', curso_pt: 'Hermit.rs', curso_en: 'Hermit.rs', emitido_em: '2026-12-12T15:00:00Z', url: 'https://yucavalcante.com/code-fauna/validar/?c=CF-HRS-7K3Q-92XM' }, error: null };
+    }
   };
 } };`;
+
+// Peças comuns do hub (/code-fauna/js/), que não existem neste repositório.
+// O ajudante falso segue a mesma interface do js/certificado.js do hub.
+const CERTIFICADO_FALSO = `
+window.CodeFaunaCertificado = {
+  async emitir(sb, jogo, nome) {
+    const r = await sb.rpc('emitir_certificado', { p_jogo: jogo, p_nome: nome });
+    if (r.error) {
+      const e = Object.assign(new Error(r.error.message), { motivo: r.error.message });
+      try { Object.assign(e, JSON.parse(r.error.details)); } catch (x) {}
+      throw e;
+    }
+    return r.data;
+  },
+  qrSvg(codigo, o) { return '<svg role="img" aria-label="' + ((o && o.alt) || codigo) + '" viewBox="0 0 10 10"><rect width="10" height="10" fill="#000"/></svg>'; }
+};`;
+async function pecasDoHub(ctx) {
+  await ctx.route('**/code-fauna/js/vendor/qrcode.js', (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
+  await ctx.route('**/code-fauna/js/certificado.js', (r) => r.fulfill({ contentType: 'text/javascript', body: CERTIFICADO_FALSO }));
+}
 
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+  await pecasDoHub(ctx);
   const erros = [];
   const page = await ctx.newPage();
   page.on('pageerror', (e) => erros.push('pageerror: ' + e.message));
@@ -213,6 +240,7 @@ window.supabase = { createClient() {
 
   // 4d. Diagnóstico para quem já programa (navegador novo, sem progresso)
   const ctx2 = await browser.newContext();
+  await pecasDoHub(ctx2);
   await ctx2.addInitScript(() => { localStorage.setItem('hermit-rs-v1', JSON.stringify({ v: 1, idioma: 'pt', bemvindo: true, feitas: {}, codigo: {} })); });
   await ctx2.route('https://cdn.jsdelivr.net/**', (r) => r.abort());
   const p2 = await ctx2.newPage();
@@ -239,6 +267,7 @@ window.supabase = { createClient() {
 
   // 4e. Concha modular e certificado (curso inteiro concluído)
   const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await pecasDoHub(ctx3);
   await ctx3.route('https://cdn.jsdelivr.net/**', (r) => r.abort());
   const p3 = await ctx3.newPage();
   await p3.goto(URL_BASE + '#/');
@@ -260,8 +289,47 @@ window.supabase = { createClient() {
   await p3.waitForSelector('#nome-cert');
   await p3.fill('#nome-cert', 'Pessoa de Teste');
   ok((await p3.textContent('#cert-nome')) === 'Pessoa de Teste' && /71 missões/.test(await p3.textContent('.certificado')), 'certificado com nome e as 71 missões');
+  ok(await p3.$('.cert-sem-codigo') && !(await p3.$('.cert-codigo')) && /Entre com a sua conta/.test(await p3.textContent('#cert-val')), 'sem login: certificado sem código e convite para entrar');
   if (CAPTURAS) await p3.screenshot({ path: path.join(CAPTURAS, '15-certificado.png'), fullPage: true });
   await ctx3.close();
+
+  // 4f. Certificado com código de validação (logado, curso concluído)
+  const ctx4 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await pecasDoHub(ctx4);
+  await ctx4.addInitScript(SUPABASE_FALSO);
+  await ctx4.route('https://mssudkzjvzbbdnlwnxso.supabase.co/auth/v1/settings', (r) => r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify({ external: { google: true, github: true, azure: true } }) }));
+  const p4 = await ctx4.newPage();
+  const erros4 = [];
+  p4.on('pageerror', (e) => erros4.push(e.message));
+  await p4.goto(URL_BASE + '#/');
+  await p4.evaluate(() => {
+    const feitas = {};
+    window.HERMIT_DADOS.mundos.forEach((m) => m.missoes.forEach((x) => { feitas[x.id] = { xp: x.xp, transf: true }; }));
+    localStorage.setItem('teste-sessao', '1');
+    localStorage.setItem('sb-teste-auth-token', '1');
+    localStorage.setItem('hermit-rs-v1', JSON.stringify({ v: 1, idioma: 'pt', bemvindo: true, consentiu: true, feitas, codigo: {}, concluidoEm: Date.UTC(2026, 11, 12, 15) }));
+  });
+  await p4.goto(URL_BASE + '#/certificado');
+  await p4.reload();
+  await p4.waitForSelector('[data-acao="emitir-cert"]');
+  await p4.fill('#nome-cert', 'A');
+  await p4.click('[data-acao="emitir-cert"]');
+  ok(/2 a 80/.test(await p4.textContent('#cert-status')), 'nome curto não emite');
+  await p4.fill('#nome-cert', 'Pessoa de Teste ');
+  await p4.click('[data-acao="emitir-cert"]');
+  await p4.waitForSelector('.cert-codigo');
+  ok((await p4.textContent('.cert-codigo')) === 'CF-HRS-7K3Q-92XM' && !!(await p4.$('.cert-qr svg')) && /code-fauna[/]validar/.test(await p4.textContent('.cert-confira')), 'certificado emitido com código, QR code e endereço do validador');
+  ok(await p4.evaluate(() => Object.keys(window.__upsert.dados.feitas).length === 71), 'progresso enviado à conta antes de emitir');
+  await p4.fill('#nome-cert', 'Outra Pessoa');
+  ok(!(await p4.$('.cert-codigo')) && /nome mudou/.test(await p4.textContent('#cert-val')), 'nome trocado esconde o código até emitir de novo');
+  await p4.fill('#nome-cert', 'Pessoa de Teste');
+  ok(!!(await p4.$('.cert-codigo')), 'voltando ao nome emitido, o código reaparece');
+  await p4.reload();
+  await p4.waitForSelector('.cert-codigo');
+  ok(true, 'código continua no certificado depois de recarregar');
+  if (CAPTURAS) await p4.screenshot({ path: path.join(CAPTURAS, '16-certificado-validado.png'), fullPage: true });
+  ok(erros4.length === 0, 'sem erros na emissão' + (erros4.length ? ': ' + erros4.join(' / ') : ''));
+  await ctx4.close();
 
   // 5. Celular
   await page.setViewportSize({ width: 390, height: 844 });
