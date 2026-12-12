@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Funções e testes em Rust: aula grátis com exercícios · Hermit.rs</title>
+<meta name="description" content="Funções e testes em Rust, grátis e em português: Uma função é uma rotina com nome. Ela recebe valores (parâmetros, entre parênteses, cada um com seu…">
+<link rel="canonical" href="https://yucavalcante.com/hermit-rs/setores/machinery/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Funções e testes em Rust: aula grátis com exercícios · Hermit.rs">
+<meta property="og:description" content="Funções e testes em Rust, grátis e em português: Uma função é uma rotina com nome. Ela recebe valores (parâmetros, entre parênteses, cada um com seu…">
+<meta property="og:url" content="https://yucavalcante.com/hermit-rs/setores/machinery/">
+<meta property="og:image" content="https://yucavalcante.com/hermit-rs/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/hermit.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-int">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="../../img/icone.svg#i"/></svg><span><strong>Hermit.rs</strong><small>curso de Rust grátis</small></span></a>
+  </div>
+</header>
+<main id="principal" class="pagina-setor">
+  <article>
+    <p class="sobre">Setor 03 de 12 · Machinery</p>
+    <h1>Funções e testes em Rust: aula grátis com exercícios</h1>
+    <p class="lead">Funções, retorno, escopo e testes iniciais. Esta é a parte de leitura do setor; no jogo, você pratica com perguntas, exercícios de completar e reparos conferidos pelo compilador do Rust.</p>
+    <p class="linha-botoes"><a class="b-pri" href="../../#/ir/machinery">Jogar este setor</a><a class="b-sec" href="../../#/">Começar do zero</a></p>
+    <section>
+      <h2>Funções: rotinas reutilizáveis</h2>
+      <p>Uma função é uma rotina com nome. Ela recebe valores (parâmetros, entre parênteses, cada um com seu tipo) e pode devolver um resultado, cujo tipo vem depois da seta -&gt;. A última expressão, sem ponto e vírgula, é o que ela devolve.</p>
+      <pre class="codigo"><code>fn dobro(valor: u32) -&gt; u32 {
+    valor * 2
+}
+
+fn main() {
+    let resultado = dobro(21);
+    println!(&quot;Dobro de 21: {resultado}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Dobro de 21: 42</pre></div>
+      <p>Escopo é onde uma variável existe. Uma variável criada dentro de um bloco { } some quando o bloco termina. A de fora continua valendo.</p>
+      <pre class="codigo"><code>fn main() {
+    let externo = 10;
+    {
+        let interno = 5;
+        println!(&quot;Dentro do bloco: {externo} e {interno}&quot;);
+    }
+    println!(&quot;Fora do bloco: {externo}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Dentro do bloco: 10 e 5
+Fora do bloco: 10</pre></div>
+    </section>
+    <section>
+      <h2>Testes: provar que funciona</h2>
+      <p>Um teste confere se o código faz o que deveria. assert_eq!(a, b) compara dois valores: se forem iguais, segue; se forem diferentes, o programa para na hora e mostra os dois. É assim que verifico cada reparo da estação, com testes escondidos.</p>
+      <pre class="codigo"><code>fn dobro(valor: u32) -&gt; u32 {
+    valor * 2
+}
+
+fn main() {
+    assert_eq!(dobro(2), 4);
+    assert_eq!(dobro(10), 20);
+    println!(&quot;Todos os testes passaram.&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Todos os testes passaram.</pre></div>
+      <p>Em projetos de verdade, os testes ficam em funções marcadas com #[test] e rodam com cargo test. A ideia é a mesma: escrever o resultado esperado antes de confiar no código.</p>
+    </section>
+    <section>
+      <h2>Missões do setor</h2>
+      <ol>
+      <li>Lição: Funções: rotinas reutilizáveis</li>
+      <li>Reparo: Rotina de calibragem</li>
+      <li>Reparo: O ajuste que sumiu</li>
+      <li>Lição: Testes: provar que funciona</li>
+      <li>Desafio: Desafio: a média dos sensores</li>
+      </ol>
+      <p class="linha-botoes"><a class="b-pri" href="../../#/ir/machinery">Jogar este setor</a></p>
+    </section>
+    <nav class="nav-setores" aria-label="Outros setores"><a href="../control/">&lt; Setor 02 · Control</a><a href="../ownership/">Setor 04 · Ownership &gt;</a></nav>
+  </article>
+</main>
+<footer class="rodape">
+  <div class="rodape-int">
+    <span>Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
+    <nav aria-label="Rodapé"><a href="../../privacidade.html">Privacidade</a><a href="https://github.com/YUCAVALCANTE/hermit-rs" rel="noopener">Código-fonte</a></nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Structs, enums e match em Rust: aula grátis com exercícios · Hermit.rs</title>
+<meta name="description" content="Structs, enums e match em Rust, grátis e em português: struct agrupa dados com nomes: um Modulo tem nome e carga. impl acrescenta métodos. &amp;self quer…">
+<link rel="canonical" href="https://yucavalcante.com/hermit-rs/setores/assembly/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Structs, enums e match em Rust: aula grátis com exercícios · Hermit.rs">
+<meta property="og:description" content="Structs, enums e match em Rust, grátis e em português: struct agrupa dados com nomes: um Modulo tem nome e carga. impl acrescenta métodos. &amp;self quer…">
+<meta property="og:url" content="https://yucavalcante.com/hermit-rs/setores/assembly/">
+<meta property="og:image" content="https://yucavalcante.com/hermit-rs/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/hermit.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-int">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="../../img/icone.svg#i"/></svg><span><strong>Hermit.rs</strong><small>curso de Rust grátis</small></span></a>
+  </div>
+</header>
+<main id="principal" class="pagina-setor">
+  <article>
+    <p class="sobre">Setor 07 de 12 · Assembly</p>
+    <h1>Structs, enums e match em Rust: aula grátis com exercícios</h1>
+    <p class="lead">Structs, enums, métodos, match e coleções. Esta é a parte de leitura do setor; no jogo, você pratica com perguntas, exercícios de completar e reparos conferidos pelo compilador do Rust.</p>
+    <p class="linha-botoes"><a class="b-pri" href="../../#/ir/assembly">Jogar este setor</a><a class="b-sec" href="../../#/">Começar do zero</a></p>
+    <section>
+      <h2>Montar com struct e enum</h2>
+      <p>struct agrupa dados com nomes: um Modulo tem nome e carga. impl acrescenta métodos. &amp;self quer dizer que o método só olha o módulo.</p>
+      <pre class="codigo"><code>struct Modulo {
+    nome: String,
+    carga: u32,
+}
+
+impl Modulo {
+    fn descrever(&amp;self) -&gt; String {
+        format!(&quot;{} com carga {}&quot;, self.nome, self.carga)
+    }
+}
+
+fn main() {
+    let m = Modulo { nome: String::from(&quot;Gerador&quot;), carga: 60 };
+    println!(&quot;{}&quot;, m.descrever());
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Gerador com carga 60</pre></div>
+      <p>enum lista as formas possíveis de algo: um Estado é Desligado OU Ligado. match escolhe o que fazer em cada caso, e o compilador exige que todos os casos sejam tratados.</p>
+      <pre class="codigo"><code>enum Estado {
+    Desligado,
+    Ligado,
+}
+
+fn painel(estado: Estado) -&gt; &amp;&#x27;static str {
+    match estado {
+        Estado::Desligado =&gt; &quot;luz apagada&quot;,
+        Estado::Ligado =&gt; &quot;luz acesa&quot;,
+    }
+}
+
+fn main() {
+    println!(&quot;{}&quot;, painel(Estado::Ligado));
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>luz acesa</pre></div>
+      <p>Duas coleções do dia a dia: Vec, uma lista que cresce com push, e String, texto que cresce com push_str. As duas são donas da sua memória.</p>
+      <pre class="codigo"><code>fn main() {
+    let mut caixas: Vec&lt;u32&gt; = Vec::new();
+    caixas.push(3);
+    caixas.push(8);
+    let mut etiqueta = String::from(&quot;Setor&quot;);
+    etiqueta.push_str(&quot; B&quot;);
+    println!(&quot;{etiqueta}: {:?}&quot;, caixas);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Setor B: [3, 8]</pre></div>
+    </section>
+    <section>
+      <h2>match passo a passo</h2>
+      <p>match compara um valor com vários padrões, de cima para baixo, e usa o primeiro que combinar. O _ combina com qualquer coisa: é o &quot;senão&quot;.</p>
+      <pre class="codigo"><code>fn main() {
+    let codigo = 2;
+    let nome = match codigo {
+        1 =&gt; &quot;bomba&quot;,
+        2 =&gt; &quot;válvula&quot;,
+        _ =&gt; &quot;desconhecido&quot;,
+    };
+    println!(&quot;peça: {nome}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>peça: válvula</pre></div>
+      <p>Uma variante de enum pode carregar dados, como Temperatura(31). No match, você dá um nome a esse dado, g por exemplo, e usa do lado direito da seta.</p>
+      <pre class="codigo"><code>enum Leitura {
+    Temperatura(i32),
+    Pressao(i32),
+    Desligado,
+}
+
+fn mostrar(l: Leitura) {
+    match l {
+        Leitura::Temperatura(g) =&gt; println!(&quot;temperatura: {g} graus&quot;),
+        Leitura::Pressao(p) =&gt; println!(&quot;pressão: {p} bar&quot;),
+        Leitura::Desligado =&gt; println!(&quot;sensor desligado&quot;),
+    }
+}
+
+fn main() {
+    mostrar(Leitura::Temperatura(31));
+    mostrar(Leitura::Pressao(2));
+    mostrar(Leitura::Desligado);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>temperatura: 31 graus
+pressão: 2 bar
+sensor desligado</pre></div>
+      <p>Padrões aceitam intervalos, como 0..=20 (de 0 até 20), e condições extras com if depois do padrão, chamadas de guarda.</p>
+      <pre class="codigo"><code>fn main() {
+    for carga in [5, 50, 95] {
+        match carga {
+            0..=20 =&gt; println!(&quot;{carga}: baixa&quot;),
+            c if c &gt; 90 =&gt; println!(&quot;{c}: perigo!&quot;),
+            _ =&gt; println!(&quot;{carga}: normal&quot;),
+        }
+    }
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>5: baixa
+50: normal
+95: perigo!</pre></div>
+    </section>
+    <section>
+      <h2>Missões do setor</h2>
+      <ol>
+      <li>Lição: Montar com struct e enum</li>
+      <li>Lição: match passo a passo</li>
+      <li>Treino guiado: Treino: montar tipos</li>
+      <li>Reparo: O estado esquecido</li>
+      <li>Reparo: Método que altera</li>
+      <li>Reparo: Etiqueta de setor</li>
+      </ol>
+      <p class="linha-botoes"><a class="b-pri" href="../../#/ir/assembly">Jogar este setor</a></p>
+    </section>
+    <nav class="nav-setores" aria-label="Outros setores"><a href="../lifetimes/">&lt; Setor 06 · Lifetimes</a><a href="../protocols/">Setor 08 · Protocols &gt;</a></nav>
+  </article>
+</main>
+<footer class="rodape">
+  <div class="rodape-int">
+    <span>Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
+    <nav aria-label="Rodapé"><a href="../../privacidade.html">Privacidade</a><a href="https://github.com/YUCAVALCANTE/hermit-rs" rel="noopener">Código-fonte</a></nav>
+  </div>
+</footer>
+</body>
+</html>

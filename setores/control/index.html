@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>if, else e loops em Rust: aula grátis com exercícios · Hermit.rs</title>
+<meta name="description" content="if, else e loops em Rust, grátis e em português: As máquinas precisam escolher. if testa uma condição: se for verdadeira, roda o primeiro bloco; senão…">
+<link rel="canonical" href="https://yucavalcante.com/hermit-rs/setores/control/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="if, else e loops em Rust: aula grátis com exercícios · Hermit.rs">
+<meta property="og:description" content="if, else e loops em Rust, grátis e em português: As máquinas precisam escolher. if testa uma condição: se for verdadeira, roda o primeiro bloco; senão…">
+<meta property="og:url" content="https://yucavalcante.com/hermit-rs/setores/control/">
+<meta property="og:image" content="https://yucavalcante.com/hermit-rs/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/hermit.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-int">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="../../img/icone.svg#i"/></svg><span><strong>Hermit.rs</strong><small>curso de Rust grátis</small></span></a>
+  </div>
+</header>
+<main id="principal" class="pagina-setor">
+  <article>
+    <p class="sobre">Setor 02 de 12 · Control</p>
+    <h1>if, else e loops em Rust: aula grátis com exercícios</h1>
+    <p class="lead">Decisões e repetições: if, else e for. Esta é a parte de leitura do setor; no jogo, você pratica com perguntas, exercícios de completar e reparos conferidos pelo compilador do Rust.</p>
+    <p class="linha-botoes"><a class="b-pri" href="../../#/ir/control">Jogar este setor</a><a class="b-sec" href="../../#/">Começar do zero</a></p>
+    <section>
+      <h2>Decidir com if e else</h2>
+      <p>As máquinas precisam escolher. if testa uma condição: se for verdadeira, roda o primeiro bloco; senão (else), roda o segundo. Comparações: &gt; maior, &lt; menor, &gt;= maior ou igual, &lt;= menor ou igual, == igual, != diferente.</p>
+      <pre class="codigo"><code>fn main() {
+    let temperatura = 85;
+    if temperatura &gt; 80 {
+        println!(&quot;Alerta: superaquecimento!&quot;);
+    } else {
+        println!(&quot;Temperatura normal.&quot;);
+    }
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Alerta: superaquecimento!</pre></div>
+      <p>Em Rust, if também pode produzir um valor. Aqui, velocidade recebe 2 ou 5 dependendo da carga. Repare que os dois lados precisam ser do mesmo tipo.</p>
+      <pre class="codigo"><code>fn main() {
+    let carga = 30;
+    let velocidade = if carga &gt; 50 { 2 } else { 5 };
+    println!(&quot;Velocidade: {velocidade}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Velocidade: 5</pre></div>
+    </section>
+    <section>
+      <h2>Repetir com for</h2>
+      <p>for repete um bloco para cada item de uma sequência. 1..4 é a faixa que começa em 1 e para ANTES do 4: 1, 2, 3.</p>
+      <pre class="codigo"><code>fn main() {
+    for caixa in 1..4 {
+        println!(&quot;Conferindo caixa {caixa}&quot;);
+    }
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Conferindo caixa 1
+Conferindo caixa 2
+Conferindo caixa 3</pre></div>
+      <p>Com ..= o último número entra: 1..=4 vai de 1 a 4.</p>
+      <pre class="codigo"><code>fn main() {
+    for caixa in 1..=4 {
+        println!(&quot;Conferindo caixa {caixa}&quot;);
+    }
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Conferindo caixa 1
+Conferindo caixa 2
+Conferindo caixa 3
+Conferindo caixa 4</pre></div>
+      <p>Também dá para percorrer uma lista de valores entre colchetes (um array). Aqui o laço soma cada leitura num total, que precisa de mut porque muda a cada volta.</p>
+      <pre class="codigo"><code>fn main() {
+    let mut total = 0;
+    for leitura in [70, 85, 90] {
+        total = total + leitura;
+    }
+    println!(&quot;Soma das leituras: {total}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Soma das leituras: 245</pre></div>
+    </section>
+    <section>
+      <h2>Missões do setor</h2>
+      <ol>
+      <li>Lição: Decidir com if e else</li>
+      <li>Reparo: A esteira apressada</li>
+      <li>Lição: Repetir com for</li>
+      <li>Reparo: Um lote esquecido</li>
+      <li>Desafio: Desafio: contar alarmes</li>
+      </ol>
+      <p class="linha-botoes"><a class="b-pri" href="../../#/ir/control">Jogar este setor</a></p>
+    </section>
+    <nav class="nav-setores" aria-label="Outros setores"><a href="../boot/">&lt; Setor 01 · Boot</a><a href="../machinery/">Setor 03 · Machinery &gt;</a></nav>
+  </article>
+</main>
+<footer class="rodape">
+  <div class="rodape-int">
+    <span>Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
+    <nav aria-label="Rodapé"><a href="../../privacidade.html">Privacidade</a><a href="https://github.com/YUCAVALCANTE/hermit-rs" rel="noopener">Código-fonte</a></nav>
+  </div>
+</footer>
+</body>
+</html>

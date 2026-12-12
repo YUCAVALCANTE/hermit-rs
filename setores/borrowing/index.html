@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Borrowing e referências em Rust: aula grátis com exercícios · Hermit.rs</title>
+<meta name="description" content="Borrowing e referências em Rust, grátis e em português: Nem sempre faz sentido entregar a posse. Com &amp; você empresta o valor só para leitura: a função…">
+<link rel="canonical" href="https://yucavalcante.com/hermit-rs/setores/borrowing/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Borrowing e referências em Rust: aula grátis com exercícios · Hermit.rs">
+<meta property="og:description" content="Borrowing e referências em Rust, grátis e em português: Nem sempre faz sentido entregar a posse. Com &amp; você empresta o valor só para leitura: a função…">
+<meta property="og:url" content="https://yucavalcante.com/hermit-rs/setores/borrowing/">
+<meta property="og:image" content="https://yucavalcante.com/hermit-rs/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/hermit.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-int">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="../../img/icone.svg#i"/></svg><span><strong>Hermit.rs</strong><small>curso de Rust grátis</small></span></a>
+  </div>
+</header>
+<main id="principal" class="pagina-setor">
+  <article>
+    <p class="sobre">Setor 05 de 12 · Borrowing</p>
+    <h1>Borrowing e referências em Rust: aula grátis com exercícios</h1>
+    <p class="lead">Empréstimos: usar sem tomar posse. Esta é a parte de leitura do setor; no jogo, você pratica com perguntas, exercícios de completar e reparos conferidos pelo compilador do Rust.</p>
+    <p class="linha-botoes"><a class="b-pri" href="../../#/ir/borrowing">Jogar este setor</a><a class="b-sec" href="../../#/">Começar do zero</a></p>
+    <section>
+      <h2>Emprestar com &amp; e &amp;mut</h2>
+      <p>Nem sempre faz sentido entregar a posse. Com &amp; você empresta o valor só para leitura: a função olha e devolve, e o dono continua sendo o dono.</p>
+      <pre class="codigo"><code>fn contar(texto: &amp;String) -&gt; usize {
+    texto.len()
+}
+
+fn main() {
+    let registro = String::from(&quot;ENG-7&quot;);
+    let tamanho = contar(&amp;registro);
+    println!(&quot;{registro} tem {tamanho} letras&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>ENG-7 tem 5 letras</pre></div>
+      <p>Com &amp;mut você empresta para alteração. A variável precisa ter mut, e a chamada também diz &amp;mut, para ficar claro quem pode mudar o quê.</p>
+      <pre class="codigo"><code>fn acrescentar(texto: &amp;mut String) {
+    texto.push_str(&quot; revisado&quot;);
+}
+
+fn main() {
+    let mut registro = String::from(&quot;ENG-7&quot;);
+    acrescentar(&amp;mut registro);
+    println!(&quot;{registro}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>ENG-7 revisado</pre></div>
+      <p>A regra de ouro: a qualquer momento, OU muitos empréstimos de leitura (&amp;), OU um único empréstimo de alteração (&amp;mut). Nunca os dois ao mesmo tempo. E um empréstimo dura só até o último uso.</p>
+      <p>Uma fatia (slice) empresta só um pedaço: &amp;lotes[0..2] olha os itens das posições 0 e 1, sem copiar nada.</p>
+      <pre class="codigo"><code>fn main() {
+    let lotes = [3, 8, 2, 5];
+    let primeiros = &amp;lotes[0..2];
+    println!(&quot;{:?}&quot;, primeiros);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>[3, 8]</pre></div>
+    </section>
+    <section>
+      <h2>Texto emprestado: &amp;str</h2>
+      <p>String é a dona de um texto. &amp;str é uma vista emprestada de um texto, sem ser dona. Textos entre aspas, como &quot;Nacre&quot;, já são &amp;str.</p>
+      <pre class="codigo"><code>fn main() {
+    let nome: &amp;str = &quot;Nacre&quot;;
+    let dono: String = String::from(&quot;estação&quot;);
+    println!(&quot;{nome} e {dono}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Nacre e estação</pre></div>
+      <p>Uma função que só lê texto deve receber &amp;str. Assim ela aceita uma String emprestada (&amp;aviso) e também texto entre aspas. Quem emprestou continua dono.</p>
+      <pre class="codigo"><code>fn anunciar(msg: &amp;str) {
+    println!(&quot;[alto-falante] {msg}&quot;);
+}
+
+fn main() {
+    let aviso = String::from(&quot;turno trocado&quot;);
+    anunciar(&amp;aviso);
+    anunciar(&quot;porta 3 aberta&quot;);
+    println!(&quot;o aviso continua aqui: {aviso}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>[alto-falante] turno trocado
+[alto-falante] porta 3 aberta
+o aviso continua aqui: turno trocado</pre></div>
+      <p>Fatias de texto funcionam como fatias de lista: &amp;codigo[0..3] pega do começo até antes da posição 3. Em texto sem acento, cada letra ocupa uma posição.</p>
+      <pre class="codigo"><code>fn main() {
+    let codigo = String::from(&quot;ENG-42&quot;);
+    let setor = &amp;codigo[0..3];
+    let numero = &amp;codigo[4..6];
+    println!(&quot;setor {setor}, número {numero}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>setor ENG, número 42</pre></div>
+    </section>
+    <section>
+      <h2>Missões do setor</h2>
+      <ol>
+      <li>Lição: Emprestar com &amp; e &amp;mut</li>
+      <li>Lição: Texto emprestado: &amp;str</li>
+      <li>Treino guiado: Treino: emprestar sem perder</li>
+      <li>Reparo: Inspeção sem desmontagem</li>
+      <li>Reparo: Conflito de consoles</li>
+      <li>Reparo: Fatia certa</li>
+      </ol>
+      <p class="linha-botoes"><a class="b-pri" href="../../#/ir/borrowing">Jogar este setor</a></p>
+    </section>
+    <nav class="nav-setores" aria-label="Outros setores"><a href="../ownership/">&lt; Setor 04 · Ownership</a><a href="../lifetimes/">Setor 06 · Lifetimes &gt;</a></nav>
+  </article>
+</main>
+<footer class="rodape">
+  <div class="rodape-int">
+    <span>Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
+    <nav aria-label="Rodapé"><a href="../../privacidade.html">Privacidade</a><a href="https://github.com/YUCAVALCANTE/hermit-rs" rel="noopener">Código-fonte</a></nav>
+  </div>
+</footer>
+</body>
+</html>

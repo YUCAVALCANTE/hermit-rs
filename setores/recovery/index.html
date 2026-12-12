@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Option, Result e tratamento de erros em Rust: aula grátis com exercícios · Hermit.rs</title>
+<meta name="description" content="Option, Result e tratamento de erros em Rust, grátis e em português: Rust não tem valor nulo escondido. Quando algo pode faltar, o tipo diz: Option&lt;T&gt;…">
+<link rel="canonical" href="https://yucavalcante.com/hermit-rs/setores/recovery/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Option, Result e tratamento de erros em Rust: aula grátis com exercícios · Hermit.rs">
+<meta property="og:description" content="Option, Result e tratamento de erros em Rust, grátis e em português: Rust não tem valor nulo escondido. Quando algo pode faltar, o tipo diz: Option&lt;T&gt;…">
+<meta property="og:url" content="https://yucavalcante.com/hermit-rs/setores/recovery/">
+<meta property="og:image" content="https://yucavalcante.com/hermit-rs/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/hermit.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-int">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="../../img/icone.svg#i"/></svg><span><strong>Hermit.rs</strong><small>curso de Rust grátis</small></span></a>
+  </div>
+</header>
+<main id="principal" class="pagina-setor">
+  <article>
+    <p class="sobre">Setor 09 de 12 · Recovery</p>
+    <h1>Option, Result e tratamento de erros em Rust: aula grátis com exercícios</h1>
+    <p class="lead">Option, Result e propagação de erros. Esta é a parte de leitura do setor; no jogo, você pratica com perguntas, exercícios de completar e reparos conferidos pelo compilador do Rust.</p>
+    <p class="linha-botoes"><a class="b-pri" href="../../#/ir/recovery">Jogar este setor</a><a class="b-sec" href="../../#/">Começar do zero</a></p>
+    <section>
+      <h2>Ausência e falha</h2>
+      <p>Rust não tem valor nulo escondido. Quando algo pode faltar, o tipo diz: Option&lt;T&gt; é Some(valor) ou None. match obriga a tratar os dois casos.</p>
+      <pre class="codigo"><code>fn buscar(codigo: &amp;str) -&gt; Option&lt;u32&gt; {
+    if codigo == &quot;ENG-7&quot; { Some(3) } else { None }
+}
+
+fn main() {
+    match buscar(&quot;ENG-7&quot;) {
+        Some(qtd) =&gt; println!(&quot;Encontrado: {qtd}&quot;),
+        None =&gt; println!(&quot;Peça não existe&quot;),
+    }
+    println!(&quot;{:?}&quot;, buscar(&quot;XYZ&quot;));
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Encontrado: 3
+None</pre></div>
+      <p>Quando algo pode falhar, use Result&lt;T, E&gt;: Ok(valor) ou Err(motivo). A falha vira um valor que você trata, não um travamento.</p>
+      <pre class="codigo"><code>fn ler_numero(texto: &amp;str) -&gt; Result&lt;u32, String&gt; {
+    match texto.parse::&lt;u32&gt;() {
+        Ok(n) =&gt; Ok(n),
+        Err(_) =&gt; Err(format!(&quot;&#x27;{texto}&#x27; não é número&quot;)),
+    }
+}
+
+fn main() {
+    println!(&quot;{:?}&quot;, ler_numero(&quot;42&quot;));
+    println!(&quot;{:?}&quot;, ler_numero(&quot;abc&quot;));
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Ok(42)
+Err(&quot;&#x27;abc&#x27; não é número&quot;)</pre></div>
+      <p>O operador ? encurta o caminho: se for Err, devolve o erro na hora para quem chamou; se for Ok, tira o valor de dentro. unwrap() também tira o valor, mas trava o programa se não houver: use só quando tiver certeza.</p>
+      <pre class="codigo"><code>fn dobro(texto: &amp;str) -&gt; Result&lt;u32, std::num::ParseIntError&gt; {
+    let n = texto.parse::&lt;u32&gt;()?;
+    Ok(n * 2)
+}
+
+fn main() {
+    println!(&quot;{:?}&quot;, dobro(&quot;21&quot;));
+    println!(&quot;{}&quot;, dobro(&quot;x&quot;).is_err());
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Ok(42)
+true</pre></div>
+    </section>
+    <section>
+      <h2>Tratar falhas sem drama</h2>
+      <p>unwrap_or(padrão) tira o valor de um Option ou usa o padrão quando vem None. Nada trava.</p>
+      <pre class="codigo"><code>fn buscar(codigo: i32) -&gt; Option&lt;i32&gt; {
+    if codigo == 7 { Some(120) } else { None }
+}
+
+fn main() {
+    let a = buscar(7).unwrap_or(0);
+    let b = buscar(3).unwrap_or(0);
+    println!(&quot;carga a {a}, carga b {b}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>carga a 120, carga b 0</pre></div>
+      <p>if let trata só o caso que interessa: se combinar com Some(v), roda o bloco com v; senão, vai para o else.</p>
+      <pre class="codigo"><code>fn main() {
+    let sinal: Option&lt;i32&gt; = Some(88);
+    if let Some(v) = sinal {
+        println!(&quot;sinal recebido: {v}&quot;);
+    } else {
+        println!(&quot;sem sinal&quot;);
+    }
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>sinal recebido: 88</pre></div>
+      <p>Texto que vem de fora pode estar errado. parse tenta transformar texto em número e devolve um Result: Ok com o número ou Err com o motivo.</p>
+      <pre class="codigo"><code>fn main() {
+    for entrada in [&quot;42&quot;, &quot;4x2&quot;] {
+        match entrada.parse::&lt;i32&gt;() {
+            Ok(n) =&gt; println!(&quot;{entrada}: número {n}&quot;),
+            Err(e) =&gt; println!(&quot;{entrada}: inválido ({e})&quot;),
+        }
+    }
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>42: número 42
+4x2: inválido (invalid digit found in string)</pre></div>
+    </section>
+    <section>
+      <h2>Missões do setor</h2>
+      <ol>
+      <li>Lição: Ausência e falha</li>
+      <li>Lição: Tratar falhas sem drama</li>
+      <li>Treino guiado: Treino: ausência e falha</li>
+      <li>Reparo: Sinal perdido</li>
+      <li>Reparo: Propagar com ?</li>
+      <li>Desafio: Desafio: dividir a carga</li>
+      <li>Desafio: Catálogo de peças</li>
+      <li>Desafio: Procurar no estoque</li>
+      <li>Desafio: Retirar do estoque</li>
+      </ol>
+      <p class="linha-botoes"><a class="b-pri" href="../../#/ir/recovery">Jogar este setor</a></p>
+    </section>
+    <nav class="nav-setores" aria-label="Outros setores"><a href="../protocols/">&lt; Setor 08 · Protocols</a><a href="../parallel/">Setor 10 · Parallel &gt;</a></nav>
+  </article>
+</main>
+<footer class="rodape">
+  <div class="rodape-int">
+    <span>Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
+    <nav aria-label="Rodapé"><a href="../../privacidade.html">Privacidade</a><a href="https://github.com/YUCAVALCANTE/hermit-rs" rel="noopener">Código-fonte</a></nav>
+  </div>
+</footer>
+</body>
+</html>

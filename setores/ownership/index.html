@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Ownership em Rust: aula grátis com exercícios · Hermit.rs</title>
+<meta name="description" content="Ownership em Rust, grátis e em português: Começa aqui o coração de Rust. Números simples, como 7, são copiados quando você faz let b = a: os dois…">
+<link rel="canonical" href="https://yucavalcante.com/hermit-rs/setores/ownership/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Ownership em Rust: aula grátis com exercícios · Hermit.rs">
+<meta property="og:description" content="Ownership em Rust, grátis e em português: Começa aqui o coração de Rust. Números simples, como 7, são copiados quando você faz let b = a: os dois…">
+<meta property="og:url" content="https://yucavalcante.com/hermit-rs/setores/ownership/">
+<meta property="og:image" content="https://yucavalcante.com/hermit-rs/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/hermit.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-int">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="../../img/icone.svg#i"/></svg><span><strong>Hermit.rs</strong><small>curso de Rust grátis</small></span></a>
+  </div>
+</header>
+<main id="principal" class="pagina-setor">
+  <article>
+    <p class="sobre">Setor 04 de 12 · Ownership</p>
+    <h1>Ownership em Rust: aula grátis com exercícios</h1>
+    <p class="lead">Propriedade: cada valor tem um dono. Esta é a parte de leitura do setor; no jogo, você pratica com perguntas, exercícios de completar e reparos conferidos pelo compilador do Rust.</p>
+    <p class="linha-botoes"><a class="b-pri" href="../../#/ir/ownership">Jogar este setor</a><a class="b-sec" href="../../#/">Começar do zero</a></p>
+    <section>
+      <h2>Quem é o dono?</h2>
+      <p>Começa aqui o coração de Rust. Números simples, como 7, são copiados quando você faz let b = a: os dois continuam valendo. Isso acontece com tipos pequenos e de tamanho fixo, chamados Copy.</p>
+      <pre class="codigo"><code>fn main() {
+    let a = 7;
+    let b = a;
+    println!(&quot;a = {a}, b = {b}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>a = 7, b = 7</pre></div>
+      <p>Uma String guarda texto numa memória que ela possui. Em vez de copiar essa memória, let nova_dona = peca TRANSFERE a posse (move). A partir daí, só nova_dona pode usar a peça: cada valor tem exatamente um dono.</p>
+      <pre class="codigo"><code>fn main() {
+    let peca = String::from(&quot;ENG-7&quot;);
+    let nova_dona = peca;
+    println!(&quot;Agora a peça é de nova_dona: {nova_dona}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Agora a peça é de nova_dona: ENG-7</pre></div>
+      <p>Quando o dono sai de escopo, no fim do bloco, o valor é descartado e a memória é liberada sozinha. Não existe coleta de lixo nem free manual: a posse diz quando limpar.</p>
+      <pre class="codigo"><code>fn main() {
+    {
+        let etiqueta = String::from(&quot;LOTE-3&quot;);
+        println!(&quot;Usando {etiqueta}&quot;);
+    }
+    println!(&quot;A etiqueta foi descartada ao fim do bloco.&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Usando LOTE-3
+A etiqueta foi descartada ao fim do bloco.</pre></div>
+    </section>
+    <section>
+      <h2>Posse entra e sai de funções</h2>
+      <p>Passar uma String para uma função também é um movimento: a função vira a dona da peça. Depois da chamada, quem chamou não pode mais usar aquela variável.</p>
+      <pre class="codigo"><code>fn instalar(peca: String) {
+    println!(&quot;instalada: {peca}&quot;);
+}
+
+fn main() {
+    let engrenagem = String::from(&quot;engrenagem A&quot;);
+    instalar(engrenagem);
+    println!(&quot;a função cuidou da peça&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>instalada: engrenagem A
+a função cuidou da peça</pre></div>
+      <p>Para ter a peça de volta, a função devolve o valor. Quem chama guarda o retorno numa variável, que pode até ter o mesmo nome.</p>
+      <pre class="codigo"><code>fn polir(peca: String) -&gt; String {
+    let mut p = peca;
+    p.push_str(&quot; (polida)&quot;);
+    p
+}
+
+fn main() {
+    let engrenagem = String::from(&quot;engrenagem A&quot;);
+    let engrenagem = polir(engrenagem);
+    println!(&quot;{engrenagem}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>engrenagem A (polida)</pre></div>
+      <p>Números, bool e char são pequenos e copiáveis (Copy). Passar um deles para uma função faz uma cópia, e o original continua valendo.</p>
+      <pre class="codigo"><code>fn dobrar(n: i32) -&gt; i32 {
+    n * 2
+}
+
+fn main() {
+    let carga = 21;
+    let dobro = dobrar(carga);
+    println!(&quot;carga {carga}, dobro {dobro}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>carga 21, dobro 42</pre></div>
+    </section>
+    <section>
+      <h2>Missões do setor</h2>
+      <ol>
+      <li>Lição: Quem é o dono?</li>
+      <li>Lição: Posse entra e sai de funções</li>
+      <li>Treino guiado: Treino: quem é o dono?</li>
+      <li>Reparo: Uma peça, um responsável</li>
+      <li>Reparo: Cópia ou movimento?</li>
+      <li>Reparo: Clone consciente</li>
+      </ol>
+      <p class="linha-botoes"><a class="b-pri" href="../../#/ir/ownership">Jogar este setor</a></p>
+    </section>
+    <nav class="nav-setores" aria-label="Outros setores"><a href="../machinery/">&lt; Setor 03 · Machinery</a><a href="../borrowing/">Setor 05 · Borrowing &gt;</a></nav>
+  </article>
+</main>
+<footer class="rodape">
+  <div class="rodape-int">
+    <span>Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
+    <nav aria-label="Rodapé"><a href="../../privacidade.html">Privacidade</a><a href="https://github.com/YUCAVALCANTE/hermit-rs" rel="noopener">Código-fonte</a></nav>
+  </div>
+</footer>
+</body>
+</html>

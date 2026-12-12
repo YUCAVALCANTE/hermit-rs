@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Projeto final em Rust: aula grátis com exercícios · Hermit.rs</title>
+<meta name="description" content="Projeto final em Rust, grátis e em português: Chegamos ao último setor. Aqui nada é novo: é hora de juntar tudo. Um bom reparo começa por entender o…">
+<link rel="canonical" href="https://yucavalcante.com/hermit-rs/setores/engineer/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Projeto final em Rust: aula grátis com exercícios · Hermit.rs">
+<meta property="og:description" content="Projeto final em Rust, grátis e em português: Chegamos ao último setor. Aqui nada é novo: é hora de juntar tudo. Um bom reparo começa por entender o…">
+<meta property="og:url" content="https://yucavalcante.com/hermit-rs/setores/engineer/">
+<meta property="og:image" content="https://yucavalcante.com/hermit-rs/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/hermit.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-int">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="../../img/icone.svg#i"/></svg><span><strong>Hermit.rs</strong><small>curso de Rust grátis</small></span></a>
+  </div>
+</header>
+<main id="principal" class="pagina-setor">
+  <article>
+    <p class="sobre">Setor 12 de 12 · Engineer</p>
+    <h1>Projeto final em Rust: aula grátis com exercícios</h1>
+    <p class="lead">Integrar, testar, revisar e concluir a estação. Esta é a parte de leitura do setor; no jogo, você pratica com perguntas, exercícios de completar e reparos conferidos pelo compilador do Rust.</p>
+    <p class="linha-botoes"><a class="b-pri" href="../../#/ir/engineer">Jogar este setor</a><a class="b-sec" href="../../#/">Começar do zero</a></p>
+    <section>
+      <h2>Pensar como engenheiro</h2>
+      <p>Chegamos ao último setor. Aqui nada é novo: é hora de juntar tudo. Um bom reparo começa por entender o problema, escrever os resultados esperados (testes), modelar os estados possíveis e tratar as falhas que podem acontecer.</p>
+      <pre class="codigo"><code>#[derive(Debug, PartialEq)]
+enum Falha {
+    Vazio,
+}
+
+fn retirar(estoque: &amp;mut u32, quantidade: u32) -&gt; Result&lt;u32, Falha&gt; {
+    if *estoque &lt; quantidade {
+        return Err(Falha::Vazio);
+    }
+    *estoque -= quantidade;
+    Ok(*estoque)
+}
+
+fn main() {
+    let mut estoque = 5;
+    assert_eq!(retirar(&amp;mut estoque, 3), Ok(2));
+    assert_eq!(retirar(&amp;mut estoque, 3), Err(Falha::Vazio));
+    println!(&quot;Testes do estoque passaram.&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Testes do estoque passaram.</pre></div>
+      <p>Um hábito importante: verificar antes de mudar o estado. Se uma operação pode falhar, confira primeiro e só depois altere. Assim, uma falha não deixa a máquina pela metade.</p>
+    </section>
+    <section>
+      <h2>Missões do setor</h2>
+      <ol>
+      <li>Lição: Pensar como engenheiro</li>
+      <li>Reparo: Revisão de código</li>
+      <li>Desafio: Tipos de alerta</li>
+      <li>Desafio: Ler os sensores</li>
+      <li>Desafio: O painel do turno</li>
+      <li>Desafio: Projeto final: laboratório de energia</li>
+      </ol>
+      <p class="linha-botoes"><a class="b-pri" href="../../#/ir/engineer">Jogar este setor</a></p>
+    </section>
+    <nav class="nav-setores" aria-label="Outros setores"><a href="../cargo/">&lt; Setor 11 · Cargo</a></nav>
+  </article>
+</main>
+<footer class="rodape">
+  <div class="rodape-int">
+    <span>Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
+    <nav aria-label="Rodapé"><a href="../../privacidade.html">Privacidade</a><a href="https://github.com/YUCAVALCANTE/hermit-rs" rel="noopener">Código-fonte</a></nav>
+  </div>
+</footer>
+</body>
+</html>
