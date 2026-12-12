@@ -5141,6 +5141,321 @@ window.HERMIT_DADOS = {
       "oculto": "\nfn main() {\n    assert_eq!(dividir(90, 3), Some(30), \"HERMIT_FALHA:divisao\");\n    assert_eq!(dividir(10, 0), None, \"HERMIT_FALHA:zero\");\n    println!(\"__TOKEN__\");\n}\n",
       "solucao": "fn dividir(carga: u32, setores: u32) -> Option<u32> {\n    if setores == 0 {\n        None // dividir por zero não tem resposta: ausência explícita\n    } else {\n        Some(carga / setores)\n    }\n}\n"
      }
+    },
+    {
+     "id": "recovery-inventario-1",
+     "tipo": "desafio",
+     "personagem": "torque",
+     "titulo": {
+      "pt": "Catálogo de peças",
+      "en": "Parts catalog"
+     },
+     "projeto": {
+      "nome": {
+       "pt": "Projeto I: inventário",
+       "en": "Project I: inventory"
+      },
+      "parte": 1,
+      "de": 3
+     },
+     "falhaInicial": "execucao",
+     "xp": 60,
+     "briefing": [
+      {
+       "pt": "Hora de juntar tudo num programa só. Nos próximos três reparos você monta o inventário da estação, parte por parte.",
+       "en": "Time to put everything into one program. Over the next three repairs you build the station inventory, part by part."
+      },
+      {
+       "pt": "Comece pelo básico: cada Peca tem nome e quantidade. Falta a função que soma o estoque.",
+       "en": "Start with the basics: each Peca has a name and a quantity. The function that adds up the stock is missing."
+      }
+     ],
+     "objetivo": {
+      "pt": "total deve somar as quantidades de todas as peças (e dar 0 para uma lista vazia), sem tomar posse da lista.",
+      "en": "total must add the quantities of all parts (and give 0 for an empty list), without taking ownership of the list."
+     },
+     "estado": {
+      "antes": {
+       "pt": "Inventário: contagem desligada (todo!).",
+       "en": "Inventory: counting off (todo!)."
+      },
+      "depois": {
+       "pt": "Inventário: soma o estoque inteiro.",
+       "en": "Inventory: adds up the whole stock."
+      }
+     },
+     "pistas": [
+      {
+       "pt": "Comece com let mut soma = 0; e termine devolvendo soma.",
+       "en": "Start with let mut soma = 0; and end by returning soma."
+      },
+      {
+       "pt": "for p in pecas passa por cada peça emprestada.",
+       "en": "for p in pecas goes through each borrowed part."
+      },
+      {
+       "pt": "Dentro do for: soma += p.qtd;",
+       "en": "Inside the for: soma += p.qtd;"
+      }
+     ],
+     "solucaoComentario": {
+      "pt": "A função recebe &[Peca]: uma fatia emprestada. Quem chamou continua dono da lista e pode usá-la depois.",
+      "en": "The function takes &[Peca]: a borrowed slice. The caller stays the owner of the list and can use it afterwards."
+     },
+     "falhas": {
+      "soma": {
+       "pt": "total das três peças devia dar 203.",
+       "en": "total of the three parts should be 203."
+      },
+      "vazio": {
+       "pt": "Uma lista vazia devia dar 0.",
+       "en": "An empty list should give 0."
+      }
+     },
+     "transferencia": {
+      "pergunta": {
+       "pt": "E se total recebesse pecas: Vec<Peca> em vez de &[Peca]?",
+       "en": "What if total took pecas: Vec<Peca> instead of &[Peca]?"
+      },
+      "opcoes": [
+       {
+        "pt": "Nada muda.",
+        "en": "Nothing changes."
+       },
+       {
+        "pt": "A lista seria movida para dentro de total e não daria para usá-la depois da chamada.",
+        "en": "The list would be moved into total and could not be used after the call.",
+        "certa": true
+       },
+       {
+        "pt": "O programa ficaria mais rápido.",
+        "en": "The program would get faster."
+       }
+      ],
+      "explicacao": {
+       "pt": "Receber por valor transfere a posse. Para só ler, empreste.",
+       "en": "Taking by value transfers ownership. To only read, borrow."
+      }
+     },
+     "codigo": {
+      "inicial": "// Projeto I: o inventário da estação Nacre.\n\nstruct Peca {\n    nome: String,\n    qtd: u32,\n}\n\n// Parte 1: devolva a soma das quantidades de todas as peças.\nfn total(pecas: &[Peca]) -> u32 {\n    todo!()\n}\n",
+      "oculto": "fn main() {\n    let mut pecas = vec![\n        Peca { nome: String::from(\"parafuso\"), qtd: 120 },\n        Peca { nome: String::from(\"porca\"), qtd: 80 },\n        Peca { nome: String::from(\"válvula\"), qtd: 3 },\n    ];\n    assert_eq!(total(&pecas), 203, \"HERMIT_FALHA:soma\");\n    assert_eq!(total(&[]), 0, \"HERMIT_FALHA:vazio\");\n    pecas.push(Peca { nome: String::from(\"arruela\"), qtd: 7 });\n    assert_eq!(total(&pecas), 210, \"HERMIT_FALHA:soma\");\n    println!(\"__TOKEN__\");\n}\n",
+      "solucao": "// Projeto I: o inventário da estação Nacre.\n\nstruct Peca {\n    nome: String,\n    qtd: u32,\n}\n\n// Parte 1: soma das quantidades.\nfn total(pecas: &[Peca]) -> u32 {\n    let mut soma = 0;\n    for p in pecas {\n        soma += p.qtd; // só lê cada peça: o empréstimo &[Peca] basta\n    }\n    soma\n}\n"
+     }
+    },
+    {
+     "id": "recovery-inventario-2",
+     "tipo": "desafio",
+     "personagem": "rivet",
+     "titulo": {
+      "pt": "Procurar no estoque",
+      "en": "Search the stock"
+     },
+     "projeto": {
+      "nome": {
+       "pt": "Projeto I: inventário",
+       "en": "Project I: inventory"
+      },
+      "parte": 2,
+      "de": 3
+     },
+     "falhaInicial": "execucao",
+     "xp": 60,
+     "briefing": [
+      {
+       "pt": "O inventário já soma. Agora o console precisa responder: quantas porcas temos? E se a peça nem existir?",
+       "en": "The inventory already adds up. Now the console must answer: how many nuts do we have? And what if the part does not even exist?"
+      }
+     ],
+     "objetivo": {
+      "pt": "quantidade deve devolver Some(qtd) para uma peça cadastrada e None para uma que não existe.",
+      "en": "quantidade must return Some(qtd) for a registered part and None for one that does not exist."
+     },
+     "estado": {
+      "antes": {
+       "pt": "Console de busca: rotina vazia (todo!).",
+       "en": "Search console: empty routine (todo!)."
+      },
+      "depois": {
+       "pt": "Console de busca: responde com Some ou None.",
+       "en": "Search console: answers with Some or None."
+      }
+     },
+     "pistas": [
+      {
+       "pt": "Percorra as peças com for p in pecas.",
+       "en": "Walk the parts with for p in pecas."
+      },
+      {
+       "pt": "Compare p.nome == nome. Achou? return Some(p.qtd);",
+       "en": "Compare p.nome == nome. Found it? return Some(p.qtd);"
+      },
+      {
+       "pt": "Depois do for, se nada foi achado, a última linha é None.",
+       "en": "After the for, if nothing was found, the last line is None."
+      }
+     ],
+     "solucaoComentario": {
+      "pt": "Option deixa claro, no tipo, que a peça pode faltar. Quem chama precisa decidir o que fazer com None.",
+      "en": "Option makes it clear, in the type, that the part may be missing. The caller has to decide what to do with None."
+     },
+     "falhas": {
+      "achar": {
+       "pt": "quantidade(&pecas, \"porca\") devia dar Some(80).",
+       "en": "quantidade(&pecas, \"porca\") should give Some(80)."
+      },
+      "ausente": {
+       "pt": "Uma peça que não existe devia dar None.",
+       "en": "A part that does not exist should give None."
+      },
+      "soma": {
+       "pt": "A parte 1 (total) parou de funcionar.",
+       "en": "Part 1 (total) stopped working."
+      }
+     },
+     "transferencia": {
+      "pergunta": {
+       "pt": "Como mostrar 0 quando a peça não existe, sem travar?",
+       "en": "How do you show 0 when the part does not exist, without crashing?"
+      },
+      "opcoes": [
+       {
+        "pt": "quantidade(&pecas, \"x\").unwrap()",
+        "en": "quantidade(&pecas, \"x\").unwrap()"
+       },
+       {
+        "pt": "quantidade(&pecas, \"x\").unwrap_or(0)",
+        "en": "quantidade(&pecas, \"x\").unwrap_or(0)",
+        "certa": true
+       },
+       {
+        "pt": "quantidade(&pecas, \"x\") + 0",
+        "en": "quantidade(&pecas, \"x\") + 0"
+       }
+      ],
+      "explicacao": {
+       "pt": "unwrap_or usa o valor padrão quando vem None. unwrap travaria, e somar um Option com um número nem compila.",
+       "en": "unwrap_or uses the default when it is None. unwrap would crash, and adding an Option to a number does not even compile."
+      }
+     },
+     "codigo": {
+      "inicial": "// Projeto I: o inventário da estação Nacre.\n\nstruct Peca {\n    nome: String,\n    qtd: u32,\n}\n\n// Parte 1: soma das quantidades.\nfn total(pecas: &[Peca]) -> u32 {\n    let mut soma = 0;\n    for p in pecas {\n        soma += p.qtd; // só lê cada peça: o empréstimo &[Peca] basta\n    }\n    soma\n}\n\n// Parte 2: procure a peça pelo nome.\n// Devolva Some(quantidade) se ela existir, ou None.\nfn quantidade(pecas: &[Peca], nome: &str) -> Option<u32> {\n    todo!()\n}\n",
+      "oculto": "fn main() {\n    let mut pecas = vec![\n        Peca { nome: String::from(\"parafuso\"), qtd: 120 },\n        Peca { nome: String::from(\"porca\"), qtd: 80 },\n        Peca { nome: String::from(\"válvula\"), qtd: 3 },\n    ];\n    assert_eq!(quantidade(&pecas, \"porca\"), Some(80), \"HERMIT_FALHA:achar\");\n    assert_eq!(quantidade(&pecas, \"válvula\"), Some(3), \"HERMIT_FALHA:achar\");\n    assert_eq!(quantidade(&pecas, \"arruela\"), None, \"HERMIT_FALHA:ausente\");\n    assert_eq!(total(&pecas), 203, \"HERMIT_FALHA:soma\");\n    pecas.clear();\n    assert_eq!(quantidade(&pecas, \"porca\"), None, \"HERMIT_FALHA:ausente\");\n    println!(\"__TOKEN__\");\n}\n",
+      "solucao": "// Projeto I: o inventário da estação Nacre.\n\nstruct Peca {\n    nome: String,\n    qtd: u32,\n}\n\n// Parte 1: soma das quantidades.\nfn total(pecas: &[Peca]) -> u32 {\n    let mut soma = 0;\n    for p in pecas {\n        soma += p.qtd; // só lê cada peça: o empréstimo &[Peca] basta\n    }\n    soma\n}\n\n// Parte 2: procurar pelo nome.\nfn quantidade(pecas: &[Peca], nome: &str) -> Option<u32> {\n    for p in pecas {\n        if p.nome == nome {\n            return Some(p.qtd);\n        }\n    }\n    None // procurou tudo e não achou: ausência explícita\n}\n"
+     }
+    },
+    {
+     "id": "recovery-inventario-3",
+     "tipo": "desafio",
+     "personagem": "hermit",
+     "titulo": {
+      "pt": "Retirar do estoque",
+      "en": "Take from stock"
+     },
+     "projeto": {
+      "nome": {
+       "pt": "Projeto I: inventário",
+       "en": "Project I: inventory"
+      },
+      "parte": 3,
+      "de": 3
+     },
+     "falhaInicial": "execucao",
+     "xp": 60,
+     "briefing": [
+      {
+       "pt": "Última parte do inventário: retirar peças. Pode dar errado de dois jeitos, e nenhum deles pode travar a estação.",
+       "en": "Last part of the inventory: taking parts out. It can go wrong in two ways, and neither may crash the station."
+      }
+     ],
+     "objetivo": {
+      "pt": "retirar deve descontar e devolver Ok(restante), ou Err(\"não encontrada\") / Err(\"estoque insuficiente\") sem alterar o estoque.",
+      "en": "retirar must subtract and return Ok(remaining), or Err(\"não encontrada\") / Err(\"estoque insuficiente\") without changing the stock."
+     },
+     "estado": {
+      "antes": {
+       "pt": "Almoxarifado: retirada bloqueada (todo!).",
+       "en": "Storeroom: withdrawal blocked (todo!)."
+      },
+      "depois": {
+       "pt": "Almoxarifado: retira, recusa e explica o motivo.",
+       "en": "Storeroom: withdraws, refuses and explains why."
+      }
+     },
+     "pistas": [
+      {
+       "pt": "A função altera as peças, por isso recebe &mut Vec<Peca>. for p in pecas dá cada peça para alterar.",
+       "en": "The function changes the parts, so it takes &mut Vec<Peca>. for p in pecas gives each part to change."
+      },
+      {
+       "pt": "Achou a peça? Primeiro confira se p.qtd < n. Se sim, devolva o Err de estoque insuficiente.",
+       "en": "Found the part? First check whether p.qtd < n. If so, return the insufficient stock Err."
+      },
+      {
+       "pt": "Senão: p.qtd -= n; return Ok(p.qtd);. Depois do for: Err(String::from(\"não encontrada\")).",
+       "en": "Otherwise: p.qtd -= n; return Ok(p.qtd);. After the for: Err(String::from(\"não encontrada\"))."
+      }
+     ],
+     "solucaoComentario": {
+      "pt": "Result carrega o motivo da falha. E conferir antes de alterar garante que um pedido recusado não deixa o estoque pela metade.",
+      "en": "Result carries the reason for the failure. And checking before changing ensures a refused request does not leave the stock half done."
+     },
+     "falhas": {
+      "retirar": {
+       "pt": "Retirar 30 porcas de 80 devia dar Ok(50).",
+       "en": "Taking 30 nuts out of 80 should give Ok(50)."
+      },
+      "descontar": {
+       "pt": "Depois de retirar, a quantidade guardada não mudou.",
+       "en": "After taking, the stored quantity did not change."
+      },
+      "insuficiente": {
+       "pt": "Pedir 5 válvulas com só 3 devia dar Err(\"estoque insuficiente\").",
+       "en": "Asking for 5 valves with only 3 should give Err(\"estoque insuficiente\")."
+      },
+      "intacta": {
+       "pt": "Um pedido recusado não pode mexer no estoque.",
+       "en": "A refused request must not touch the stock."
+      },
+      "ausente": {
+       "pt": "Uma peça que não existe devia dar Err(\"não encontrada\").",
+       "en": "A part that does not exist should give Err(\"não encontrada\")."
+      },
+      "soma": {
+       "pt": "O total do estoque não bate depois das retiradas.",
+       "en": "The stock total does not match after the withdrawals."
+      }
+     },
+     "transferencia": {
+      "pergunta": {
+       "pt": "Por que retirar recebe &mut Vec<Peca> e não &Vec<Peca>?",
+       "en": "Why does retirar take &mut Vec<Peca> and not &Vec<Peca>?"
+      },
+      "opcoes": [
+       {
+        "pt": "Porque ela altera as quantidades das peças.",
+        "en": "Because it changes the parts' quantities.",
+        "certa": true
+       },
+       {
+        "pt": "Porque um Vec não pode ser emprestado com &.",
+        "en": "Because a Vec cannot be borrowed with &."
+       },
+       {
+        "pt": "Para mover o inventário para dentro da função.",
+        "en": "To move the inventory into the function."
+       }
+      ],
+      "explicacao": {
+       "pt": "& empresta só para leitura. Para alterar, o empréstimo precisa ser &mut, e o dono continua sendo quem chamou.",
+       "en": "& lends for reading only. To change, the loan must be &mut, and the owner is still the caller."
+      }
+     },
+     "codigo": {
+      "inicial": "// Projeto I: o inventário da estação Nacre.\n\nstruct Peca {\n    nome: String,\n    qtd: u32,\n}\n\n// Parte 1: soma das quantidades.\nfn total(pecas: &[Peca]) -> u32 {\n    let mut soma = 0;\n    for p in pecas {\n        soma += p.qtd; // só lê cada peça: o empréstimo &[Peca] basta\n    }\n    soma\n}\n\n// Parte 2: procurar pelo nome.\nfn quantidade(pecas: &[Peca], nome: &str) -> Option<u32> {\n    for p in pecas {\n        if p.nome == nome {\n            return Some(p.qtd);\n        }\n    }\n    None // procurou tudo e não achou: ausência explícita\n}\n\n// Parte 3: retire n unidades da peça.\n// Peça inexistente: Err(String::from(\"não encontrada\")).\n// Quantidade insuficiente: Err(String::from(\"estoque insuficiente\")), sem mexer no estoque.\n// Senão: desconte e devolva Ok(com quanto ficou).\nfn retirar(pecas: &mut Vec<Peca>, nome: &str, n: u32) -> Result<u32, String> {\n    todo!()\n}\n",
+      "oculto": "fn main() {\n    let mut pecas = vec![\n        Peca { nome: String::from(\"parafuso\"), qtd: 120 },\n        Peca { nome: String::from(\"porca\"), qtd: 80 },\n        Peca { nome: String::from(\"válvula\"), qtd: 3 },\n    ];\n    assert_eq!(retirar(&mut pecas, \"porca\", 30), Ok(50), \"HERMIT_FALHA:retirar\");\n    assert_eq!(quantidade(&pecas, \"porca\"), Some(50), \"HERMIT_FALHA:descontar\");\n    assert_eq!(retirar(&mut pecas, \"válvula\", 5), Err(String::from(\"estoque insuficiente\")), \"HERMIT_FALHA:insuficiente\");\n    assert_eq!(quantidade(&pecas, \"válvula\"), Some(3), \"HERMIT_FALHA:intacta\");\n    assert_eq!(retirar(&mut pecas, \"arruela\", 1), Err(String::from(\"não encontrada\")), \"HERMIT_FALHA:ausente\");\n    assert_eq!(retirar(&mut pecas, \"válvula\", 3), Ok(0), \"HERMIT_FALHA:retirar\");\n    assert_eq!(total(&pecas), 170, \"HERMIT_FALHA:soma\");\n    println!(\"__TOKEN__\");\n}\n",
+      "solucao": "// Projeto I: o inventário da estação Nacre.\n\nstruct Peca {\n    nome: String,\n    qtd: u32,\n}\n\n// Parte 1: soma das quantidades.\nfn total(pecas: &[Peca]) -> u32 {\n    let mut soma = 0;\n    for p in pecas {\n        soma += p.qtd; // só lê cada peça: o empréstimo &[Peca] basta\n    }\n    soma\n}\n\n// Parte 2: procurar pelo nome.\nfn quantidade(pecas: &[Peca], nome: &str) -> Option<u32> {\n    for p in pecas {\n        if p.nome == nome {\n            return Some(p.qtd);\n        }\n    }\n    None // procurou tudo e não achou: ausência explícita\n}\n\n// Parte 3: retirar do estoque.\nfn retirar(pecas: &mut Vec<Peca>, nome: &str, n: u32) -> Result<u32, String> {\n    for p in pecas {\n        if p.nome == nome {\n            if p.qtd < n {\n                return Err(String::from(\"estoque insuficiente\")); // confere antes de mexer\n            }\n            p.qtd -= n;\n            return Ok(p.qtd);\n        }\n    }\n    Err(String::from(\"não encontrada\"))\n}\n"
+     }
     }
    ]
   },
@@ -6307,6 +6622,349 @@ window.HERMIT_DADOS = {
       "inicial": "struct Registro {\n    codigo: String,\n    quantidade: u32,\n}\n\nfn buscar(registros: &[Registro], codigo: &str) -> Option<u32> {\n    for r in registros {\n        if r.codigo == codigo {\n            return Some(r.quantidade);\n        }\n    }\n    None\n}\n\nfn relatorio(registros: &[Registro]) -> (u32, u32) {\n    let engrenagens = buscar(registros, \"ENG-7\").unwrap();\n    let rotores = buscar(registros, \"ROT-9\").unwrap();\n    (engrenagens, rotores)\n}\n",
       "oculto": "\nfn main() {\n    let registros = vec![\n        Registro { codigo: String::from(\"ENG-7\"), quantidade: 3 },\n        Registro { codigo: String::from(\"BAT-1\"), quantidade: 9 },\n    ];\n    assert_eq!(relatorio(&registros), (3, 0), \"HERMIT_FALHA:faltante\");\n    let completos = vec![\n        Registro { codigo: String::from(\"ENG-7\"), quantidade: 1 },\n        Registro { codigo: String::from(\"ROT-9\"), quantidade: 4 },\n    ];\n    assert_eq!(relatorio(&completos), (1, 4), \"HERMIT_FALHA:completo\");\n    println!(\"__TOKEN__\");\n}\n",
       "solucao": "struct Registro {\n    codigo: String,\n    quantidade: u32,\n}\n\nfn buscar(registros: &[Registro], codigo: &str) -> Option<u32> {\n    for r in registros {\n        if r.codigo == codigo {\n            return Some(r.quantidade);\n        }\n    }\n    None\n}\n\nfn relatorio(registros: &[Registro]) -> (u32, u32) {\n    // peça que não aparece no registro conta como zero, em vez de derrubar o relatório\n    let engrenagens = buscar(registros, \"ENG-7\").unwrap_or(0);\n    let rotores = buscar(registros, \"ROT-9\").unwrap_or(0);\n    (engrenagens, rotores)\n}\n"
+     }
+    },
+    {
+     "id": "engineer-central-1",
+     "tipo": "desafio",
+     "personagem": "echo",
+     "titulo": {
+      "pt": "Tipos de alerta",
+      "en": "Alert types"
+     },
+     "projeto": {
+      "nome": {
+       "pt": "Projeto integrador: central de alertas",
+       "en": "Capstone: alert center"
+      },
+      "parte": 1,
+      "de": 3
+     },
+     "falhaInicial": "execucao",
+     "xp": 60,
+     "briefing": [
+      {
+       "pt": "Antes do laboratório final, um projeto que junta quase tudo: enums, match, Result, texto, laços e structs.",
+       "en": "Before the final lab, a project that brings almost everything together: enums, match, Result, text, loops and structs."
+      },
+      {
+       "pt": "Parte 1: a central classifica cada alerta por gravidade.",
+       "en": "Part 1: the center ranks each alert by severity."
+      }
+     ],
+     "objetivo": {
+      "pt": "gravidade deve seguir a tabela dos comentários: 3, 2, 1 para temperatura, 3 para vazamento e 0 para normal.",
+      "en": "gravidade must follow the table in the comments: 3, 2, 1 for temperature, 3 for leak and 0 for normal."
+     },
+     "estado": {
+      "antes": {
+       "pt": "Central de alertas: classificador vazio (todo!).",
+       "en": "Alert center: empty classifier (todo!)."
+      },
+      "depois": {
+       "pt": "Central de alertas: classifica a gravidade.",
+       "en": "Alert center: ranks severity."
+      }
+     },
+     "pistas": [
+      {
+       "pt": "Use match self { ... } com um braço para cada variante.",
+       "en": "Use match self { ... } with one arm per variant."
+      },
+      {
+       "pt": "Para separar as temperaturas, use guardas: Alerta::Temperatura(t) if *t > 90 => 3,",
+       "en": "To split temperatures, use guards: Alerta::Temperatura(t) if *t > 90 => 3,"
+      },
+      {
+       "pt": "A ordem importa: primeiro > 90, depois >= 70, depois Alerta::Temperatura(_) => 1.",
+       "en": "Order matters: first > 90, then >= 70, then Alerta::Temperatura(_) => 1."
+      }
+     ],
+     "solucaoComentario": {
+      "pt": "Com guardas, um único match cobre a tabela inteira, e o compilador confere que nenhuma variante ficou de fora.",
+      "en": "With guards, a single match covers the whole table, and the compiler checks that no variant was left out."
+     },
+     "falhas": {
+      "quente": {
+       "pt": "Temperatura 95 devia ter gravidade 3.",
+       "en": "Temperature 95 should have severity 3."
+      },
+      "limite": {
+       "pt": "Temperatura 90 ainda é gravidade 2 (acima de 90 é que vira 3).",
+       "en": "Temperature 90 is still severity 2 (only above 90 becomes 3)."
+      },
+      "morno": {
+       "pt": "Temperatura 70 devia ter gravidade 2.",
+       "en": "Temperature 70 should have severity 2."
+      },
+      "frio": {
+       "pt": "Temperatura 40 devia ter gravidade 1.",
+       "en": "Temperature 40 should have severity 1."
+      },
+      "vazamento": {
+       "pt": "Vazamento é sempre gravidade 3.",
+       "en": "A leak is always severity 3."
+      },
+      "normal": {
+       "pt": "Normal é gravidade 0.",
+       "en": "Normal is severity 0."
+      }
+     },
+     "transferencia": {
+      "pergunta": {
+       "pt": "Se alguém criar a variante Alerta::Fumaca e esquecer de tratá-la em gravidade, o que acontece?",
+       "en": "If someone adds the variant Alerta::Fumaca and forgets to handle it in gravidade, what happens?"
+      },
+      "opcoes": [
+       {
+        "pt": "A gravidade dela vira 0 sozinha.",
+        "en": "Its severity becomes 0 on its own."
+       },
+       {
+        "pt": "O programa trava quando aparecer fumaça.",
+        "en": "The program crashes when smoke shows up."
+       },
+       {
+        "pt": "O compilador recusa: o match não cobre todos os casos.",
+        "en": "The compiler refuses: the match does not cover every case.",
+        "certa": true
+       }
+      ],
+      "explicacao": {
+       "pt": "É a vantagem do match exaustivo: esquecer um caso vira erro de compilação, antes de chegar à estação.",
+       "en": "That is the benefit of an exhaustive match: forgetting a case becomes a compile error, before it reaches the station."
+      }
+     },
+     "codigo": {
+      "inicial": "// Projeto integrador: a central de alertas da Nacre.\n\nenum Alerta {\n    Temperatura(i32),\n    Vazamento(String),\n    Normal,\n}\n\nimpl Alerta {\n    // Parte 1: gravidade de 0 a 3.\n    // Temperatura acima de 90: 3. De 70 a 90: 2. Abaixo de 70: 1.\n    // Vazamento: sempre 3. Normal: 0.\n    fn gravidade(&self) -> u8 {\n        todo!()\n    }\n}\n",
+      "oculto": "fn main() {\n    assert_eq!(Alerta::Temperatura(95).gravidade(), 3, \"HERMIT_FALHA:quente\");\n    assert_eq!(Alerta::Temperatura(90).gravidade(), 2, \"HERMIT_FALHA:limite\");\n    assert_eq!(Alerta::Temperatura(70).gravidade(), 2, \"HERMIT_FALHA:morno\");\n    assert_eq!(Alerta::Temperatura(40).gravidade(), 1, \"HERMIT_FALHA:frio\");\n    assert_eq!(Alerta::Vazamento(String::from(\"cano 3\")).gravidade(), 3, \"HERMIT_FALHA:vazamento\");\n    assert_eq!(Alerta::Normal.gravidade(), 0, \"HERMIT_FALHA:normal\");\n    println!(\"__TOKEN__\");\n}\n",
+      "solucao": "// Projeto integrador: a central de alertas da Nacre.\n\nenum Alerta {\n    Temperatura(i32),\n    Vazamento(String),\n    Normal,\n}\n\nimpl Alerta {\n    // Parte 1: gravidade de 0 a 3.\n    fn gravidade(&self) -> u8 {\n        match self {\n            Alerta::Temperatura(t) if *t > 90 => 3, // guarda: só combina se a condição valer\n            Alerta::Temperatura(t) if *t >= 70 => 2,\n            Alerta::Temperatura(_) => 1,\n            Alerta::Vazamento(_) => 3,\n            Alerta::Normal => 0,\n        }\n    }\n}\n"
+     }
+    },
+    {
+     "id": "engineer-central-2",
+     "tipo": "desafio",
+     "personagem": "rivet",
+     "titulo": {
+      "pt": "Ler os sensores",
+      "en": "Reading the sensors"
+     },
+     "projeto": {
+      "nome": {
+       "pt": "Projeto integrador: central de alertas",
+       "en": "Capstone: alert center"
+      },
+      "parte": 2,
+      "de": 3
+     },
+     "falhaInicial": "execucao",
+     "xp": 60,
+     "briefing": [
+      {
+       "pt": "Os sensores não mandam Alerta pronto: mandam texto, e às vezes texto estragado.",
+       "en": "The sensors do not send a ready Alerta: they send text, and sometimes broken text."
+      },
+      {
+       "pt": "strip_prefix(\"T:\") devolve Some(resto) se a linha começa com \"T:\", ou None. parse::<i32>() você já conhece.",
+       "en": "strip_prefix(\"T:\") returns Some(rest) if the line starts with \"T:\", or None. You already know parse::<i32>()."
+      }
+     ],
+     "objetivo": {
+      "pt": "ler deve transformar \"OK\", \"T:95\" e \"V:cano 3\" em alertas e devolver Err(linha) para qualquer outra coisa, sem travar.",
+      "en": "ler must turn \"OK\", \"T:95\" and \"V:cano 3\" into alerts and return Err(line) for anything else, without crashing."
+     },
+     "estado": {
+      "antes": {
+       "pt": "Receptor dos sensores: texto sem tradução (todo!).",
+       "en": "Sensor receiver: text not translated (todo!)."
+      },
+      "depois": {
+       "pt": "Receptor dos sensores: entende as linhas e separa as estragadas.",
+       "en": "Sensor receiver: understands the lines and sets aside the broken ones."
+      }
+     },
+     "pistas": [
+      {
+       "pt": "Comece pelo caso simples: if linha == \"OK\" { return Ok(Alerta::Normal); }",
+       "en": "Start with the simple case: if linha == \"OK\" { return Ok(Alerta::Normal); }"
+      },
+      {
+       "pt": "if let Some(resto) = linha.strip_prefix(\"T:\") { ... } e, dentro, um match em resto.parse::<i32>().",
+       "en": "if let Some(resto) = linha.strip_prefix(\"T:\") { ... } and, inside, a match on resto.parse::<i32>()."
+      },
+      {
+       "pt": "No fim de tudo, a última linha é Err(String::from(linha)).",
+       "en": "At the very end, the last line is Err(String::from(linha))."
+      }
+     ],
+     "solucaoComentario": {
+      "pt": "Cada entrada vira Ok ou Err: o resto do programa nunca recebe um alerta inventado nem trava por causa de um sensor ruim.",
+      "en": "Each input becomes Ok or Err: the rest of the program never gets a made-up alert nor crashes because of a bad sensor."
+     },
+     "falhas": {
+      "normal": {
+       "pt": "\"OK\" devia virar Alerta::Normal.",
+       "en": "\"OK\" should become Alerta::Normal."
+      },
+      "temperatura": {
+       "pt": "\"T:95\" devia virar Temperatura(95).",
+       "en": "\"T:95\" should become Temperatura(95)."
+      },
+      "vazamento": {
+       "pt": "\"V:cano 3\" devia virar Vazamento(\"cano 3\").",
+       "en": "\"V:cano 3\" should become Vazamento(\"cano 3\")."
+      },
+      "invalido": {
+       "pt": "\"T:quente\" não tem número: devia dar Err(\"T:quente\").",
+       "en": "\"T:quente\" has no number: it should give Err(\"T:quente\")."
+      },
+      "desconhecido": {
+       "pt": "Uma linha desconhecida devia dar Err com a própria linha.",
+       "en": "An unknown line should give Err with the line itself."
+      },
+      "gravidade": {
+       "pt": "A parte 1 (gravidade) parou de funcionar.",
+       "en": "Part 1 (gravidade) stopped working."
+      }
+     },
+     "transferencia": {
+      "pergunta": {
+       "pt": "Por que strip_prefix devolve um Option em vez de um texto?",
+       "en": "Why does strip_prefix return an Option instead of text?"
+      },
+      "opcoes": [
+       {
+        "pt": "Porque a linha pode não começar com aquele prefixo.",
+        "en": "Because the line may not start with that prefix.",
+        "certa": true
+       },
+       {
+        "pt": "Porque texto não pode ser devolvido por funções.",
+        "en": "Because text cannot be returned by functions."
+       },
+       {
+        "pt": "Para o programa ficar mais lento.",
+        "en": "To make the program slower."
+       }
+      ],
+      "explicacao": {
+       "pt": "Quando a resposta pode não existir, a biblioteca padrão usa Option. Assim você é obrigado a tratar o caso sem prefixo.",
+       "en": "When the answer may not exist, the standard library uses Option. That way you have to handle the no-prefix case."
+      }
+     },
+     "codigo": {
+      "inicial": "// Projeto integrador: a central de alertas da Nacre.\n\nenum Alerta {\n    Temperatura(i32),\n    Vazamento(String),\n    Normal,\n}\n\nimpl Alerta {\n    // Parte 1: gravidade de 0 a 3.\n    fn gravidade(&self) -> u8 {\n        match self {\n            Alerta::Temperatura(t) if *t > 90 => 3, // guarda: só combina se a condição valer\n            Alerta::Temperatura(t) if *t >= 70 => 2,\n            Alerta::Temperatura(_) => 1,\n            Alerta::Vazamento(_) => 3,\n            Alerta::Normal => 0,\n        }\n    }\n}\n\n// Parte 2: os sensores mandam texto. Transforme cada linha num Alerta.\n// \"OK\" vira Normal. \"T:95\" vira Temperatura(95). \"V:cano 3\" vira Vazamento(\"cano 3\").\n// Qualquer outra coisa (inclusive \"T:quente\"): Err(com a linha original).\nfn ler(linha: &str) -> Result<Alerta, String> {\n    todo!()\n}\n",
+      "oculto": "fn main() {\n    assert_eq!(ler(\"OK\").map(|a| a.gravidade()), Ok(0), \"HERMIT_FALHA:normal\");\n    assert_eq!(ler(\"T:95\").map(|a| a.gravidade()), Ok(3), \"HERMIT_FALHA:temperatura\");\n    assert!(matches!(ler(\"T:40\"), Ok(Alerta::Temperatura(40))), \"HERMIT_FALHA:temperatura\");\n    assert!(matches!(ler(\"V:cano 3\"), Ok(Alerta::Vazamento(ref s)) if s == \"cano 3\"), \"HERMIT_FALHA:vazamento\");\n    assert_eq!(ler(\"T:quente\").map(|a| a.gravidade()), Err(String::from(\"T:quente\")), \"HERMIT_FALHA:invalido\");\n    assert_eq!(ler(\"X\").map(|a| a.gravidade()), Err(String::from(\"X\")), \"HERMIT_FALHA:desconhecido\");\n    assert_eq!(Alerta::Temperatura(80).gravidade(), 2, \"HERMIT_FALHA:gravidade\");\n    println!(\"__TOKEN__\");\n}\n",
+      "solucao": "// Projeto integrador: a central de alertas da Nacre.\n\nenum Alerta {\n    Temperatura(i32),\n    Vazamento(String),\n    Normal,\n}\n\nimpl Alerta {\n    // Parte 1: gravidade de 0 a 3.\n    fn gravidade(&self) -> u8 {\n        match self {\n            Alerta::Temperatura(t) if *t > 90 => 3, // guarda: só combina se a condição valer\n            Alerta::Temperatura(t) if *t >= 70 => 2,\n            Alerta::Temperatura(_) => 1,\n            Alerta::Vazamento(_) => 3,\n            Alerta::Normal => 0,\n        }\n    }\n}\n\n// Parte 2: texto do sensor para Alerta.\nfn ler(linha: &str) -> Result<Alerta, String> {\n    if linha == \"OK\" {\n        return Ok(Alerta::Normal);\n    }\n    if let Some(resto) = linha.strip_prefix(\"T:\") {\n        return match resto.parse::<i32>() {\n            Ok(t) => Ok(Alerta::Temperatura(t)),\n            Err(_) => Err(String::from(linha)), // número ilegível: devolve a linha para alguém olhar\n        };\n    }\n    if let Some(resto) = linha.strip_prefix(\"V:\") {\n        return Ok(Alerta::Vazamento(String::from(resto)));\n    }\n    Err(String::from(linha))\n}\n"
+     }
+    },
+    {
+     "id": "engineer-central-3",
+     "tipo": "desafio",
+     "personagem": "hermit",
+     "titulo": {
+      "pt": "O painel do turno",
+      "en": "The shift panel"
+     },
+     "projeto": {
+      "nome": {
+       "pt": "Projeto integrador: central de alertas",
+       "en": "Capstone: alert center"
+      },
+      "parte": 3,
+      "de": 3
+     },
+     "falhaInicial": "execucao",
+     "xp": 60,
+     "briefing": [
+      {
+       "pt": "Última parte: o painel recebe todas as linhas do turno e mostra um resumo para a equipe.",
+       "en": "Last part: the panel receives every line of the shift and shows a summary for the crew."
+      },
+      {
+       "pt": "Use o que você já construiu: ler para entender cada linha e gravidade para contar os críticos.",
+       "en": "Use what you already built: ler to understand each line and gravidade to count the critical ones."
+      }
+     ],
+     "objetivo": {
+      "pt": "resumir deve contar os alertas críticos, achar a maior temperatura (ou None) e guardar as linhas ilegíveis, na ordem.",
+      "en": "resumir must count critical alerts, find the highest temperature (or None) and keep the unreadable lines, in order."
+     },
+     "estado": {
+      "antes": {
+       "pt": "Painel do turno: tela apagada (todo!).",
+       "en": "Shift panel: screen off (todo!)."
+      },
+      "depois": {
+       "pt": "Painel do turno: resumo pronto para a equipe.",
+       "en": "Shift panel: summary ready for the crew."
+      }
+     },
+     "pistas": [
+      {
+       "pt": "Comece com let mut r = Resumo { criticos: 0, maior_temp: None, erros: Vec::new() }; e termine com r.",
+       "en": "Start with let mut r = Resumo { criticos: 0, maior_temp: None, erros: Vec::new() }; and end with r."
+      },
+      {
+       "pt": "for linha in linhas { match ler(linha) { Ok(alerta) => { ... } Err(e) => r.erros.push(e), } }",
+       "en": "for linha in linhas { match ler(linha) { Ok(alerta) => { ... } Err(e) => r.erros.push(e), } }"
+      },
+      {
+       "pt": "No Ok: some 1 em criticos se gravidade() == 3. Para a temperatura: if let Alerta::Temperatura(t) = alerta e compare com r.maior_temp.",
+       "en": "In Ok: add 1 to criticos if gravidade() == 3. For temperature: if let Alerta::Temperatura(t) = alerta and compare with r.maior_temp."
+      }
+     ],
+     "solucaoComentario": {
+      "pt": "Um sensor estragado vira só uma linha em erros: o painel continua funcionando. Esse é o jeito Rust de lidar com falhas esperadas.",
+      "en": "A broken sensor becomes just one line in erros: the panel keeps working. That is the Rust way of handling expected failures."
+     },
+     "falhas": {
+      "criticos": {
+       "pt": "O turno de teste tem 2 alertas críticos (vazamento e 95 graus).",
+       "en": "The test shift has 2 critical alerts (leak and 95 degrees)."
+      },
+      "maior": {
+       "pt": "A maior temperatura do turno é 95.",
+       "en": "The highest temperature of the shift is 95."
+      },
+      "erros": {
+       "pt": "As linhas ilegíveis são \"T:quente\" e \"Z\", nessa ordem.",
+       "en": "The unreadable lines are \"T:quente\" and \"Z\", in that order."
+      },
+      "sem_temp": {
+       "pt": "Um turno sem temperatura devia dar maior_temp = None.",
+       "en": "A shift with no temperature should give maior_temp = None."
+      }
+     },
+     "transferencia": {
+      "pergunta": {
+       "pt": "Se o turno tiver 10 mil linhas em vez de 7, o que precisa mudar em resumir?",
+       "en": "If the shift has 10 thousand lines instead of 7, what needs to change in resumir?"
+      },
+      "opcoes": [
+       {
+        "pt": "Nada: o laço funciona para uma fatia de qualquer tamanho.",
+        "en": "Nothing: the loop works for a slice of any size.",
+        "certa": true
+       },
+       {
+        "pt": "É preciso trocar &[&str] por um array de tamanho fixo.",
+        "en": "You must replace &[&str] with a fixed-size array."
+       },
+       {
+        "pt": "É preciso uma thread por linha.",
+        "en": "You need one thread per line."
+       }
+      ],
+      "explicacao": {
+       "pt": "&[&str] é uma fatia: ela empresta qualquer quantidade de linhas, e o for passa por todas.",
+       "en": "&[&str] is a slice: it lends any number of lines, and the for goes through all of them."
+      }
+     },
+     "codigo": {
+      "inicial": "// Projeto integrador: a central de alertas da Nacre.\n\nenum Alerta {\n    Temperatura(i32),\n    Vazamento(String),\n    Normal,\n}\n\nimpl Alerta {\n    // Parte 1: gravidade de 0 a 3.\n    fn gravidade(&self) -> u8 {\n        match self {\n            Alerta::Temperatura(t) if *t > 90 => 3, // guarda: só combina se a condição valer\n            Alerta::Temperatura(t) if *t >= 70 => 2,\n            Alerta::Temperatura(_) => 1,\n            Alerta::Vazamento(_) => 3,\n            Alerta::Normal => 0,\n        }\n    }\n}\n\n// Parte 2: texto do sensor para Alerta.\nfn ler(linha: &str) -> Result<Alerta, String> {\n    if linha == \"OK\" {\n        return Ok(Alerta::Normal);\n    }\n    if let Some(resto) = linha.strip_prefix(\"T:\") {\n        return match resto.parse::<i32>() {\n            Ok(t) => Ok(Alerta::Temperatura(t)),\n            Err(_) => Err(String::from(linha)), // número ilegível: devolve a linha para alguém olhar\n        };\n    }\n    if let Some(resto) = linha.strip_prefix(\"V:\") {\n        return Ok(Alerta::Vazamento(String::from(resto)));\n    }\n    Err(String::from(linha))\n}\n\n// Parte 3: o painel recebe todas as linhas do turno e monta um resumo.\nstruct Resumo {\n    criticos: u32,          // quantos alertas de gravidade 3\n    maior_temp: Option<i32>, // a maior temperatura lida, ou None se não houve nenhuma\n    erros: Vec<String>,     // as linhas que não deu para ler, na ordem em que chegaram\n}\n\nfn resumir(linhas: &[&str]) -> Resumo {\n    todo!()\n}\n",
+      "oculto": "fn main() {\n    let turno = [\"T:72\", \"OK\", \"V:cano 3\", \"T:95\", \"T:quente\", \"T:40\", \"Z\"];\n    let r = resumir(&turno);\n    assert_eq!(r.criticos, 2, \"HERMIT_FALHA:criticos\");\n    assert_eq!(r.maior_temp, Some(95), \"HERMIT_FALHA:maior\");\n    assert_eq!(r.erros, vec![String::from(\"T:quente\"), String::from(\"Z\")], \"HERMIT_FALHA:erros\");\n    let frio = resumir(&[\"T:-5\", \"T:-12\"]);\n    assert_eq!(frio.maior_temp, Some(-5), \"HERMIT_FALHA:maior\");\n    let calmo = resumir(&[\"OK\", \"OK\"]);\n    assert_eq!(calmo.maior_temp, None, \"HERMIT_FALHA:sem_temp\");\n    assert_eq!(calmo.criticos, 0, \"HERMIT_FALHA:criticos\");\n    println!(\"__TOKEN__\");\n}\n",
+      "solucao": "// Projeto integrador: a central de alertas da Nacre.\n\nenum Alerta {\n    Temperatura(i32),\n    Vazamento(String),\n    Normal,\n}\n\nimpl Alerta {\n    // Parte 1: gravidade de 0 a 3.\n    fn gravidade(&self) -> u8 {\n        match self {\n            Alerta::Temperatura(t) if *t > 90 => 3, // guarda: só combina se a condição valer\n            Alerta::Temperatura(t) if *t >= 70 => 2,\n            Alerta::Temperatura(_) => 1,\n            Alerta::Vazamento(_) => 3,\n            Alerta::Normal => 0,\n        }\n    }\n}\n\n// Parte 2: texto do sensor para Alerta.\nfn ler(linha: &str) -> Result<Alerta, String> {\n    if linha == \"OK\" {\n        return Ok(Alerta::Normal);\n    }\n    if let Some(resto) = linha.strip_prefix(\"T:\") {\n        return match resto.parse::<i32>() {\n            Ok(t) => Ok(Alerta::Temperatura(t)),\n            Err(_) => Err(String::from(linha)), // número ilegível: devolve a linha para alguém olhar\n        };\n    }\n    if let Some(resto) = linha.strip_prefix(\"V:\") {\n        return Ok(Alerta::Vazamento(String::from(resto)));\n    }\n    Err(String::from(linha))\n}\n\n// Parte 3: resumo do turno.\nstruct Resumo {\n    criticos: u32,\n    maior_temp: Option<i32>,\n    erros: Vec<String>,\n}\n\nfn resumir(linhas: &[&str]) -> Resumo {\n    let mut r = Resumo { criticos: 0, maior_temp: None, erros: Vec::new() };\n    for linha in linhas {\n        match ler(linha) {\n            Ok(alerta) => {\n                if alerta.gravidade() == 3 {\n                    r.criticos += 1;\n                }\n                if let Alerta::Temperatura(t) = alerta {\n                    r.maior_temp = Some(match r.maior_temp {\n                        Some(m) if m > t => m,\n                        _ => t,\n                    });\n                }\n            }\n            Err(linha_ruim) => r.erros.push(linha_ruim), // registra e segue: um sensor ruim não para o painel\n        }\n    }\n    r\n}\n"
      }
     },
     {

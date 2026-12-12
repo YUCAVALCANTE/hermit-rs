@@ -26,7 +26,7 @@
       v: 1, idioma: b.idioma || 'pt',
       som: b.som !== undefined ? b.som : true, escala: b.escala || 1, movimento: b.movimento || 'normal',
       livre: false, feitas: {}, codigo: {}, consentiu: false, bemvindo: false, convite: 0, ultimaVisita: 0, ultimaMissao: '',
-      revisao: {}, dias: {}, meta: 0, inicio: 0
+      revisao: {}, dias: {}, meta: 0, inicio: 0, ocultas: [], nomeCertificado: '', concluidoEm: 0
     };
   }
   function carregar() {
@@ -42,7 +42,7 @@
     NUVEM.salvar();
   }
   // O que vai para a nuvem: só progresso, nunca preferências do aparelho.
-  function progressoNuvem() { return { v: 1, feitas: S.feitas, codigo: S.codigo, consentiu: S.consentiu, revisao: S.revisao, dias: S.dias, inicio: S.inicio }; }
+  function progressoNuvem() { return { v: 1, feitas: S.feitas, codigo: S.codigo, consentiu: S.consentiu, revisao: S.revisao, dias: S.dias, inicio: S.inicio, concluidoEm: S.concluidoEm }; }
   // Junta o progresso do navegador com o da conta: nada feito em um dos dois se perde.
   function juntar(r) {
     if (!r || typeof r !== 'object') return;
@@ -58,6 +58,7 @@
     Object.entries(r.revisao || {}).forEach(([k, v]) => { const o = S.revisao[k]; if (!o || (v.caixa || 0) > (o.caixa || 0)) S.revisao[k] = v; });
     Object.entries(r.dias || {}).forEach(([k, v]) => { S.dias[k] = Math.max(S.dias[k] || 0, v || 0); });
     S.inicio = Math.max(S.inicio || 0, r.inicio || 0);
+    if (r.concluidoEm && (!S.concluidoEm || r.concluidoEm < S.concluidoEm)) S.concluidoEm = r.concluidoEm;
     try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* ignore */ }
   }
 
@@ -85,9 +86,15 @@
   function minutos(x) {
     if (x.tipo === 'licao') return Math.min(8, 2 + x.slides.length);
     if (x.tipo === 'guiado') return Math.min(8, 2 + 2 * x.exercicios.length);
+    if (x.projeto) return 15;
     return x.tipo === 'desafio' ? 12 : 8;
   }
   const tempo = (x) => t('cercaDe')(minutos(x));
+  const rotuloTipo = (x) => x.projeto ? t('projetoParte')(tr(x.projeto.nome), x.projeto.parte, x.projeto.de) : t('tipos')[x.tipo];
+  // Peças da concha: uma por setor completo; a pessoa pode esconder as que não quiser mostrar.
+  const pecasGanhas = () => MUNDOS.filter(mundoCompleto).map((m) => m.id).filter((k) => A.pecas.indexOf(k) >= 0);
+  const pecasVisiveis = () => pecasGanhas().filter((k) => S.ocultas.indexOf(k) < 0);
+  const cursoCompleto = () => nFeitas() === MISSOES.length;
 
   // ---------- Revisão espaçada e prática diária ----------
   // Cada pergunta de uma missão feita vira um cartão. Acertar empurra a próxima revisão para
@@ -216,7 +223,8 @@
   function renderRodape() {
     let h = '<a href="privacidade.html">' + t('privacidade') + '</a><a href="termos.html">' + t('termos') + '</a>' +
       '<a href="' + REPO + '" rel="noopener">' + t('codigoFonte') + '</a>' +
-      '<button class="b-link" type="button" data-acao="baixar">' + t('baixarDados') + '</button>';
+      '<button class="b-link" type="button" data-acao="baixar">' + t('baixarDados') + '</button>' +
+      '<button class="b-link" type="button" data-acao="certificado">' + t('certificadoTitulo') + '</button>';
     if (NUVEM.logado) h += '<button class="b-link" type="button" data-acao="apagar-conta">' + t('apagarConta') + '</button>';
     h += '<button class="b-link" type="button" data-acao="metricas" aria-pressed="' + METRICAS.ligadas() + '">' + (METRICAS.ligadas() ? t('metricasOn') : t('metricasOff')) + '</button>';
     $('#rodape-nav').innerHTML = h;
@@ -344,6 +352,8 @@
     if (h[0] === 'setor' && mundoDe(h[1])) return { tela: 'setor', mundo: mundoDe(h[1]) };
     if (h[0] === 'missao' && porId(h[1])) return { tela: 'missao', missao: porId(h[1]) };
     if (h[0] === 'treino') return { tela: 'treino' };
+    if (h[0] === 'concha') return { tela: 'concha' };
+    if (h[0] === 'certificado') return { tela: 'certificado' };
     if (h[0] === 'diagnostico') return { tela: 'diagnostico' };
     return { tela: 'mapa' };
   }
@@ -365,6 +375,8 @@
         renderSetor(r.mundo);
       } else if (r.tela === 'treino') renderTreino();
       else if (r.tela === 'diagnostico') renderDiagnostico();
+      else if (r.tela === 'concha') renderConcha();
+      else if (r.tela === 'certificado') renderCertificado();
       else { T = null; DG = null; renderMapa(); }
     }
     aplicarPreferencias();
@@ -392,8 +404,10 @@
       '<div class="numero"><strong>' + n + '/' + total + '</strong><span>' + t('nMissoes') + '</span></div>' +
       '<div class="numero"><strong>' + nSelos() + '/' + MUNDOS.length + '</strong><span>' + t('nSelos') + '</span></div></div>' +
       '<div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + esc(t('missoesDe')(n, total)) + '"><i data-largura="' + pct + '"></i></div>' +
-      '<div class="linha-botoes">' + (prox ? '<button type="button" class="b-pri" data-acao="abrir-missao" data-v="' + prox.id + '">' + (n ? t('continuar') : t('comecar')) + '</button>' : '') + '</div>' +
-      '</div><div class="capa-arte">' + A.estacao(t('estacaoTitulo')) + '<div class="hermit-capa">' + A.hermit({ estado: 'falando' }) + '</div></div></section>' + blocoPratica();
+      '<div class="linha-botoes">' + (prox ? '<button type="button" class="b-pri" data-acao="abrir-missao" data-v="' + prox.id + '">' + (n ? t('continuar') : t('comecar')) + '</button>' : '') +
+      (cursoCompleto() ? '<button type="button" class="b-pri" data-acao="certificado">' + t('certificadoBotao') + '</button>' : '') +
+      (pecasGanhas().length ? '<button type="button" class="b-sec" data-acao="concha">' + t('conchaBotao')(pecasGanhas().length) + '</button>' : '') + '</div>' +
+      '</div><div class="capa-arte">' + A.estacao(t('estacaoTitulo')) + '<div class="hermit-capa">' + A.hermit({ estado: 'falando', pecas: pecasVisiveis() }) + '</div></div></section>' + blocoPratica();
     [1, 2, 3, 4].forEach((ato) => {
       const ms = MUNDOS.filter((m) => m.ato === ato);
       h += '<section class="ato" aria-labelledby="ato' + ato + '"><div class="ato-cab"><h2 id="ato' + ato + '">' + t('atos')[ato - 1] + '</h2><span>' + t('atosSub')[ato - 1] + '</span></div><ul class="mundos">';
@@ -528,6 +542,55 @@
     render();
   }
 
+  // ---------- Concha do Hermit ----------
+  function renderConcha() {
+    const ganhas = pecasGanhas();
+    let h = '<div class="cab-tela"><button type="button" class="b-link" data-acao="mapa">&lt; ' + t('voltarMapa') + '</button></div><section class="concha-tela">' +
+      '<div class="concha-hermit">' + A.hermit({ estado: 'feliz', pecas: pecasVisiveis(), titulo: t('conchaRotulo')(pecasVisiveis().length) }) + '</div><div>' +
+      '<p class="sobre">' + t('conchaSobre') + '</p><h1>' + t('conchaTitulo') + '</h1><p class="lead">' + t('conchaTexto') + '</p><ul class="pecas">';
+    MUNDOS.forEach((m) => {
+      if (A.pecas.indexOf(m.id) < 0) return;
+      const tem = ganhas.indexOf(m.id) >= 0;
+      const vis = tem && S.ocultas.indexOf(m.id) < 0;
+      h += '<li class="' + (tem ? 'ganha' : 'falta') + '"><span class="peca-nome">' + (tem ? '' : IC.cadeado) + esc(t('pecas')[m.id]) + '<small>' + t('setor') + ' ' + String(m.numero).padStart(2, '0') + ' · ' + esc(tr(m.nome)) + '</small></span>' +
+        (tem ? '<button type="button" class="b-sec" data-acao="peca" data-v="' + m.id + '" aria-pressed="' + vis + '" aria-label="' + esc(t('mostrarPeca')(t('pecas')[m.id])) + '">' + (vis ? t('naConcha') : t('guardada')) + '</button>'
+             : '<span class="pequeno">' + t('termineSetor') + '</span>') + '</li>';
+    });
+    main.innerHTML = h + '</ul></div></section>';
+  }
+
+  // ---------- Certificado ----------
+  // Feito no navegador, sem servidor: a pessoa escreve o nome (fica só neste aparelho) e imprime ou salva em PDF.
+  function renderCertificado() {
+    const total = MISSOES.length;
+    const n = nFeitas();
+    let h = '<div class="cab-tela nao-imprimir"><button type="button" class="b-link" data-acao="mapa">&lt; ' + t('voltarMapa') + '</button></div>';
+    if (!cursoCompleto()) {
+      const faltam = MUNDOS.filter((m) => !mundoCompleto(m));
+      h += '<section class="treino"><p class="sobre">' + t('certificadoSobre') + '</p><h1>' + t('certificadoTitulo') + '</h1>' +
+        '<p class="lead">' + t('certificadoFalta')(total - n, total) + '</p><ul class="lista-volta">' +
+        faltam.map((m) => '<li>' + t('setor') + ' ' + String(m.numero).padStart(2, '0') + ' · ' + esc(tr(m.nome)) + ': ' + t('missoesDe')(feitasMundo(m), m.missoes.length) + '</li>').join('') + '</ul>' +
+        (proximaMissao() ? '<div class="linha-botoes"><button type="button" class="b-pri" data-acao="abrir-missao" data-v="' + proximaMissao().id + '">' + t('continuar') + '</button></div>' : '') + '</section>';
+      main.innerHTML = h;
+      return;
+    }
+    const data = new Date(S.concluidoEm || Date.now()).toLocaleDateString(S.idioma === 'en' ? 'en-US' : 'pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const horas = Math.round(MISSOES.reduce((a, x) => a + minutos(x), 0) / 60);
+    h += '<div class="form-certificado nao-imprimir"><label for="nome-cert">' + t('seuNome') + '</label><input id="nome-cert" type="text" maxlength="80" autocomplete="name" value="' + esc(S.nomeCertificado || '') + '">' +
+      '<p class="pequeno">' + t('nomeLocal') + '</p><div class="linha-botoes"><button type="button" class="b-pri" data-acao="imprimir">' + t('imprimir') + '</button></div></div>';
+    h += '<article class="certificado" aria-labelledby="cert-t"><div class="cert-borda">' +
+      '<div class="cert-topo">' + A.hermit({ estado: 'feliz', pecas: pecasVisiveis() }) + '<p class="cert-marca">Hermit.rs · Code Fauna</p></div>' +
+      '<h1 id="cert-t">' + t('certificadoTitulo') + '</h1><p>' + t('certificaQue') + '</p>' +
+      '<p class="cert-nome" id="cert-nome">' + esc(S.nomeCertificado || t('nomeVazio')) + '</p>' +
+      '<p>' + t('certificadoTexto')(total, MUNDOS.length, horas) + '</p>' +
+      '<p class="cert-temas">' + MUNDOS.map((m) => esc(tr(m.tema))).join(' · ') + '</p>' +
+      '<div class="cert-rodape"><span>' + t('concluidoEm') + ' ' + esc(data) + '</span><span>' + xpTotal() + ' XP · ' + nSelos() + '/' + MUNDOS.length + ' ' + t('nSelos') + '</span></div>' +
+      '<p class="cert-aviso">' + t('certificadoAviso') + '</p></div></article>';
+    main.innerHTML = h;
+    const campo = $('#nome-cert');
+    campo.addEventListener('input', () => { S.nomeCertificado = campo.value; $('#cert-nome').textContent = campo.value || t('nomeVazio'); salvarDepois(); });
+  }
+
   // ---------- Setor ----------
   function renderSetor(m) {
     const f = feitasMundo(m);
@@ -542,7 +605,7 @@
     m.missoes.forEach((x, i) => {
       const ok = feita(x.id);
       h += '<li><button type="button" class="missao-item' + (ok ? ' feita' : '') + '" data-acao="abrir-missao" data-v="' + x.id + '">' +
-        '<span class="ic">' + (ok ? IC.ok : IC[x.tipo]) + '</span><span><span class="tipo">' + (i + 1) + ' · ' + t('tipos')[x.tipo] + ' · ' + esc(t('falas')[x.personagem] || 'Hermit') + '</span>' +
+        '<span class="ic">' + (ok ? IC.ok : IC[x.tipo]) + '</span><span><span class="tipo">' + (i + 1) + ' · ' + rotuloTipo(x) + ' · ' + esc(t('falas')[x.personagem] || 'Hermit') + '</span>' +
         '<span class="tit">' + esc(tr(x.titulo)) + '</span></span>' +
         '<span class="lado">' + (ok ? '<span class="ok">' + t('feita') + '</span>' : tempo(x) + '<br>' + x.xp + ' XP') + '</span></button></li>';
     });
@@ -578,9 +641,9 @@
     if (x.estado) {
       h += '<div class="cartao-estado"><p class="rotulo">' + (ativa ? t('estadoDepois') : t('estadoAntes')) + '</p><p>' + esc(tr(ativa ? x.estado.depois : x.estado.antes)) + '</p></div>';
     }
-    h += '<div class="fala"><div class="personagem">' + (x.personagem === 'hermit' || !x.personagem ? A.hermit({ estado: M.humor || 'falando' }) : A.personagem(x.personagem)) + '</div>' +
+    h += '<div class="fala"><div class="personagem">' + (x.personagem === 'hermit' || !x.personagem ? A.hermit({ estado: M.humor || 'falando', pecas: pecasVisiveis() }) : A.personagem(x.personagem)) + '</div>' +
       '<div class="balao" aria-live="polite"><p class="quem">' + esc(t('falas')[x.personagem] || 'Hermit') + '</p>' + falaAtual() + '</div></div></aside>';
-    h += '<section class="painel-missao"><p class="sobre">' + t('tipos')[x.tipo] + ' · ' + tempo(x) + ' · ' + x.xp + ' XP</p><h1>' + esc(tr(x.titulo)) + '</h1>' +
+    h += '<section class="painel-missao"><p class="sobre">' + rotuloTipo(x) + ' · ' + tempo(x) + ' · ' + x.xp + ' XP</p><h1>' + esc(tr(x.titulo)) + '</h1>' +
       '<ol class="etapas" aria-label="' + t('etapasRotulo') + '">' + nomes.map((n, i) => '<li' + (i === M.etapa ? ' aria-current="step"' : '') + (i < M.etapa ? ' class="feita"' : '') + '>' + n + '</li>').join('') + '</ol>' +
       '<div class="painel">' + corpoEtapa() + '</div></section></div>';
     main.innerHTML = h;
@@ -759,7 +822,11 @@
     if (x.solucaoComentario && x.tipo !== 'licao') h += '<p>' + esc(tr(x.solucaoComentario)) + '</p>';
     if (M.seloNovo) h += '<p class="selo-msg">' + IC.selo + ' ' + t('seloNovo')(tr(mundo.nome)) + '</p>';
     if (!prox && mundoCompleto(mundo)) h += '<p>' + t('setorCompleto') + '</p>';
+    if (M.pecaNova) h += '<p class="selo-msg">' + t('pecaNova')(t('pecas')[mundo.id]) + '</p>';
+    if (M.cursoNovo) h += '<p class="selo-msg">' + t('cursoCompleto') + '</p>';
     h += '</div><div class="linha-botoes">';
+    if (M.cursoNovo) h += '<button type="button" class="b-pri" data-acao="certificado">' + t('certificadoBotao') + '</button>';
+    if (M.pecaNova) h += '<button type="button" class="b-sec" data-acao="concha">' + t('verConcha') + '</button>';
     if (prox) h += '<button type="button" class="b-pri" data-acao="abrir-missao" data-v="' + prox.id + '">' + t('proximaMissao') + '</button>';
     else if (proxGeral) h += '<button type="button" class="b-pri" data-acao="abrir-missao" data-v="' + proxGeral.id + '">' + t('proximaMissao') + '</button>';
     h += '<button type="button" class="b-sec" data-acao="abrir-setor" data-v="' + mundo.id + '">' + t('voltarAoSetor') + '</button></div>';
@@ -912,6 +979,8 @@
     const x = M.missao;
     const mundo = mundoDe(x.mundo);
     const tinhaSelo = seloMundo(mundo);
+    const tinhaSetor = mundoCompleto(mundo);
+    const tinhaCurso = cursoCompleto();
     const chave = x.tipo === 'licao' ? 'licao' : 'transf';
     const r = M.resp[chave] || {};
     const q = x.tipo === 'licao' ? x.pergunta : x.transferencia;
@@ -924,6 +993,9 @@
     M.xpGanho = Math.max(0, novo.xp - (antes ? antes.xp : 0));
     S.feitas[x.id] = novo;
     M.seloNovo = !tinhaSelo && seloMundo(mundo);
+    M.pecaNova = !tinhaSetor && mundoCompleto(mundo);
+    M.cursoNovo = !tinhaCurso && cursoCompleto();
+    if (M.cursoNovo && !S.concluidoEm) S.concluidoEm = Date.now();
     S.ultimaMissao = x.id;
     agendarCartoes(x);
     praticou();
@@ -1002,6 +1074,19 @@
     },
     concluir() { concluirMissao(); },
     meta(el) { S.meta = Number(el.dataset.v); salvar(); renderMenu(); menu.querySelector('[data-acao="meta"][aria-pressed="true"]').focus(); if (rota().tela === 'mapa') render(true); },
+    concha() { if (modalAtual) { modalAtual = null; $('#modal-raiz').innerHTML = ''; } ir('#/concha'); },
+    certificado() { ir('#/certificado'); },
+    imprimir() { SOM.tocar('sucesso'); window.print(); },
+    peca(el) {
+      const k = el.dataset.v;
+      const i = S.ocultas.indexOf(k);
+      if (i >= 0) S.ocultas.splice(i, 1); else S.ocultas.push(k);
+      salvar();
+      SOM.tocar('garra');
+      renderConcha();
+      const b = main.querySelector('[data-acao="peca"][data-v="' + k + '"]');
+      if (b) b.focus();
+    },
     treino() { if (modalAtual) { modalAtual = null; $('#modal-raiz').innerHTML = ''; } T = null; ir('#/treino'); },
     diagnostico() { DG = null; ir('#/diagnostico'); },
     'confirmar-treino'() {

@@ -231,6 +231,32 @@ window.supabase = { createClient() {
   ok((await p2.$$('.mundo-cartao.trancado')).length === 8, 'diagnóstico abre os setores 01 a 04 (começar pelo 04)');
   await ctx2.close();
 
+  // 4e. Concha modular e certificado (curso inteiro concluído)
+  const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx3.route('https://cdn.jsdelivr.net/**', (r) => r.abort());
+  const p3 = await ctx3.newPage();
+  await p3.goto(URL_BASE + '#/');
+  await p3.evaluate(() => {
+    const feitas = {};
+    window.HERMIT_DADOS.mundos.forEach((m) => m.missoes.forEach((x) => { feitas[x.id] = { xp: x.xp, transf: true }; }));
+    localStorage.setItem('hermit-rs-v1', JSON.stringify({ v: 1, idioma: 'pt', bemvindo: true, feitas, codigo: {}, concluidoEm: Date.UTC(2026, 11, 12, 15) }));
+  });
+  await p3.reload();
+  await p3.waitForSelector('[data-acao="certificado"]');
+  ok(await p3.$('.capa [data-acao="concha"]'), 'mapa oferece a concha do Hermit');
+  await p3.click('.capa [data-acao="concha"]');
+  await p3.waitForSelector('.pecas');
+  ok((await p3.$$('.pecas li.ganha')).length === 12 && (await p3.$$('.concha-hermit .peca')).length === 12, 'concha mostra as 12 peças conquistadas');
+  await p3.click('[data-acao="peca"][data-v="cargo"]');
+  ok((await p3.$$('.concha-hermit .peca')).length === 11 && await p3.evaluate(() => window.HermitJogo.estado().ocultas.includes('cargo')), 'dá para guardar uma peça');
+  if (CAPTURAS) await p3.screenshot({ path: path.join(CAPTURAS, '14-concha.png') });
+  await p3.goto(URL_BASE + '#/certificado');
+  await p3.waitForSelector('#nome-cert');
+  await p3.fill('#nome-cert', 'Pessoa de Teste');
+  ok((await p3.textContent('#cert-nome')) === 'Pessoa de Teste' && /71 missões/.test(await p3.textContent('.certificado')), 'certificado com nome e as 71 missões');
+  if (CAPTURAS) await p3.screenshot({ path: path.join(CAPTURAS, '15-certificado.png'), fullPage: true });
+  await ctx3.close();
+
   // 5. Celular
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(URL_BASE + '#/missao/boot-tipos');

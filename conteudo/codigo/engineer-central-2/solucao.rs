@@ -1,0 +1,37 @@
+// Projeto integrador: a central de alertas da Nacre.
+
+enum Alerta {
+    Temperatura(i32),
+    Vazamento(String),
+    Normal,
+}
+
+impl Alerta {
+    // Parte 1: gravidade de 0 a 3.
+    fn gravidade(&self) -> u8 {
+        match self {
+            Alerta::Temperatura(t) if *t > 90 => 3, // guarda: só combina se a condição valer
+            Alerta::Temperatura(t) if *t >= 70 => 2,
+            Alerta::Temperatura(_) => 1,
+            Alerta::Vazamento(_) => 3,
+            Alerta::Normal => 0,
+        }
+    }
+}
+
+// Parte 2: texto do sensor para Alerta.
+fn ler(linha: &str) -> Result<Alerta, String> {
+    if linha == "OK" {
+        return Ok(Alerta::Normal);
+    }
+    if let Some(resto) = linha.strip_prefix("T:") {
+        return match resto.parse::<i32>() {
+            Ok(t) => Ok(Alerta::Temperatura(t)),
+            Err(_) => Err(String::from(linha)), // número ilegível: devolve a linha para alguém olhar
+        };
+    }
+    if let Some(resto) = linha.strip_prefix("V:") {
+        return Ok(Alerta::Vazamento(String::from(resto)));
+    }
+    Err(String::from(linha))
+}

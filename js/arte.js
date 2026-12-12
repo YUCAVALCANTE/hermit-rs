@@ -10,6 +10,32 @@
     ok: '#A8D5B0', erro: '#F2A98B', ambar: '#F2C38B'
   };
 
+  // ---------- Concha modular ----------
+  // Cada setor completo dá uma peça para a concha do Hermit. É só enfeite: não muda nada no jogo.
+  function dentes(cx, cy, r1, r2, n) {
+    const pts = [];
+    for (let i = 0; i < n * 2; i++) {
+      const a = (Math.PI * i) / n;
+      const r = i % 2 ? r1 : r2;
+      pts.push((cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1));
+    }
+    return 'M' + pts.join(' L') + ' Z';
+  }
+  const PECAS = {
+    boot: '<path d="M90 23 L95 9" stroke="' + C.g3 + '" stroke-width="2"/><circle class="luz-peca" cx="95" cy="7.5" r="3.6" fill="' + C.ambar + '"/>',
+    control: '<g transform="translate(60 42)"><circle r="5.6" fill="none" stroke="' + C.petroleoClaro + '" stroke-width="1.8"/><path d="M-5.6 0H5.6M0 -5.6V5.6" stroke="' + C.petroleoClaro + '" stroke-width="1.3"/><circle r="1.7" fill="' + C.g2 + '"/></g>',
+    machinery: '<path d="' + dentes(95, 60, 4.6, 6.8, 8) + '" fill="' + C.g4 + '" stroke="' + C.g0 + '" stroke-width=".8"/><circle cx="95" cy="60" r="1.8" fill="' + C.g1 + '"/>',
+    ownership: '<path d="M85.6 33 V30.6 a2.9 2.9 0 0 1 5.8 0 V33" fill="none" stroke="' + C.ambar + '" stroke-width="1.6"/><rect x="84" y="33" width="9" height="7" rx="1.2" fill="' + C.ambar + '"/><circle cx="88.5" cy="36.2" r="1" fill="' + C.g0 + '"/>',
+    borrowing: '<ellipse cx="81" cy="79" rx="4" ry="2.4" fill="none" stroke="' + C.areia2 + '" stroke-width="1.4"/><ellipse cx="87" cy="79" rx="4" ry="2.4" fill="none" stroke="' + C.areia2 + '" stroke-width="1.4"/>',
+    lifetimes: '<path d="M47 49.5 H54 L50.5 55 L54 60.5 H47 L50.5 55 Z" fill="' + C.petroleoClaro + '" stroke="' + C.g0 + '" stroke-width=".8"/><path d="M48.6 59.6 H52.4 L50.5 57 Z" fill="' + C.ambar + '"/>',
+    assembly: [[66, 30], [80, 26.5], [100, 50], [97, 67]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="2" fill="' + C.ambar + '" stroke="' + C.ferrugemEsc + '" stroke-width=".6"/>').join(''),
+    protocols: '<path d="M60 23 L58 28" stroke="' + C.g3 + '" stroke-width="1.6"/><path d="M53.5 20 Q60 27 66.5 17.5" fill="' + C.areia2 + '" stroke="' + C.g4 + '" stroke-width="1"/><circle cx="63.5" cy="16.5" r="1.4" fill="' + C.ambar + '"/>',
+    recovery: '<circle cx="105.5" cy="74" r="5.4" fill="none" stroke="' + C.areia + '" stroke-width="3"/><circle cx="105.5" cy="74" r="5.4" fill="none" stroke="' + C.erro + '" stroke-width="3" stroke-dasharray="4.2 4.3"/>',
+    parallel: '<path d="M66 82.5 L97 72" stroke="' + C.petroleo + '" stroke-width="2.2" stroke-linecap="round"/><path d="M63.5 78.5 L95.5 67.5" stroke="' + C.petroleoClaro + '" stroke-width="2.2" stroke-linecap="round"/>',
+    cargo: '<rect x="66" y="14.5" width="12" height="9" fill="' + C.cobre + '" stroke="' + C.g0 + '" stroke-width="1"/><path d="M66 19 H78 M72 14.5 V23.5" stroke="' + C.ferrugemEsc + '" stroke-width="1"/>',
+    engineer: '<path d="M87 52.5 L88.6 56 L92.4 56.3 L89.5 58.8 L90.4 62.5 L87 60.5 L83.6 62.5 L84.5 58.8 L81.6 56.3 L85.4 56 Z" fill="' + C.ambar + '" stroke="' + C.ferrugemEsc + '" stroke-width=".7"/>'
+  };
+
   // ---------- Personagens ----------
   // Hermit: caranguejo-ermitão com a concha modular de placas e um parafuso sextavado.
   function hermit(opcoes) {
@@ -41,6 +67,8 @@
         '<circle cx="74" cy="47" r="2.6" fill="' + C.g2 + '"/>' +
         // rebites
         '<circle cx="60" cy="34" r="1.6" fill="' + C.areia + '" opacity=".7"/><circle cx="94" cy="38" r="1.6" fill="' + C.areia + '" opacity=".7"/><circle cx="90" cy="72" r="1.6" fill="' + C.areia + '" opacity=".6"/>' +
+        // peças da concha conquistadas nos setores
+        (o.pecas || []).map((k) => PECAS[k] ? '<g class="peca">' + PECAS[k] + '</g>' : '').join('') +
         // corpo e cabeça saindo da concha
         '<path d="M28 74 Q30 62 44 62 L56 64 Q60 80 50 86 L34 86 Q26 84 28 74 Z" fill="' + C.cobre + '"/>' +
         '<path d="M30 80 Q40 84 52 80" stroke="' + C.ferrugemEsc + '" stroke-width="1.5" fill="none" opacity=".6"/>' +
@@ -270,5 +298,5 @@
     return s + '</svg>';
   }
 
-  window.HermitArte = { hermit, personagem, cena, estacao, cores: C };
+  window.HermitArte = { hermit, personagem, cena, estacao, cores: C, pecas: Object.keys(PECAS) };
 })();
