@@ -48,3 +48,11 @@ end;
 $$;
 revoke all on function public.apagar_minha_conta() from public, anon;
 grant execute on function public.apagar_minha_conta() to authenticated;
+
+------------------------------------------------------------------------------------------
+-- 3. Estatísticas anônimas: a tabela "eventos" (criada pelo Coral.py) passa a aceitar o
+--    Hermit.rs (jogo = 'rs'). Rodar uma vez; pode rodar de novo sem problema.
+------------------------------------------------------------------------------------------
+alter table public.eventos drop constraint if exists eventos_jogo_check;
+alter table public.eventos drop constraint if exists eventos_jogo;
+alter table public.eventos add constraint eventos_jogo_check check (jogo in ('py', 'web', 'rs'));

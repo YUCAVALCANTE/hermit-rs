@@ -306,3 +306,19 @@ body.sem-movimento *, body.sem-movimento *::before, body.sem-movimento *::after 
   .fala { grid-template-columns: 56px minmax(0, 1fr); }
   .fala .personagem svg { width: 56px; }
 }
+
+/* Etapa 1: explicações de erro, ajuda do Hermit, boas-vindas de volta */
+.b-continuar { min-height: 40px; padding: .35rem .9rem; }
+.explica { margin-top: .9rem; border: 1px solid var(--grafite-4); border-left: 4px solid var(--petroleo); border-radius: var(--raio); background: var(--grafite-1); padding: .8rem 1rem; }
+.explica > h4, .explica > .rotulo { margin: 0 0 .5rem; color: var(--petroleo-claro); font-size: .95rem; }
+.explica-item + .explica-item { margin-top: .8rem; padding-top: .8rem; border-top: 1px dashed var(--grafite-3); }
+.explica-tit { margin: 0 0 .25rem; font-weight: 700; color: var(--areia); }
+.explica-tit code { color: var(--cobre-claro); margin-right: .4rem; }
+.explica p { margin: .2rem 0; }
+.explica-dica { color: var(--areia-2); }
+.explica-dica strong { color: var(--ok); }
+.ajuda-hermit { display: grid; grid-template-columns: 64px 1fr; gap: .8rem; align-items: start; margin-top: .9rem; padding: .8rem 1rem; border-radius: var(--raio); background: var(--grafite-2); border: 1px solid var(--grafite-4); }
+.ajuda-hermit > svg { width: 64px; height: 64px; }
+.ajuda-hermit p { margin: 0 0 .5rem; }
+.lista-volta { margin: .4rem 0 1rem; padding-left: 1.2rem; color: var(--areia-2); }
+.lista-volta li + li { margin-top: .2rem; }

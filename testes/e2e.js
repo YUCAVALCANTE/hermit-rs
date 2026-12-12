@@ -101,6 +101,10 @@ window.supabase = { createClient() {
   await page.click('text=Ver resultado');
   ok(await page.$('.conclusao'), 'lição concluída');
   ok(await page.evaluate(() => !!window.HermitJogo.estado().feitas['boot-programa']), 'progresso salvo');
+  await page.goto(URL_BASE + '#/setor/' + (await page.evaluate(() => window.HERMIT_DADOS.mundos[0].id)));
+  await page.waitForSelector('.missao-item');
+  ok(/min/.test((await page.$$eval('.missao-item .lado', (l) => l.map((e) => e.textContent))).join(' ')), 'lista de missões mostra o tempo estimado');
+  ok(await page.isVisible('#b-continuar'), 'botão Continuar aparece depois da primeira missão');
 
   // 3. Primeiro reparo com compilação simulada
   await page.goto(URL_BASE + '#/missao/boot-ligar');
@@ -117,6 +121,10 @@ window.supabase = { createClient() {
   await page.click('text=Entendi, pode compilar');
   await page.waitForSelector('#resultado-oficina .retorno', { timeout: 30000 });
   ok(await page.$('#resultado-oficina .retorno.alerta'), 'código inicial falha na compilação');
+  ok(await page.$('#resultado-oficina .explica .explica-item'), 'erro do compilador vem explicado em português');
+  await page.click('text=Verificar com o compilador');
+  await page.waitForFunction(() => document.querySelector('#resultado-oficina .ajuda-hermit'), null, { timeout: 30000 });
+  ok(true, 'depois de duas tentativas o Hermit oferece pista');
   await page.click('text=Pedir uma pista');
   ok((await page.$$('.pistas li')).length === 1, 'pista 1 aparece');
   await shot('05-oficina-erro');
