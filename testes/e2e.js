@@ -57,6 +57,7 @@ window.supabase = { createClient() {
 // O ajudante falso segue a mesma interface do js/certificado.js do hub.
 const CERTIFICADO_FALSO = `
 window.CodeFaunaCertificado = {
+  cargaHoraria(jogo) { return { rs: 9 }[jogo] || null; },
   async emitir(sb, jogo, nome) {
     const r = await sb.rpc('emitir_certificado', { p_jogo: jogo, p_nome: nome });
     if (r.error) {
@@ -289,6 +290,7 @@ async function pecasDoHub(ctx) {
   await p3.waitForSelector('#nome-cert');
   await p3.fill('#nome-cert', 'Pessoa de Teste');
   ok((await p3.textContent('#cert-nome')) === 'Pessoa de Teste' && /71 missões/.test(await p3.textContent('.certificado')), 'certificado com nome e as 71 missões');
+  ok((await p3.textContent('.cert-carga')) === 'Carga horária: 9 horas', 'certificado mostra a carga horária do curso');
   ok(await p3.$('.cert-sem-codigo') && !(await p3.$('.cert-codigo')) && /Entre com a sua conta/.test(await p3.textContent('#cert-val')), 'sem login: certificado sem código e convite para entrar');
   if (CAPTURAS) await p3.screenshot({ path: path.join(CAPTURAS, '15-certificado.png'), fullPage: true });
   await ctx3.close();

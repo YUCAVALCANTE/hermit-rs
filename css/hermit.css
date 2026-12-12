@@ -385,6 +385,7 @@ pre.codigo.fixo { opacity: .8; margin-bottom: .4rem; }
 .cert-marca { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8f5233; font-size: .9rem; margin: 0; }
 .certificado h1 { color: #2a2620; font-size: 2.2rem; margin: .6rem 0 .8rem; }
 .cert-nome { font-size: 2rem; font-weight: 700; color: #6b3a22; border-bottom: 1px solid #b9a88f; display: inline-block; min-width: 60%; padding: 0 1rem .2rem; margin: .4rem 0 1rem; }
+.cert-carga { font-weight: 700; margin: -.2rem 0 .8rem; }
 .cert-temas { font-size: .82rem; color: #5a5146; line-height: 1.5; }
 .cert-rodape { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1.4rem; font-weight: 700; font-size: .9rem; }
 .cert-validacao { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--grafite-4); }
