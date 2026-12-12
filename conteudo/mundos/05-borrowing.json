@@ -1,0 +1,412 @@
+{
+  "id": "borrowing",
+  "numero": 5,
+  "ato": 2,
+  "nome": {
+    "pt": "Borrowing",
+    "en": "Borrowing"
+  },
+  "tema": {
+    "pt": "Empréstimos: usar sem tomar posse",
+    "en": "Borrowing: using without taking ownership"
+  },
+  "cena": "borrowing",
+  "missoes": [
+    {
+      "id": "borrowing-ref",
+      "tipo": "licao",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "Emprestar com & e &mut",
+        "en": "Borrowing with & and &mut"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "Nem sempre faz sentido entregar a posse. Com & você empresta o valor só para leitura: a função olha e devolve, e o dono continua sendo o dono.",
+            "en": "Handing over ownership does not always make sense. With & you lend the value for reading only: the function looks and gives it back, and the owner stays the owner."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "Com &mut você empresta para alteração. A variável precisa ter mut, e a chamada também diz &mut, para ficar claro quem pode mudar o quê.",
+            "en": "With &mut you lend for changing. The variable needs mut, and the call also says &mut, so it is clear who may change what."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "A regra de ouro: a qualquer momento, OU muitos empréstimos de leitura (&), OU um único empréstimo de alteração (&mut). Nunca os dois ao mesmo tempo. E um empréstimo dura só até o último uso.",
+            "en": "The golden rule: at any moment, EITHER many read borrows (&), OR a single write borrow (&mut). Never both at once. And a borrow lasts only until its last use."
+          }
+        },
+        {
+          "texto": {
+            "pt": "Uma fatia (slice) empresta só um pedaço: &lotes[0..2] olha os itens das posições 0 e 1, sem copiar nada.",
+            "en": "A slice borrows just a piece: &lotes[0..2] looks at the items at positions 0 and 1, without copying anything."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "Este programa compila?",
+          "en": "Does this program compile?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Sim, mostra 20.",
+            "en": "Yes, it shows 20."
+          },
+          {
+            "pt": "Não: a ainda vai ser lido no println enquanto b pega o empréstimo exclusivo.",
+            "en": "No: a is still read in the println while b takes the exclusive borrow.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Enquanto o empréstimo de leitura a ainda vai ser usado, não pode existir um &mut. Se o println de a viesse antes do &mut, compilaria.",
+          "en": "While the read borrow a is still going to be used, no &mut may exist. If the println of a came before the &mut, it would compile."
+        }
+      }
+    },
+    {
+      "id": "borrowing-emprestar",
+      "tipo": "reparo",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "Inspeção sem desmontagem",
+        "en": "Inspect without dismantling"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 80,
+      "briefing": [
+        {
+          "pt": "O inventário da oficina tem três caixas de peças. Dois consoles precisam ler o inventário: um conta as caixas, outro soma as peças.",
+          "en": "The workshop inventory has three boxes of parts. Two consoles need to read it: one counts the boxes, the other adds up the parts."
+        },
+        {
+          "pt": "Depois, um terceiro console repõe uma caixa.",
+          "en": "Then a third console restocks one box."
+        },
+        {
+          "pt": "Rivet reclama que, do jeito que está, o primeiro console leva o inventário embora. Dá para inspecionar sem desmontar?",
+          "en": "Rivet complains that, as it is, the first console walks away with the inventory. Can we inspect it without dismantling it?"
+        }
+      ],
+      "objetivo": {
+        "pt": "A função inspecao deve devolver 3 caixas, 13 peças e o inventário reposto [3, 8, 2, 5], sem transferir a posse do inventário para os consoles de leitura.",
+        "en": "inspecao must return 3 boxes, 13 parts and the restocked inventory [3, 8, 2, 5], without transferring ownership of the inventory to the reading consoles."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Inventário: [3, 8, 2]. Consoles de leitura: desconectados. Reposição: aguardando.",
+          "en": "Inventory: [3, 8, 2]. Reading consoles: disconnected. Restock: waiting."
+        },
+        "depois": {
+          "pt": "Inventário: [3, 8, 2, 5]. Consoles leram 3 caixas e 13 peças. Reposição concluída.",
+          "en": "Inventory: [3, 8, 2, 5]. Consoles read 3 boxes and 13 parts. Restock complete."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Depois de contar(inventario), o que acontece na linha que chama somar(inventario)?",
+          "en": "After contar(inventario), what happens on the line that calls somar(inventario)?"
+        },
+        "opcoes": [
+          {
+            "pt": "Funciona: contar só olhou o inventário.",
+            "en": "It works: contar only looked at the inventory."
+          },
+          {
+            "pt": "Erro: contar recebeu o Vec por valor, então o inventário foi movido para lá e não pode mais ser usado.",
+            "en": "Error: contar took the Vec by value, so the inventory moved there and can no longer be used.",
+            "certa": true
+          },
+          {
+            "pt": "Compila, mas somar recebe um inventário vazio.",
+            "en": "It compiles, but somar gets an empty inventory."
+          }
+        ],
+        "explicacao": {
+          "pt": "Vec<u32> não é Copy. Passar por valor move a posse para contar, que descarta o inventário ao terminar. O diagnóstico até sugere trocar o parâmetro por uma referência.",
+          "en": "Vec<u32> is not Copy. Passing it by value moves ownership into contar, which drops the inventory when done. The diagnostic even suggests changing the parameter to a reference."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "As funções contar e somar só precisam olhar o inventário; repor precisa alterá-lo.",
+          "en": "The functions contar and somar only need to look at the inventory; repor needs to change it."
+        },
+        {
+          "pt": "&T empresta para leitura sem mover; &mut T empresta para alteração. repor já mostra como fica um empréstimo mutável.",
+          "en": "&T borrows for reading without moving; &mut T borrows for changing. repor already shows what a mutable borrow looks like."
+        },
+        {
+          "pt": "Mude os parâmetros de contar e somar para receber uma referência, e passe &inventario nas linhas 15 e 16.",
+          "en": "Change the parameters of contar and somar to take a reference, and pass &inventario on lines 15 and 16."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Os consoles de leitura recebem empréstimos compartilhados e devolvem o inventário ao terminar. Usei &[u32] (uma slice), que aceita qualquer sequência de u32; &Vec<u32> também está correto. Clonar o vetor para cada console funcionaria, mas duplicaria o inventário.",
+        "en": "The reading consoles get shared borrows and give the inventory back when done. I used &[u32] (a slice), which accepts any sequence of u32; &Vec<u32> is also correct. Cloning the vector for each console would work, but would duplicate the inventory."
+      },
+      "falhas": {
+        "contagem": {
+          "pt": "Compilou, mas a contagem de caixas não é 3.",
+          "en": "It compiled, but the box count is not 3."
+        },
+        "soma": {
+          "pt": "Compilou, mas a soma de peças não é 13.",
+          "en": "It compiled, but the parts total is not 13."
+        },
+        "reposicao": {
+          "pt": "Compilou, mas o inventário devolvido não foi reposto. A reposição alterou o inventário original ou uma cópia?",
+          "en": "It compiled, but the returned inventory was not restocked. Did the restock change the original inventory or a copy?"
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Trocamos a ordem das operações. E agora, compila?",
+          "en": "We changed the order of operations. Does it compile now?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "Não: primeiro empresta o inventário até o fim do bloco.",
+            "en": "No: primeiro borrows the inventory until the end of the block."
+          },
+          {
+            "pt": "Sim: o empréstimo de primeiro termina no último uso, no println, antes do push.",
+            "en": "Yes: primeiro's borrow ends at its last use, the println, before the push.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Um empréstimo não dura necessariamente até o fim do bloco: ele vale até o último uso. Por isso a ordem das operações importa.",
+          "en": "A borrow does not necessarily last until the end of the block: it lasts until its last use. That is why the order of operations matters."
+        }
+      }
+    },
+    {
+      "id": "borrowing-conflito",
+      "tipo": "reparo",
+      "personagem": "hermit",
+      "titulo": {
+        "pt": "Conflito de consoles",
+        "en": "Console conflict"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "Um console anota qual é a primeira caixa do inventário. Logo depois, o braço de reposição acrescenta uma caixa.",
+          "en": "One console notes the first box in the inventory. Right after, the restock arm adds a box."
+        },
+        {
+          "pt": "No fim, o relatório usa a anotação. Se o inventário mudou no meio do caminho, a anotação ainda é confiável?",
+          "en": "At the end, the report uses the note. If the inventory changed along the way, is the note still reliable?"
+        }
+      ],
+      "objetivo": {
+        "pt": "registrar deve devolver o primeiro item (3) e o inventário reposto [3, 8, 2, 5].",
+        "en": "registrar must return the first item (3) and the restocked inventory [3, 8, 2, 5]."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Console de anotação e braço de reposição: travados em conflito.",
+          "en": "Note console and restock arm: deadlocked in conflict."
+        },
+        "depois": {
+          "pt": "Primeiro item anotado (3), inventário reposto: [3, 8, 2, 5].",
+          "en": "First item noted (3), inventory restocked: [3, 8, 2, 5]."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Por que o compilador recusa o push?",
+          "en": "Why does the compiler refuse the push?"
+        },
+        "opcoes": [
+          {
+            "pt": "Porque o vetor não tem mut.",
+            "en": "Because the vector has no mut."
+          },
+          {
+            "pt": "Porque primeiro ainda empresta o inventário (e vai ser usado depois) quando o push pede acesso exclusivo.",
+            "en": "Because primeiro still borrows the inventory (and is used later) when push asks for exclusive access.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "push pode mover os itens na memória: uma referência antiga apontaria para lugar nenhum. O Rust impede isso antes de rodar.",
+          "en": "push may move the items in memory: an old reference would point nowhere. Rust prevents that before running."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "O relatório só precisa do NÚMERO da primeira caixa, não de uma referência a ela.",
+          "en": "The report only needs the NUMBER of the first box, not a reference to it."
+        },
+        {
+          "pt": "u32 é Copy: dá para guardar uma cópia do número em vez de emprestar.",
+          "en": "u32 is Copy: you can keep a copy of the number instead of borrowing."
+        },
+        {
+          "pt": "Na linha 3, tire o & (let primeiro = inventario[0];) e, na linha 5, tire o * .",
+          "en": "On line 3, remove the & (let primeiro = inventario[0];) and on line 5 remove the * ."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Copiando o número, nada fica emprestado e o push pode acontecer. Outra solução seria guardar o valor (*primeiro) numa variável antes do push.",
+        "en": "By copying the number, nothing stays borrowed and push can happen. Another solution would be to store the value (*primeiro) in a variable before the push."
+      },
+      "falhas": {
+        "primeiro": {
+          "pt": "O primeiro item anotado não é 3.",
+          "en": "The first noted item is not 3."
+        },
+        "inventario": {
+          "pt": "O inventário devolvido não é [3, 8, 2, 5].",
+          "en": "The returned inventory is not [3, 8, 2, 5]."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Dois empréstimos &mut do mesmo valor ao mesmo tempo. Compila?",
+          "en": "Two &mut borrows of the same value at once. Does it compile?"
+        },
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Sim, cada um soma 1.",
+            "en": "Yes, each adds 1."
+          },
+          {
+            "pt": "Não: só pode existir um empréstimo exclusivo ativo por vez.",
+            "en": "No: only one exclusive borrow may be active at a time.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Dois &mut ativos permitiriam alterações conflitantes. O diagnóstico é o E0499.",
+          "en": "Two active &mut would allow conflicting changes. The diagnostic is E0499."
+        }
+      }
+    },
+    {
+      "id": "borrowing-slices",
+      "tipo": "reparo",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "Fatia certa",
+        "en": "The right slice"
+      },
+      "falhaInicial": "resultado",
+      "xp": 40,
+      "briefing": [
+        {
+          "pt": "O console de expedição deve olhar só os dois primeiros lotes da fila, sem copiar a fila inteira.",
+          "en": "The shipping console must look at only the first two batches in the queue, without copying the whole queue."
+        }
+      ],
+      "objetivo": {
+        "pt": "primeiros deve devolver uma fatia com os dois primeiros itens.",
+        "en": "primeiros must return a slice with the first two items."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Expedição: enviando três lotes em vez de dois.",
+          "en": "Shipping: sending three batches instead of two."
+        },
+        "depois": {
+          "pt": "Expedição: dois primeiros lotes [3, 8] separados.",
+          "en": "Shipping: first two batches [3, 8] picked."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "O que este programa mostra?",
+          "en": "What does this program show?"
+        },
+        "opcoes": [
+          {
+            "pt": "[3, 8]",
+            "en": "[3, 8]"
+          },
+          {
+            "pt": "[3, 8, 2]",
+            "en": "[3, 8, 2]",
+            "certa": true
+          },
+          {
+            "pt": "[8, 2]",
+            "en": "[8, 2]"
+          }
+        ],
+        "explicacao": {
+          "pt": "0..3 vai do índice 0 até antes do 3: três itens. As posições começam em zero.",
+          "en": "0..3 goes from index 0 up to before 3: three items. Positions start at zero."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Compila e roda, mas devolve itens demais.",
+          "en": "It compiles and runs, but returns too many items."
+        },
+        {
+          "pt": "a..b pega os índices de a até antes de b.",
+          "en": "a..b takes the indices from a up to before b."
+        },
+        {
+          "pt": "Troque 0..3 por 0..2 (ou ..2).",
+          "en": "Change 0..3 to 0..2 (or ..2)."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "A fatia empresta um pedaço do array original: nada é copiado, e o array continua com 4 itens.",
+        "en": "The slice borrows a piece of the original array: nothing is copied, and the array still has 4 items."
+      },
+      "falhas": {
+        "fatia": {
+          "pt": "A fatia devolvida não é [3, 8].",
+          "en": "The returned slice is not [3, 8]."
+        },
+        "original": {
+          "pt": "O array original mudou de tamanho.",
+          "en": "The original array changed size."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "O que &lotes[2..] mostra?",
+          "en": "What does &lotes[2..] show?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "[3, 8]",
+            "en": "[3, 8]"
+          },
+          {
+            "pt": "[2, 5]",
+            "en": "[2, 5]",
+            "certa": true
+          },
+          {
+            "pt": "[8, 2, 5]",
+            "en": "[8, 2, 5]"
+          }
+        ],
+        "explicacao": {
+          "pt": "Sem o fim, a fatia vai do índice 2 até o último item.",
+          "en": "Without an end, the slice goes from index 2 to the last item."
+        }
+      }
+    }
+  ]
+}

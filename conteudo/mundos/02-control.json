@@ -1,0 +1,194 @@
+{
+  "id": "control",
+  "numero": 2,
+  "ato": 1,
+  "nome": { "pt": "Control", "en": "Control" },
+  "tema": { "pt": "Decisões e repetições: if, else e for", "en": "Decisions and repetition: if, else and for" },
+  "cena": "control",
+  "missoes": [
+    {
+      "id": "control-if",
+      "tipo": "licao",
+      "personagem": "hermit",
+      "titulo": { "pt": "Decidir com if e else", "en": "Deciding with if and else" },
+      "xp": 15,
+      "slides": [
+        {
+          "texto": { "pt": "As máquinas precisam escolher. if testa uma condição: se for verdadeira, roda o primeiro bloco; senão (else), roda o segundo. Comparações: > maior, < menor, >= maior ou igual, <= menor ou igual, == igual, != diferente.", "en": "Machines need to choose. if tests a condition: if it is true, the first block runs; otherwise (else), the second one does. Comparisons: > greater, < less, >= greater or equal, <= less or equal, == equal, != different." },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": { "pt": "Em Rust, if também pode produzir um valor. Aqui, velocidade recebe 2 ou 5 dependendo da carga. Repare que os dois lados precisam ser do mesmo tipo.", "en": "In Rust, if can also produce a value. Here, velocidade gets 2 or 5 depending on the load. Notice both sides must have the same type." },
+          "arquivo": "ex2.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": { "pt": "Com pressão exatamente 50, o que aparece?", "en": "With pressure exactly 50, what appears?" },
+        "arquivo": "pergunta.rs",
+        "esperado": "saida",
+        "opcoes": [
+          { "pt": "Abrir válvula", "en": "Abrir válvula" },
+          { "pt": "Manter válvula fechada", "en": "Manter válvula fechada", "certa": true }
+        ],
+        "explicacao": { "pt": "50 > 50 é falso: 50 não é maior que ele mesmo. Para incluir o 50, a condição teria de ser >=.", "en": "50 > 50 is false: 50 is not greater than itself. To include 50, the condition would need >=." }
+      }
+    },
+    {
+      "id": "control-esteira",
+      "tipo": "reparo",
+      "personagem": "hermit",
+      "titulo": { "pt": "A esteira apressada", "en": "The hurried conveyor" },
+      "falhaInicial": "resultado",
+      "xp": 40,
+      "briefing": [
+        { "pt": "A esteira deve andar devagar (2) quando a carga é pesada, acima de 50, e rápido (5) quando é leve.", "en": "The conveyor must run slowly (2) when the load is heavy, above 50, and fast (5) when it is light." },
+        { "pt": "Mas as caixas pesadas estão caindo. Este programa compila sem erro: o problema está na lógica.", "en": "But heavy boxes keep falling off. This program compiles fine: the problem is in the logic." }
+      ],
+      "objetivo": { "pt": "velocidade deve devolver 2 para carga acima de 50 e 5 para as outras.", "en": "velocidade must return 2 for loads above 50 and 5 otherwise." },
+      "estado": {
+        "antes": { "pt": "Esteira: rápida demais com carga pesada. Caixas caindo.", "en": "Conveyor: too fast with heavy loads. Boxes falling." },
+        "depois": { "pt": "Esteira: devagar com carga pesada, rápida com carga leve.", "en": "Conveyor: slow with heavy loads, fast with light loads." }
+      },
+      "previsao": {
+        "pergunta": { "pt": "Com carga 80, qual velocidade este programa escolhe?", "en": "With load 80, which speed does this program choose?" },
+        "opcoes": [
+          { "pt": "2", "en": "2" },
+          { "pt": "5", "en": "5", "certa": true },
+          { "pt": "Não compila.", "en": "It does not compile." }
+        ],
+        "explicacao": { "pt": "80 < 50 é falso, então o else roda e devolve 5. A condição está invertida: ela trata como pesada a carga que é leve.", "en": "80 < 50 is false, so the else runs and returns 5. The condition is reversed: it treats light loads as heavy." }
+      },
+      "pistas": [
+        { "pt": "O compilador não vai reclamar: o programa é válido, só faz a coisa errada.", "en": "The compiler will not complain: the program is valid, it just does the wrong thing." },
+        { "pt": "Carga pesada é carga maior que 50.", "en": "A heavy load is a load greater than 50." },
+        { "pt": "Na linha 2, troque < por >.", "en": "On line 2, change < to >." }
+      ],
+      "solucaoComentario": { "pt": "Com carga > 50 a esteira desacelera para as caixas pesadas. Também valeria manter < e trocar os valores de lugar.", "en": "With carga > 50 the conveyor slows down for heavy boxes. Keeping < and swapping the values would also work." },
+      "falhas": {
+        "pesada": { "pt": "Com carga 80 a esteira ainda não anda a 2.", "en": "With load 80 the conveyor still does not run at 2." },
+        "leve": { "pt": "Com carga 20 a esteira não anda a 5.", "en": "With load 20 the conveyor does not run at 5." }
+      },
+      "transferencia": {
+        "pergunta": { "pt": "Com a condição carga > 50 e carga exatamente 50, o que aparece?", "en": "With the condition carga > 50 and load exactly 50, what appears?" },
+        "esperado": "saida",
+        "opcoes": [
+          { "pt": "2", "en": "2" },
+          { "pt": "5", "en": "5", "certa": true }
+        ],
+        "explicacao": { "pt": "Limites importam: 50 não é maior que 50. Sempre teste o valor exato da fronteira.", "en": "Boundaries matter: 50 is not greater than 50. Always test the exact boundary value." }
+      }
+    },
+    {
+      "id": "control-loops",
+      "tipo": "licao",
+      "personagem": "hermit",
+      "titulo": { "pt": "Repetir com for", "en": "Repeating with for" },
+      "xp": 15,
+      "slides": [
+        {
+          "texto": { "pt": "for repete um bloco para cada item de uma sequência. 1..4 é a faixa que começa em 1 e para ANTES do 4: 1, 2, 3.", "en": "for repeats a block for each item in a sequence. 1..4 is the range that starts at 1 and stops BEFORE 4: 1, 2, 3." },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": { "pt": "Com ..= o último número entra: 1..=4 vai de 1 a 4.", "en": "With ..= the last number is included: 1..=4 goes from 1 to 4." },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": { "pt": "Também dá para percorrer uma lista de valores entre colchetes (um array). Aqui o laço soma cada leitura num total, que precisa de mut porque muda a cada volta.", "en": "You can also walk through a list of values in brackets (an array). Here the loop adds each reading to a total, which needs mut because it changes every turn." },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": { "pt": "Quantas voltas o laço dá?", "en": "How many turns does the loop take?" },
+        "arquivo": "pergunta.rs",
+        "esperado": "saida",
+        "opcoes": [
+          { "pt": "2", "en": "2" },
+          { "pt": "3", "en": "3", "certa": true },
+          { "pt": "4", "en": "4" }
+        ],
+        "explicacao": { "pt": "0..3 passa por 0, 1 e 2: três voltas. O _ diz que não precisamos do número em si.", "en": "0..3 goes through 0, 1 and 2: three turns. The _ says we do not need the number itself." }
+      }
+    },
+    {
+      "id": "control-contagem",
+      "tipo": "reparo",
+      "personagem": "torque",
+      "titulo": { "pt": "Um lote esquecido", "en": "A forgotten batch" },
+      "falhaInicial": "resultado",
+      "xp": 40,
+      "briefing": [
+        { "pt": "Os lotes de 1 a 5 precisam ser somados para fechar o inventário. O total certo é 15.", "en": "Batches 1 to 5 must be added up to close the inventory. The right total is 15." },
+        { "pt": "O contador está entregando um número menor. Algum lote ficou de fora.", "en": "The counter is delivering a smaller number. Some batch was left out." }
+      ],
+      "objetivo": { "pt": "somar_lotes deve devolver 1 + 2 + 3 + 4 + 5 = 15.", "en": "somar_lotes must return 1 + 2 + 3 + 4 + 5 = 15." },
+      "estado": {
+        "antes": { "pt": "Inventário de lotes: total 10, lote 5 sem contar.", "en": "Batch inventory: total 10, batch 5 not counted." },
+        "depois": { "pt": "Inventário de lotes: total 15, todos os lotes contados.", "en": "Batch inventory: total 15, all batches counted." }
+      },
+      "previsao": {
+        "pergunta": { "pt": "Que total este programa mostra?", "en": "What total does this program show?" },
+        "opcoes": [
+          { "pt": "15", "en": "15" },
+          { "pt": "10", "en": "10", "certa": true },
+          { "pt": "Erro de compilação.", "en": "Compile error." }
+        ],
+        "explicacao": { "pt": "1..5 para antes do 5: soma 1 + 2 + 3 + 4 = 10.", "en": "1..5 stops before 5: it adds 1 + 2 + 3 + 4 = 10." }
+      },
+      "pistas": [
+        { "pt": "O total deveria incluir o lote 5.", "en": "The total should include batch 5." },
+        { "pt": "a..b para antes de b; a..=b inclui b.", "en": "a..b stops before b; a..=b includes b." },
+        { "pt": "Na linha 3, troque 1..5 por 1..=5.", "en": "On line 3, change 1..5 to 1..=5." }
+      ],
+      "solucaoComentario": { "pt": "1..=5 inclui o último lote. 1..6 também funcionaria, mas ..= deixa a intenção mais clara.", "en": "1..=5 includes the last batch. 1..6 would also work, but ..= makes the intent clearer." },
+      "falhas": {
+        "soma": { "pt": "Compilou, mas o total não é 15.", "en": "It compiled, but the total is not 15." }
+      },
+      "transferencia": {
+        "pergunta": { "pt": "Quantas vezes conta 10..13?", "en": "How many times does 10..13 count?" },
+        "esperado": "saida",
+        "opcoes": [
+          { "pt": "3", "en": "3", "certa": true },
+          { "pt": "4", "en": "4" },
+          { "pt": "13", "en": "13" }
+        ],
+        "explicacao": { "pt": "10, 11 e 12: o tamanho de a..b é b menos a.", "en": "10, 11 and 12: the size of a..b is b minus a." }
+      }
+    },
+    {
+      "id": "control-desafio",
+      "tipo": "desafio",
+      "personagem": "rivet",
+      "titulo": { "pt": "Desafio: contar alarmes", "en": "Challenge: count alarms" },
+      "falhaInicial": "resultado",
+      "xp": 50,
+      "briefing": [
+        { "pt": "Eu sou a Rivet, inspetora. Cinco sensores mandam temperaturas. Preciso saber quantos passam de 80 graus.", "en": "I am Rivet, the inspector. Five sensors send temperatures. I need to know how many go above 80 degrees." }
+      ],
+      "objetivo": { "pt": "alarmes deve contar quantas temperaturas são maiores que 80.", "en": "alarmes must count how many temperatures are greater than 80." },
+      "estado": {
+        "antes": { "pt": "Painel de alarmes: sem contagem.", "en": "Alarm panel: no count." },
+        "depois": { "pt": "Painel de alarmes: contagem correta de sensores acima de 80.", "en": "Alarm panel: correct count of sensors above 80." }
+      },
+      "pistas": [
+        { "pt": "Percorra temperaturas com for e decida com if.", "en": "Walk through temperaturas with for and decide with if." },
+        { "pt": "quantidade já tem mut: some 1 a ela a cada temperatura alta.", "en": "quantidade already has mut: add 1 to it for each high temperature." },
+        { "pt": "for t in temperaturas { if t > 80 { quantidade = quantidade + 1; } }", "en": "for t in temperaturas { if t > 80 { quantidade = quantidade + 1; } }" }
+      ],
+      "solucaoComentario": { "pt": "Um laço com uma decisão dentro: o padrão mais comum da programação. Os testes conferem também o caso de 80 exatos, que não dispara.", "en": "A loop with a decision inside: the most common pattern in programming. The tests also check exactly 80, which does not trigger." },
+      "falhas": {
+        "contagem": { "pt": "A contagem de alarmes não confere.", "en": "The alarm count does not match." },
+        "limite": { "pt": "Uma temperatura de 80 exatos não deveria disparar o alarme.", "en": "A temperature of exactly 80 should not trigger the alarm." }
+      },
+      "transferencia": {
+        "pergunta": { "pt": "Se a regra mudasse para \"80 ou mais\", qual comparação usar?", "en": "If the rule changed to \"80 or more\", which comparison should you use?" },
+        "opcoes": [
+          { "pt": "t > 80", "en": "t > 80" },
+          { "pt": "t >= 80", "en": "t >= 80", "certa": true },
+          { "pt": "t == 80", "en": "t == 80" }
+        ],
+        "explicacao": { "pt": ">= inclui o próprio limite. Ler a regra com atenção evita erros de fronteira.", "en": ">= includes the limit itself. Reading the rule carefully avoids boundary errors." }
+      }
+    }
+  ]
+}

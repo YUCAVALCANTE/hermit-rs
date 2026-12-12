@@ -1,0 +1,190 @@
+{
+  "id": "machinery",
+  "numero": 3,
+  "ato": 1,
+  "nome": { "pt": "Machinery", "en": "Machinery" },
+  "tema": { "pt": "Funções, retorno, escopo e testes iniciais", "en": "Functions, return values, scope and first tests" },
+  "cena": "machinery",
+  "missoes": [
+    {
+      "id": "machinery-funcoes",
+      "tipo": "licao",
+      "personagem": "torque",
+      "titulo": { "pt": "Funções: rotinas reutilizáveis", "en": "Functions: reusable routines" },
+      "xp": 15,
+      "slides": [
+        {
+          "texto": { "pt": "Uma função é uma rotina com nome. Ela recebe valores (parâmetros, entre parênteses, cada um com seu tipo) e pode devolver um resultado, cujo tipo vem depois da seta ->. A última expressão, sem ponto e vírgula, é o que ela devolve.", "en": "A function is a named routine. It receives values (parameters, in parentheses, each with its type) and can return a result, whose type comes after the arrow ->. The last expression, without a semicolon, is what it returns." },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": { "pt": "Escopo é onde uma variável existe. Uma variável criada dentro de um bloco { } some quando o bloco termina. A de fora continua valendo.", "en": "Scope is where a variable exists. A variable created inside a block { } disappears when the block ends. The outer one stays valid." },
+          "arquivo": "ex2.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": { "pt": "O que aparece na tela?", "en": "What appears on the screen?" },
+        "arquivo": "pergunta.rs",
+        "esperado": "saida",
+        "opcoes": [
+          { "pt": "7", "en": "7" },
+          { "pt": "10", "en": "10", "certa": true },
+          { "pt": "43", "en": "43" }
+        ],
+        "explicacao": { "pt": "Primeiro ajustar(4) dá 7, depois ajustar(7) dá 10. A chamada de dentro acontece primeiro.", "en": "First ajustar(4) gives 7, then ajustar(7) gives 10. The inner call happens first." }
+      }
+    },
+    {
+      "id": "machinery-calibrar",
+      "tipo": "reparo",
+      "personagem": "torque",
+      "titulo": { "pt": "Rotina de calibragem", "en": "Calibration routine" },
+      "falhaInicial": "compilacao",
+      "xp": 40,
+      "briefing": [
+        { "pt": "A rotina calibrar deve dobrar a leitura de um sensor.", "en": "The calibrar routine must double a sensor reading." },
+        { "pt": "Parece certo à primeira vista, mas um único caractere a mais muda tudo.", "en": "It looks right at first glance, but one extra character changes everything." }
+      ],
+      "objetivo": { "pt": "calibrar deve devolver o dobro da leitura.", "en": "calibrar must return double the reading." },
+      "estado": {
+        "antes": { "pt": "Calibrador: braço parado, sem leitura de saída.", "en": "Calibrator: arm stopped, no output reading." },
+        "depois": { "pt": "Calibrador: braço em movimento, leitura dobrada.", "en": "Calibrator: arm moving, reading doubled." }
+      },
+      "previsao": {
+        "pergunta": { "pt": "Por que o compilador vai recusar esta função?", "en": "Why will the compiler refuse this function?" },
+        "opcoes": [
+          { "pt": "Porque não se pode multiplicar u32.", "en": "Because you cannot multiply u32." },
+          { "pt": "Porque o ponto e vírgula transforma a conta numa instrução, e a função fica sem devolver o u32 prometido.", "en": "Because the semicolon turns the math into a statement, and the function no longer returns the promised u32.", "certa": true },
+          { "pt": "Porque falta a palavra return.", "en": "Because the return keyword is missing." }
+        ],
+        "explicacao": { "pt": "Com ponto e vírgula, a função não devolve nada, o tipo () do Rust. O diagnóstico mostra isso e sugere remover o ponto e vírgula.", "en": "With the semicolon, the function returns nothing, Rust's () type. The diagnostic shows this and suggests removing the semicolon." }
+      },
+      "pistas": [
+        { "pt": "A função promete devolver um u32.", "en": "The function promises to return a u32." },
+        { "pt": "A última expressão sem ponto e vírgula é o valor devolvido.", "en": "The last expression without a semicolon is the returned value." },
+        { "pt": "Na linha 2, apague o ponto e vírgula depois de leitura * 2.", "en": "On line 2, delete the semicolon after leitura * 2." }
+      ],
+      "solucaoComentario": { "pt": "Sem o ponto e vírgula, leitura * 2 é o valor da função. Escrever return leitura * 2; também funciona.", "en": "Without the semicolon, leitura * 2 is the function's value. Writing return leitura * 2; also works." },
+      "falhas": {
+        "calibragem": { "pt": "Compilou, mas calibrar(21) não deu 42.", "en": "It compiled, but calibrar(21) did not give 42." },
+        "zero": { "pt": "Compilou, mas calibrar(0) não deu 0.", "en": "It compiled, but calibrar(0) did not give 0." }
+      },
+      "transferencia": {
+        "pergunta": { "pt": "Esta função usa return com ponto e vírgula. Compila?", "en": "This function uses return with a semicolon. Does it compile?" },
+        "esperado": "saida",
+        "opcoes": [
+          { "pt": "Sim: return devolve o valor na hora, com ou sem ser a última linha.", "en": "Yes: return hands the value back right away, last line or not.", "certa": true },
+          { "pt": "Não: o ponto e vírgula estraga o retorno.", "en": "No: the semicolon breaks the return." }
+        ],
+        "explicacao": { "pt": "return é explícito e não depende da regra da última expressão. É útil para sair cedo de uma função.", "en": "return is explicit and does not depend on the last-expression rule. It is useful for leaving a function early." }
+      }
+    },
+    {
+      "id": "machinery-escopo",
+      "tipo": "reparo",
+      "personagem": "hermit",
+      "titulo": { "pt": "O ajuste que sumiu", "en": "The vanishing adjustment" },
+      "falhaInicial": "compilacao",
+      "xp": 40,
+      "briefing": [
+        { "pt": "A rotina prepara um ajuste dentro de um bloco e depois tenta usá-lo.", "en": "The routine prepares an adjustment inside a block and then tries to use it." },
+        { "pt": "Mas quando o bloco termina, o que foi criado nele deixa de existir.", "en": "But when the block ends, what was created in it stops existing." }
+      ],
+      "objetivo": { "pt": "ajustar deve devolver 15 (ajuste 5 vezes 3).", "en": "ajustar must return 15 (adjustment 5 times 3)." },
+      "estado": {
+        "antes": { "pt": "Ajuste fino: perdido ao sair do bloco.", "en": "Fine adjustment: lost when leaving the block." },
+        "depois": { "pt": "Ajuste fino: aplicado, resultado 15.", "en": "Fine adjustment: applied, result 15." }
+      },
+      "previsao": {
+        "pergunta": { "pt": "O que o compilador diz sobre ajuste * 3?", "en": "What does the compiler say about ajuste * 3?" },
+        "opcoes": [
+          { "pt": "Que ajuste não existe ali: ele só valia dentro do bloco.", "en": "That ajuste does not exist there: it only lived inside the block.", "certa": true },
+          { "pt": "Que ajuste precisa de mut.", "en": "That ajuste needs mut." },
+          { "pt": "Nada, compila e dá 15.", "en": "Nothing, it compiles and gives 15." }
+        ],
+        "explicacao": { "pt": "Fora do bloco, o nome ajuste não existe (cannot find value). Cada variável vale do let até o fim do bloco onde nasceu.", "en": "Outside the block, the name ajuste does not exist (cannot find value). Each variable lives from its let until the end of its block." }
+      },
+      "pistas": [
+        { "pt": "A variável precisa existir na linha que a usa.", "en": "The variable must exist on the line that uses it." },
+        { "pt": "Uma variável vale do let até o fim do bloco { } onde foi criada.", "en": "A variable lives from its let until the end of the block { } where it was created." },
+        { "pt": "Mova let ajuste = 5; para antes do bloco, logo no começo da função.", "en": "Move let ajuste = 5; before the block, at the start of the function." }
+      ],
+      "solucaoComentario": { "pt": "Criada fora do bloco, a variável vale até o fim da função e o bloco ainda consegue usá-la.", "en": "Created outside the block, the variable lives until the end of the function and the block can still use it." },
+      "falhas": {
+        "ajuste": { "pt": "Compilou, mas o resultado não é 15.", "en": "It compiled, but the result is not 15." }
+      },
+      "transferencia": {
+        "pergunta": { "pt": "O que este programa mostra?", "en": "What does this program show?" },
+        "esperado": "saida",
+        "opcoes": [
+          { "pt": "dentro: 40 e fora: 40", "en": "dentro: 40 and fora: 40" },
+          { "pt": "dentro: 40 e fora: 4", "en": "dentro: 40 and fora: 4", "certa": true }
+        ],
+        "explicacao": { "pt": "O total de dentro é uma variável nova que esconde a de fora só até o fim do bloco. A de fora nunca mudou.", "en": "The inner total is a new variable that hides the outer one only until the block ends. The outer one never changed." }
+      }
+    },
+    {
+      "id": "machinery-testes",
+      "tipo": "licao",
+      "personagem": "rivet",
+      "titulo": { "pt": "Testes: provar que funciona", "en": "Tests: proving it works" },
+      "xp": 15,
+      "slides": [
+        {
+          "texto": { "pt": "Um teste confere se o código faz o que deveria. assert_eq!(a, b) compara dois valores: se forem iguais, segue; se forem diferentes, o programa para na hora e mostra os dois. É assim que verifico cada reparo da estação, com testes escondidos.", "en": "A test checks that code does what it should. assert_eq!(a, b) compares two values: if equal, it continues; if different, the program stops right there and shows both. That is how I check each station repair, with hidden tests." },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": { "pt": "Em projetos de verdade, os testes ficam em funções marcadas com #[test] e rodam com cargo test. A ideia é a mesma: escrever o resultado esperado antes de confiar no código.", "en": "In real projects, tests live in functions marked #[test] and run with cargo test. The idea is the same: write the expected result before trusting the code." }
+        }
+      ],
+      "pergunta": {
+        "texto": { "pt": "O que acontece quando este programa roda?", "en": "What happens when this program runs?" },
+        "arquivo": "pergunta.rs",
+        "esperado": "panico",
+        "opcoes": [
+          { "pt": "Mostra ok.", "en": "It shows ok." },
+          { "pt": "Para no segundo assert_eq!, porque triplo(4) dá 12, não 13.", "en": "It stops at the second assert_eq!, because triplo(4) is 12, not 13.", "certa": true },
+          { "pt": "Não compila.", "en": "It does not compile." }
+        ],
+        "explicacao": { "pt": "O primeiro teste passa e o segundo falha. A mensagem mostra left (o que veio) e right (o que era esperado).", "en": "The first test passes and the second fails. The message shows left (what came) and right (what was expected)." }
+      }
+    },
+    {
+      "id": "machinery-desafio",
+      "tipo": "desafio",
+      "personagem": "rivet",
+      "titulo": { "pt": "Desafio: a média dos sensores", "en": "Challenge: the sensor average" },
+      "falhaInicial": "execucao",
+      "xp": 50,
+      "briefing": [
+        { "pt": "A função media ainda não existe: tem só um todo!(), que trava o programa de propósito. Escreva o corpo dela.", "en": "The media function does not exist yet: it only has todo!(), which stops the program on purpose. Write its body." }
+      ],
+      "objetivo": { "pt": "media(a, b) deve devolver a média inteira dos dois valores.", "en": "media(a, b) must return the whole-number average of the two values." },
+      "estado": {
+        "antes": { "pt": "Painel de médias: rotina vazia (todo!).", "en": "Average panel: empty routine (todo!)." },
+        "depois": { "pt": "Painel de médias: calculando a média dos sensores.", "en": "Average panel: computing the sensor average." }
+      },
+      "pistas": [
+        { "pt": "Rodar agora dá falha de execução: todo!() significa \"ainda não fiz\".", "en": "Running it now gives a runtime failure: todo!() means \"not done yet\"." },
+        { "pt": "Média de dois números: some e divida por 2.", "en": "Average of two numbers: add them and divide by 2." },
+        { "pt": "Troque todo!() por (a + b) / 2.", "en": "Replace todo!() with (a + b) / 2." }
+      ],
+      "solucaoComentario": { "pt": "Os parênteses garantem que a soma acontece antes da divisão. Com u32, a divisão descarta a parte decimal.", "en": "The parentheses ensure the sum happens before the division. With u32, division drops the decimal part." },
+      "falhas": {
+        "media": { "pt": "media(10, 20) não deu 15.", "en": "media(10, 20) did not give 15." },
+        "iguais": { "pt": "media(7, 7) não deu 7.", "en": "media(7, 7) did not give 7." },
+        "zero": { "pt": "media(0, 4) não deu 2.", "en": "media(0, 4) did not give 2." }
+      },
+      "transferencia": {
+        "pergunta": { "pt": "Quanto dá media(3, 4) com u32?", "en": "What is media(3, 4) with u32?" },
+        "opcoes": [
+          { "pt": "3.5", "en": "3.5" },
+          { "pt": "3", "en": "3", "certa": true },
+          { "pt": "4", "en": "4" }
+        ],
+        "explicacao": { "pt": "7 / 2 entre inteiros dá 3: a parte decimal é descartada, não arredondada. Para 3.5, os valores precisariam ser f64.", "en": "7 / 2 between integers is 3: the decimal part is dropped, not rounded. For 3.5, the values would need to be f64." }
+      }
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "id": "boot",
+  "numero": 1,
+  "ato": 1,
+  "nome": { "pt": "Boot", "en": "Boot" },
+  "tema": { "pt": "Primeiros passos: ler código, variáveis e tipos", "en": "First steps: reading code, variables and types" },
+  "cena": "boot",
+  "missoes": [
+    {
+      "id": "boot-programa",
+      "tipo": "licao",
+      "personagem": "hermit",
+      "titulo": { "pt": "O que é um programa", "en": "What a program is" },
+      "xp": 15,
+      "slides": [
+        {
+          "texto": { "pt": "Um programa é uma lista de instruções que o computador segue, uma depois da outra. Aqui na estação, cada máquina obedece a um programa escrito em Rust. Você não precisa saber nada antes: vamos ler juntos.", "en": "A program is a list of instructions the computer follows, one after the other. Here on the station, every machine obeys a program written in Rust. You do not need to know anything yet: we will read it together." }
+        },
+        {
+          "texto": { "pt": "Este é o menor programa útil. fn main() é o ponto de partida: tudo o que está entre as chaves { } acontece quando o programa roda. println! escreve uma linha na tela, e o texto vai entre aspas. O ponto e vírgula fecha a instrução.", "en": "This is the smallest useful program. fn main() is the starting point: everything between the braces { } happens when the program runs. println! writes one line on the screen, with the text in quotes. The semicolon ends the instruction." },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": { "pt": "Com duas instruções, o computador faz uma e depois a outra, de cima para baixo. Embaixo de cada exemplo aparece a saída real do programa, o que ele escreveu na tela.", "en": "With two instructions, the computer does one and then the other, top to bottom. Under each example you see the program's real output, what it wrote on the screen." },
+          "arquivo": "ex2.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": { "pt": "O que este programa escreve na tela?", "en": "What does this program write on the screen?" },
+        "arquivo": "pergunta.rs",
+        "esperado": "saida",
+        "opcoes": [
+          { "pt": "\"Hora de trabalhar!\" e depois \"Hermit acordou.\"", "en": "\"Hora de trabalhar!\" and then \"Hermit acordou.\"" },
+          { "pt": "\"Hermit acordou.\" e depois \"Hora de trabalhar!\"", "en": "\"Hermit acordou.\" and then \"Hora de trabalhar!\"", "certa": true },
+          { "pt": "Nada, porque falta o ponto e vírgula.", "en": "Nothing, because a semicolon is missing." }
+        ],
+        "explicacao": { "pt": "As instruções rodam na ordem em que estão escritas, de cima para baixo.", "en": "Instructions run in the order they are written, top to bottom." }
+      }
+    },
+    {
+      "id": "boot-variaveis",
+      "tipo": "licao",
+      "personagem": "torque",
+      "titulo": { "pt": "Variáveis guardam valores", "en": "Variables hold values" },
+      "xp": 15,
+      "slides": [
+        {
+          "texto": { "pt": "Eu sou o Torque, cuido das peças e dos tipos. Uma variável é uma etiqueta com um nome que guarda um valor. let cria a variável. Para mostrar o valor dentro de um texto, coloque o nome entre chaves: {energia}.", "en": "I am Torque, I look after parts and types. A variable is a labeled box that holds a value. let creates the variable. To show its value inside a text, put the name in braces: {energia}." },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": { "pt": "Todo valor tem um tipo, que diz que espécie de coisa ele é. u32 é número inteiro sem sinal (0, 1, 2...). f64 é número com casas decimais. &str é texto. bool é verdadeiro (true) ou falso (false). Você pode escrever o tipo depois de dois pontos, ou deixar o Rust descobrir sozinho.", "en": "Every value has a type, which says what kind of thing it is. u32 is a whole number without sign (0, 1, 2...). f64 is a number with decimals. &str is text. bool is true or false. You can write the type after a colon, or let Rust figure it out." },
+          "arquivo": "ex2.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": { "pt": "O que este programa escreve?", "en": "What does this program write?" },
+        "arquivo": "pergunta.rs",
+        "esperado": "saida",
+        "opcoes": [
+          { "pt": "Total: carga + reserva", "en": "Total: carga + reserva" },
+          { "pt": "Total: 75", "en": "Total: 75", "certa": true },
+          { "pt": "Total: 4035", "en": "Total: 4035" }
+        ],
+        "explicacao": { "pt": "As chaves vazias {} são preenchidas com o valor que vem depois da vírgula. carga + reserva é uma conta entre números: 40 + 35 = 75.", "en": "The empty braces {} are filled with the value after the comma. carga + reserva is arithmetic between numbers: 40 + 35 = 75." }
+      }
+    },
+    {
+      "id": "boot-mut",
+      "tipo": "licao",
+      "personagem": "hermit",
+      "titulo": { "pt": "Valores que mudam: mut", "en": "Values that change: mut" },
+      "xp": 15,
+      "slides": [
+        {
+          "texto": { "pt": "Em Rust, uma variável nasce imutável: depois de criada, não muda. Isso evita que uma parte do programa altere um valor sem querer. Quando você precisa mudar o valor, peça com mut ao criar a variável.", "en": "In Rust, a variable starts immutable: once created, it does not change. That prevents one part of the program from changing a value by accident. When you need to change it, ask with mut when creating the variable." },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": { "pt": "Repare: contador = contador + 1 pega o valor atual, soma 1 e guarda de volta. Sem o mut, o compilador recusaria essa linha e explicaria o motivo. Isso não é um castigo: é o compilador avisando antes de a máquina quebrar.", "en": "Notice: contador = contador + 1 takes the current value, adds 1 and stores it back. Without mut, the compiler would refuse that line and explain why. That is not a punishment: it is the compiler warning us before the machine breaks." }
+        }
+      ],
+      "pergunta": {
+        "texto": { "pt": "Você quer uma variável nivel que comece em 0 e depois receba 50. Como ela deve ser criada?", "en": "You want a variable nivel that starts at 0 and later gets 50. How should it be created?" },
+        "opcoes": [
+          { "pt": "let nivel = 0;", "en": "let nivel = 0;" },
+          { "pt": "let mut nivel = 0;", "en": "let mut nivel = 0;", "certa": true },
+          { "pt": "mut nivel = 0;", "en": "mut nivel = 0;" }
+        ],
+        "explicacao": { "pt": "let cria a variável e mut permite trocar o valor depois. As duas palavras andam juntas: let mut.", "en": "let creates the variable and mut allows changing its value later. The two words go together: let mut." }
+      }
+    },
+    {
+      "id": "boot-ligar",
+      "tipo": "reparo",
+      "personagem": "hermit",
+      "titulo": { "pt": "Ligar o painel de energia", "en": "Power up the panel" },
+      "falhaInicial": "compilacao",
+      "xp": 40,
+      "briefing": [
+        { "pt": "Primeiro reparo de verdade! O painel de energia precisa começar em 0 e chegar a 100.", "en": "First real repair! The power panel must start at 0 and reach 100." },
+        { "pt": "O programa dele está quase certo, mas o compilador recusa uma linha. Primeiro você prevê o que acontece, depois conserta na oficina.", "en": "Its program is almost right, but the compiler refuses one line. First you predict what happens, then you fix it in the workshop." }
+      ],
+      "objetivo": { "pt": "Faça a função ligar_painel devolver 100.", "en": "Make ligar_painel return 100." },
+      "estado": {
+        "antes": { "pt": "Painel de energia: desligado. Leitura: 0.", "en": "Power panel: off. Reading: 0." },
+        "depois": { "pt": "Painel de energia: ligado. Leitura: 100.", "en": "Power panel: on. Reading: 100." }
+      },
+      "previsao": {
+        "pergunta": { "pt": "O que o compilador vai dizer sobre este código?", "en": "What will the compiler say about this code?" },
+        "opcoes": [
+          { "pt": "Compila e devolve 100.", "en": "It compiles and returns 100." },
+          { "pt": "Erro: energia recebe um novo valor, mas não foi criada com mut.", "en": "Error: energia gets a new value, but was not created with mut.", "certa": true },
+          { "pt": "Compila, mas devolve 0.", "en": "It compiles, but returns 0." }
+        ],
+        "explicacao": { "pt": "energia nasceu imutável e a linha energia = 100 tenta mudá-la. Leia o diagnóstico: ele aponta a linha e até sugere a correção (help).", "en": "energia was born immutable and the line energia = 100 tries to change it. Read the diagnostic: it points to the line and even suggests the fix (help)." }
+      },
+      "pistas": [
+        { "pt": "A função precisa terminar devolvendo 100. A última linha, energia, sem ponto e vírgula, é o valor devolvido.", "en": "The function must end returning 100. The last line, energia, without a semicolon, is the returned value." },
+        { "pt": "Variáveis são imutáveis por padrão. A palavra mut libera novas atribuições.", "en": "Variables are immutable by default. The mut keyword allows new assignments." },
+        { "pt": "Olhe a linha 2, onde energia é criada: acrescente mut depois de let.", "en": "Look at line 2, where energia is created: add mut after let." }
+      ],
+      "solucaoComentario": { "pt": "Bastava declarar a variável como mutável. Outra solução correta seria criar energia já com 100, sem reatribuir.", "en": "Declaring the variable as mutable was enough. Another correct solution would be to create energia with 100 directly." },
+      "falhas": {
+        "energia": { "pt": "O painel acendeu, mas a leitura não é 100.", "en": "The panel turned on, but the reading is not 100." }
+      },
+      "transferencia": {
+        "pergunta": { "pt": "Este programa compila? Repare que não há mut.", "en": "Does this program compile? Notice there is no mut." },
+        "esperado": "saida",
+        "opcoes": [
+          { "pt": "Sim. O segundo let cria uma variável nova com o mesmo nome (sombreamento). Nada foi modificado.", "en": "Yes. The second let creates a new variable with the same name (shadowing). Nothing was mutated.", "certa": true },
+          { "pt": "Não. temperatura é imutável, então falta mut.", "en": "No. temperatura is immutable, so mut is missing." }
+        ],
+        "explicacao": { "pt": "Sombreamento não é mutação: cada let cria um valor novo. Diferente de usar = numa variável que já existe.", "en": "Shadowing is not mutation: each let creates a new value. Different from using = on an existing variable." }
+      }
+    },
+    {
+      "id": "boot-tipos",
+      "tipo": "reparo",
+      "personagem": "torque",
+      "titulo": { "pt": "O medidor de tensão", "en": "The voltage meter" },
+      "falhaInicial": "compilacao",
+      "xp": 40,
+      "briefing": [
+        { "pt": "O medidor de tensão marca 12,5 volts, um número com casas decimais.", "en": "The voltage meter reads 12.5 volts, a number with decimals." },
+        { "pt": "Alguém guardou essa leitura numa caixa de tipo u32, que só aceita inteiros. Será que cabe?", "en": "Someone stored that reading in a u32 box, which only takes whole numbers. Will it fit?" }
+      ],
+      "objetivo": { "pt": "Faça ler_tensao devolver 12.5.", "en": "Make ler_tensao return 12.5." },
+      "estado": {
+        "antes": { "pt": "Medidor de tensão: travado, exibindo erro.", "en": "Voltage meter: stuck, showing an error." },
+        "depois": { "pt": "Medidor de tensão: 12,5 V.", "en": "Voltage meter: 12.5 V." }
+      },
+      "previsao": {
+        "pergunta": { "pt": "O que acontece com let tensao: u32 = 12.5?", "en": "What happens with let tensao: u32 = 12.5?" },
+        "opcoes": [
+          { "pt": "O Rust arredonda para 12 e segue.", "en": "Rust rounds it to 12 and moves on." },
+          { "pt": "Erro de tipos: 12.5 é decimal e u32 só guarda inteiros.", "en": "Type error: 12.5 is a decimal and u32 only holds whole numbers.", "certa": true },
+          { "pt": "Compila, mas trava ao rodar.", "en": "It compiles, but crashes when running." }
+        ],
+        "explicacao": { "pt": "O Rust não converte tipos escondido. Ele avisa que esperava um u32 e encontrou um número decimal (mismatched types).", "en": "Rust does not convert types behind your back. It warns that it expected a u32 and found a decimal (mismatched types)." }
+      },
+      "pistas": [
+        { "pt": "A função promete devolver f64 (veja depois da seta ->).", "en": "The function promises to return f64 (see after the arrow ->)." },
+        { "pt": "f64 é o tipo dos números com casas decimais.", "en": "f64 is the type for numbers with decimals." },
+        { "pt": "Na linha 2, troque u32 por f64.", "en": "On line 2, change u32 to f64." }
+      ],
+      "solucaoComentario": { "pt": "Com f64 o valor cabe e combina com o tipo que a função devolve. Também daria para tirar a anotação (let tensao = 12.5;): o Rust deduziria f64.", "en": "With f64 the value fits and matches the function's return type. Removing the annotation (let tensao = 12.5;) would also work: Rust would infer f64." },
+      "falhas": {
+        "tensao": { "pt": "Compilou, mas o medidor não mostra 12,5.", "en": "It compiled, but the meter does not show 12.5." }
+      },
+      "transferencia": {
+        "pergunta": { "pt": "E somar um u32 com um f64, compila?", "en": "What about adding a u32 to an f64, does it compile?" },
+        "esperado": "compilacao",
+        "opcoes": [
+          { "pt": "Sim, dá 9.5.", "en": "Yes, it gives 9.5." },
+          { "pt": "Não: o Rust não mistura tipos numéricos diferentes numa conta sem conversão explícita.", "en": "No: Rust does not mix different number types in arithmetic without an explicit conversion.", "certa": true }
+        ],
+        "explicacao": { "pt": "Seria preciso converter um dos lados, por exemplo pecas as f64 + peso. Assim fica claro onde pode haver perda de precisão.", "en": "You would need to convert one side, for example pecas as f64 + peso. That makes it clear where precision could be lost." }
+      }
+    },
+    {
+      "id": "boot-desafio",
+      "tipo": "desafio",
+      "personagem": "torque",
+      "titulo": { "pt": "Desafio: somar as baterias", "en": "Challenge: add the batteries" },
+      "falhaInicial": "resultado",
+      "xp": 50,
+      "briefing": [
+        { "pt": "Agora sem previsão: escreva você mesmo. A estação tem duas baterias, uma com 40 e outra com 35.", "en": "No prediction this time: write it yourself. The station has two batteries, one with 40 and one with 35." }
+      ],
+      "objetivo": { "pt": "Crie as variáveis bateria_a (40) e bateria_b (35) e devolva a soma.", "en": "Create the variables bateria_a (40) and bateria_b (35) and return their sum." },
+      "estado": {
+        "antes": { "pt": "Baterias: desconectadas. Carga total: 0.", "en": "Batteries: disconnected. Total charge: 0." },
+        "depois": { "pt": "Baterias conectadas. Carga total: 75.", "en": "Batteries connected. Total charge: 75." }
+      },
+      "pistas": [
+        { "pt": "A função devolve o valor da última linha sem ponto e vírgula. Hoje ela devolve 0.", "en": "The function returns the value of the last line without a semicolon. Right now it returns 0." },
+        { "pt": "Use let para criar cada bateria e + para somar.", "en": "Use let to create each battery and + to add." },
+        { "pt": "Troque o 0 por bateria_a + bateria_b, depois de criar as duas variáveis.", "en": "Replace the 0 with bateria_a + bateria_b, after creating both variables." }
+      ],
+      "solucaoComentario": { "pt": "Duas variáveis e uma expressão final. As linhas com // são comentários: o compilador as ignora.", "en": "Two variables and a final expression. Lines with // are comments: the compiler ignores them." },
+      "falhas": {
+        "total": { "pt": "Compilou, mas a carga total não é 75.", "en": "It compiled, but the total charge is not 75." }
+      },
+      "transferencia": {
+        "pergunta": { "pt": "Se a última linha fosse bateria_a + bateria_b; (com ponto e vírgula), o que mudaria?", "en": "If the last line were bateria_a + bateria_b; (with a semicolon), what would change?" },
+        "opcoes": [
+          { "pt": "Nada.", "en": "Nothing." },
+          { "pt": "A soma viraria uma instrução e a função não devolveria mais o valor: o compilador reclamaria do tipo.", "en": "The sum would become a statement and the function would no longer return the value: the compiler would complain about the type.", "certa": true }
+        ],
+        "explicacao": { "pt": "Sem ponto e vírgula, a última linha é uma expressão e vira o valor devolvido. Com ponto e vírgula, ela é só uma instrução.", "en": "Without a semicolon, the last line is an expression and becomes the returned value. With a semicolon, it is just a statement." }
+      }
+    }
+  ]
+}

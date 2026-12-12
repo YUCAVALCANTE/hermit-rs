@@ -1,0 +1,283 @@
+{
+  "id": "engineer",
+  "numero": 12,
+  "ato": 4,
+  "nome": {
+    "pt": "Engineer",
+    "en": "Engineer"
+  },
+  "tema": {
+    "pt": "Integrar, testar, revisar e concluir a estação",
+    "en": "Integrate, test, review and finish the station"
+  },
+  "cena": "engineer",
+  "missoes": [
+    {
+      "id": "engineer-projeto",
+      "tipo": "licao",
+      "personagem": "hermit",
+      "titulo": {
+        "pt": "Pensar como engenheiro",
+        "en": "Thinking like an engineer"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "Chegamos ao último setor. Aqui nada é novo: é hora de juntar tudo. Um bom reparo começa por entender o problema, escrever os resultados esperados (testes), modelar os estados possíveis e tratar as falhas que podem acontecer.",
+            "en": "We reached the last sector. Nothing here is new: it is time to put it all together. A good repair starts by understanding the problem, writing the expected results (tests), modeling the possible states and handling the failures that can happen."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "Um hábito importante: verificar antes de mudar o estado. Se uma operação pode falhar, confira primeiro e só depois altere. Assim, uma falha não deixa a máquina pela metade.",
+            "en": "An important habit: check before changing state. If an operation can fail, check first and only then change things. That way a failure never leaves the machine half done."
+          }
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "O que aparece?",
+          "en": "What appears?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "entregue, restam 0",
+            "en": "entregue, restam 0"
+          },
+          {
+            "pt": "pedido recusado, restam 2",
+            "en": "pedido recusado, restam 2",
+            "certa": true
+          },
+          {
+            "pt": "O programa trava com número negativo.",
+            "en": "The program crashes with a negative number."
+          }
+        ],
+        "explicacao": {
+          "pt": "A verificação vem antes da subtração, então o estoque nunca fica negativo e nada muda quando o pedido é recusado.",
+          "en": "The check comes before the subtraction, so stock never goes negative and nothing changes when the order is refused."
+        }
+      }
+    },
+    {
+      "id": "engineer-revisao",
+      "tipo": "reparo",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "Revisão de código",
+        "en": "Code review"
+      },
+      "falhaInicial": "execucao",
+      "xp": 60,
+      "briefing": [
+        {
+          "pt": "Revisão final antes de religar o setor. O relatório conta engrenagens e rotores.",
+          "en": "Final review before restarting the sector. The report counts gears and rotors."
+        },
+        {
+          "pt": "Hoje não há nenhum rotor no registro, e o relatório inteiro cai por causa disso.",
+          "en": "Today there are no rotors in the log, and the whole report goes down because of it."
+        }
+      ],
+      "objetivo": {
+        "pt": "relatorio deve contar como 0 a peça que não aparece no registro, sem travar.",
+        "en": "relatorio must count a part missing from the log as 0, without crashing."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Relatório do setor: cai quando falta uma peça no registro.",
+          "en": "Sector report: crashes when a part is missing from the log."
+        },
+        "depois": {
+          "pt": "Relatório do setor: peças ausentes contam como zero.",
+          "en": "Sector report: missing parts count as zero."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "A busca já devolve Option: o problema é como o relatório usa o resultado.",
+          "en": "The search already returns Option: the problem is how the report uses the result."
+        },
+        {
+          "pt": "Option tem métodos para dar um valor padrão quando não há nada.",
+          "en": "Option has methods that give a default value when there is nothing."
+        },
+        {
+          "pt": "Troque .unwrap() por .unwrap_or(0) nas duas buscas.",
+          "en": "Replace .unwrap() with .unwrap_or(0) in both searches."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "unwrap_or deixa explícita a decisão de negócio: peça ausente conta como zero. A revisão trocou uma suposição escondida por uma regra visível.",
+        "en": "unwrap_or makes the business decision explicit: a missing part counts as zero. The review replaced a hidden assumption with a visible rule."
+      },
+      "falhas": {
+        "faltante": {
+          "pt": "Com o rotor ausente, o relatório devia ser (3, 0).",
+          "en": "With the rotor missing, the report should be (3, 0)."
+        },
+        "completo": {
+          "pt": "Com o registro completo, o relatório devia ser (1, 4).",
+          "en": "With a complete log, the report should be (1, 4)."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "O que aparece para uma lista vazia?",
+          "en": "What appears for an empty list?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "maior: 0",
+            "en": "maior: 0"
+          },
+          {
+            "pt": "sem leituras",
+            "en": "sem leituras",
+            "certa": true
+          },
+          {
+            "pt": "O programa trava.",
+            "en": "The program crashes."
+          }
+        ],
+        "explicacao": {
+          "pt": "max devolve Option, porque uma lista vazia não tem maior valor. O match trata isso sem travar.",
+          "en": "max returns Option, because an empty list has no largest value. The match handles it without crashing."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "O que este programa faz?",
+          "en": "What does this program do?"
+        },
+        "opcoes": [
+          {
+            "pt": "Mostra as duas linhas.",
+            "en": "It shows both lines."
+          },
+          {
+            "pt": "Mostra ENG-7: 1 e trava no ROT-9, que não existe.",
+            "en": "It shows ENG-7: 1 and crashes on ROT-9, which does not exist.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "unwrap() em None derruba o programa. Numa revisão, todo unwrap merece a pergunta: e se não houver valor?",
+          "en": "unwrap() on None brings the program down. In a review, every unwrap deserves the question: what if there is no value?"
+        }
+      }
+    },
+    {
+      "id": "engineer-final",
+      "tipo": "desafio",
+      "personagem": "hermit",
+      "titulo": {
+        "pt": "Projeto final: laboratório de energia",
+        "en": "Final project: energy lab"
+      },
+      "falhaInicial": "execucao",
+      "xp": 120,
+      "briefing": [
+        {
+          "pt": "É o último reparo. A bateria central precisa de duas operações confiáveis: carregar e usar.",
+          "en": "It is the last repair. The central battery needs two reliable operations: charge and use."
+        },
+        {
+          "pt": "Cada uma pode falhar, e uma falha nunca pode deixar a bateria num estado errado. Os comentários /// no código dizem as regras. Com isso, Nacre volta a funcionar.",
+          "en": "Each one can fail, and a failure must never leave the battery in a wrong state. The /// comments in the code state the rules. With this, Nacre comes back to life."
+        }
+      ],
+      "objetivo": {
+        "pt": "Implemente carregar e usar seguindo os comentários. Todos os testes do turno precisam passar.",
+        "en": "Implement carregar and usar following the comments. All the shift tests must pass."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Bateria central: rotinas vazias (todo!). Estação em espera.",
+          "en": "Central battery: empty routines (todo!). Station on standby."
+        },
+        "depois": {
+          "pt": "Bateria central: carga e uso confiáveis. A estação Nacre está restaurada!",
+          "en": "Central battery: reliable charging and use. Nacre station is restored!"
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Comece por carregar: confira se carga + quantidade passa da capacidade.",
+          "en": "Start with carregar: check whether carga + quantidade exceeds the capacity."
+        },
+        {
+          "pt": "Verifique antes de mudar: se for falhar, devolva Err sem tocar em self.carga. Senão, altere e devolva Ok(()).",
+          "en": "Check before changing: if it will fail, return Err without touching self.carga. Otherwise, change it and return Ok(())."
+        },
+        {
+          "pt": "usar segue a mesma ideia: se self.carga < quantidade, Err(Falha::SemEnergia); senão subtraia e devolva Ok(self.carga).",
+          "en": "usar follows the same idea: if self.carga < quantidade, Err(Falha::SemEnergia); otherwise subtract and return Ok(self.carga)."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Structs, &mut self, enums, Result e ? trabalhando juntos. O teste \"parcial\" mostra que o ? interrompe o turno no ponto da falha, com o que já tinha acontecido antes mantido.",
+        "en": "Structs, &mut self, enums, Result and ? working together. The \"partial\" test shows that ? stops the shift at the point of failure, keeping what had already happened before."
+      },
+      "falhas": {
+        "turno": {
+          "pt": "Um turno normal (40 de carga) devia terminar com 20.",
+          "en": "A normal shift (charge 40) should end with 20."
+        },
+        "sobrecarga": {
+          "pt": "Carregar além da capacidade devia dar Sobrecarga.",
+          "en": "Charging beyond capacity should give Sobrecarga."
+        },
+        "intacta": {
+          "pt": "Depois de uma Sobrecarga, a carga não pode ter mudado.",
+          "en": "After a Sobrecarga, the charge must not have changed."
+        },
+        "semenergia": {
+          "pt": "Usar mais do que há devia dar SemEnergia.",
+          "en": "Using more than available should give SemEnergia."
+        },
+        "parcial": {
+          "pt": "No turno com pouca carga, o carregamento acontece e só o uso falha: a carga devia ficar em 40.",
+          "en": "In the low-charge shift, charging happens and only the use fails: the charge should end at 40."
+        },
+        "propagar": {
+          "pt": "Se carregar falhar no turno, o turno devia devolver Sobrecarga (use o ?).",
+          "en": "If charging fails during the shift, the shift should return Sobrecarga (use ?)."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "checked_sub(30) com carga 10. O que aparece?",
+          "en": "checked_sub(30) with charge 10. What appears?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "-20",
+            "en": "-20"
+          },
+          {
+            "pt": "None",
+            "en": "None",
+            "certa": true
+          },
+          {
+            "pt": "O programa trava.",
+            "en": "The program crashes."
+          }
+        ],
+        "explicacao": {
+          "pt": "u32 não tem negativos. checked_sub devolve None quando a conta não cabe: a mesma ideia de verificar antes de mudar.",
+          "en": "u32 has no negatives. checked_sub returns None when the result does not fit: the same idea of checking before changing."
+        }
+      }
+    }
+  ]
+}

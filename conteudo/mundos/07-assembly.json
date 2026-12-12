@@ -1,0 +1,394 @@
+{
+  "id": "assembly",
+  "numero": 7,
+  "ato": 3,
+  "nome": {
+    "pt": "Assembly",
+    "en": "Assembly"
+  },
+  "tema": {
+    "pt": "Structs, enums, métodos, match e coleções",
+    "en": "Structs, enums, methods, match and collections"
+  },
+  "cena": "assembly",
+  "missoes": [
+    {
+      "id": "assembly-structs",
+      "tipo": "licao",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "Montar com struct e enum",
+        "en": "Building with struct and enum"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "struct agrupa dados com nomes: um Modulo tem nome e carga. impl acrescenta métodos. &self quer dizer que o método só olha o módulo.",
+            "en": "struct groups named data: a Modulo has a name and a load. impl adds methods. &self means the method only looks at the module."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "enum lista as formas possíveis de algo: um Estado é Desligado OU Ligado. match escolhe o que fazer em cada caso, e o compilador exige que todos os casos sejam tratados.",
+            "en": "enum lists the possible forms of something: a Estado is Desligado OR Ligado. match picks what to do in each case, and the compiler requires every case to be handled."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "Duas coleções do dia a dia: Vec, uma lista que cresce com push, e String, texto que cresce com push_str. As duas são donas da sua memória.",
+            "en": "Two everyday collections: Vec, a list that grows with push, and String, text that grows with push_str. Both own their memory."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "Este programa compila?",
+          "en": "Does this program compile?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Sim, mostra nada para Amarelo.",
+            "en": "Yes, it shows nothing for Amarelo."
+          },
+          {
+            "pt": "Não: o match não trata Sinal::Amarelo.",
+            "en": "No: the match does not handle Sinal::Amarelo.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "match precisa ser exaustivo. Esquecer um estado é um erro de compilação, não uma surpresa em produção.",
+          "en": "match must be exhaustive. Forgetting a state is a compile error, not a surprise in production."
+        }
+      }
+    },
+    {
+      "id": "assembly-enum",
+      "tipo": "reparo",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "O estado esquecido",
+        "en": "The forgotten state"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "O painel de luzes acende 0, 1 ou 2 luzes conforme o estado do módulo.",
+          "en": "The light panel turns on 0, 1 or 2 lights depending on the module's state."
+        },
+        {
+          "pt": "Alguém acrescentou o estado Falha, mas o painel ainda não sabe o que fazer com ele.",
+          "en": "Someone added the Falha state, but the panel does not know what to do with it yet."
+        }
+      ],
+      "objetivo": {
+        "pt": "luzes deve devolver 0 (Desligado), 1 (Ligado) e 2 (Falha).",
+        "en": "luzes must return 0 (Desligado), 1 (Ligado) and 2 (Falha)."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Painel de luzes: não sabe sinalizar falha.",
+          "en": "Light panel: cannot signal failure."
+        },
+        "depois": {
+          "pt": "Painel de luzes: duas luzes acendem em caso de falha.",
+          "en": "Light panel: two lights turn on on failure."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Cada estado do enum precisa de um braço no match.",
+          "en": "Each enum state needs an arm in the match."
+        },
+        {
+          "pt": "O braço segue a forma Estado::Nome => valor,",
+          "en": "The arm follows the form Estado::Name => value,"
+        },
+        {
+          "pt": "Acrescente Estado::Falha => 2, dentro do match.",
+          "en": "Add Estado::Falha => 2, inside the match."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Com os três braços, o painel sabe lidar com todos os estados. Se alguém criar um quarto estado, o compilador vai avisar aqui de novo.",
+        "en": "With three arms, the panel handles every state. If someone adds a fourth state, the compiler will warn here again."
+      },
+      "falhas": {
+        "desligado": {
+          "pt": "Desligado não devolve 0.",
+          "en": "Desligado does not return 0."
+        },
+        "ligado": {
+          "pt": "Ligado não devolve 1.",
+          "en": "Ligado does not return 1."
+        },
+        "falha": {
+          "pt": "Falha não devolve 2.",
+          "en": "Falha does not return 2."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Com um braço _ => 0, o que luzes(Estado::Falha) devolve?",
+          "en": "With a _ => 0 arm, what does luzes(Estado::Falha) return?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "0",
+            "en": "0",
+            "certa": true
+          },
+          {
+            "pt": "2",
+            "en": "2"
+          },
+          {
+            "pt": "Não compila.",
+            "en": "It does not compile."
+          }
+        ],
+        "explicacao": {
+          "pt": "_ pega todo o resto. Compila, mas esconde estados novos: use com cuidado.",
+          "en": "_ catches everything else. It compiles, but hides new states: use it carefully."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "O que acontece ao compilar?",
+          "en": "What happens when compiling?"
+        },
+        "opcoes": [
+          {
+            "pt": "Compila; Falha devolve 0.",
+            "en": "It compiles; Falha returns 0."
+          },
+          {
+            "pt": "Erro: o match não cobre Estado::Falha.",
+            "en": "Error: the match does not cover Estado::Falha.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "O diagnóstico (non-exhaustive patterns) aponta exatamente o caso que falta.",
+          "en": "The diagnostic (non-exhaustive patterns) points to exactly the missing case."
+        }
+      }
+    },
+    {
+      "id": "assembly-metodo",
+      "tipo": "reparo",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "Método que altera",
+        "en": "A method that changes"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "O inventário tem um método para acrescentar caixas e outro para somar.",
+          "en": "The inventory has a method to add boxes and another to add them up."
+        },
+        {
+          "pt": "Mas o método de acrescentar recebeu só permissão de leitura.",
+          "en": "But the add method got read-only permission."
+        }
+      ],
+      "objetivo": {
+        "pt": "adicionar deve conseguir alterar o inventário; total continua só lendo.",
+        "en": "adicionar must be able to change the inventory; total keeps only reading."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Inventário: o braço não consegue guardar caixas.",
+          "en": "Inventory: the arm cannot store boxes."
+        },
+        "depois": {
+          "pt": "Inventário: caixas guardadas, total 10.",
+          "en": "Inventory: boxes stored, total 10."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Só o método que muda o inventário precisa de mais permissão.",
+          "en": "Only the method that changes the inventory needs more permission."
+        },
+        {
+          "pt": "&mut self é o empréstimo de alteração do próprio objeto.",
+          "en": "&mut self is the write borrow of the object itself."
+        },
+        {
+          "pt": "Na linha 6, troque &self por &mut self.",
+          "en": "On line 6, change &self to &mut self."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Cada método pede só a permissão de que precisa: total segue com &self. Quem chama precisa ter o inventário com mut.",
+        "en": "Each method asks only for the permission it needs: total stays with &self. The caller needs the inventory with mut."
+      },
+      "falhas": {
+        "total": {
+          "pt": "O total não é 10.",
+          "en": "The total is not 10."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "O método pede &mut self, mas a variável c não tem mut. Compila?",
+          "en": "The method asks for &mut self, but the variable c has no mut. Does it compile?"
+        },
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Sim.",
+            "en": "Yes."
+          },
+          {
+            "pt": "Não: para emprestar com &mut, a variável precisa ser mutável.",
+            "en": "No: to borrow with &mut, the variable must be mutable.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "As duas pontas precisam concordar: o método pede &mut e o dono precisa permitir com mut.",
+          "en": "Both ends must agree: the method asks for &mut and the owner must allow it with mut."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Por que self.itens.push falha?",
+          "en": "Why does self.itens.push fail?"
+        },
+        "opcoes": [
+          {
+            "pt": "Porque Vec não tem push.",
+            "en": "Because Vec has no push."
+          },
+          {
+            "pt": "Porque &self é um empréstimo de leitura: o método não pode alterar o inventário.",
+            "en": "Because &self is a read borrow: the method cannot change the inventory.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "O diagnóstico sugere trocar &self por &mut self. Métodos seguem as mesmas regras de empréstimo.",
+          "en": "The diagnostic suggests changing &self to &mut self. Methods follow the same borrowing rules."
+        }
+      }
+    },
+    {
+      "id": "assembly-texto",
+      "tipo": "reparo",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Etiqueta de setor",
+        "en": "Sector label"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 40,
+      "briefing": [
+        {
+          "pt": "Cada setor precisa de uma etiqueta como B-12: nome, hífen e número.",
+          "en": "Each sector needs a label like B-12: name, hyphen and number."
+        },
+        {
+          "pt": "A rotina tenta juntar tudo com +, como se fossem números.",
+          "en": "The routine tries to join everything with +, as if they were numbers."
+        }
+      ],
+      "objetivo": {
+        "pt": "etiqueta(\"B\", 12) deve devolver a String \"B-12\".",
+        "en": "etiqueta(\"B\", 12) must return the String \"B-12\"."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Etiquetadora: sem saber montar o texto.",
+          "en": "Labeler: unable to build the text."
+        },
+        "depois": {
+          "pt": "Etiquetadora: imprimindo B-12.",
+          "en": "Labeler: printing B-12."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "O resultado é uma String nova, montada com partes.",
+          "en": "The result is a new String, built from parts."
+        },
+        {
+          "pt": "format! funciona como println!, mas devolve a String em vez de imprimir.",
+          "en": "format! works like println!, but returns the String instead of printing."
+        },
+        {
+          "pt": "Troque a linha 2 por format!(\"{setor}-{numero}\")",
+          "en": "Replace line 2 with format!(\"{setor}-{numero}\")"
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "format! cria uma String nova, dona da sua memória, e aceita textos e números juntos.",
+        "en": "format! creates a new String that owns its memory, and accepts text and numbers together."
+      },
+      "falhas": {
+        "etiqueta": {
+          "pt": "etiqueta(\"B\", 12) não deu \"B-12\".",
+          "en": "etiqueta(\"B\", 12) did not give \"B-12\"."
+        },
+        "outra": {
+          "pt": "etiqueta(\"Gerador\", 3) não deu \"Gerador-3\".",
+          "en": "etiqueta(\"Gerador\", 3) did not give \"Gerador-3\"."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "O que aparece?",
+          "en": "What appears?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "Setor B, módulo 7",
+            "en": "Setor B, módulo 7",
+            "certa": true
+          },
+          {
+            "pt": "Setor, módulo 7",
+            "en": "Setor, módulo 7"
+          }
+        ],
+        "explicacao": {
+          "pt": "push_str acrescenta à String que tem mut; format! monta uma nova a partir dela.",
+          "en": "push_str appends to the String that has mut; format! builds a new one from it."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "O que o compilador diz sobre setor + \"-\" + numero?",
+          "en": "What does the compiler say about setor + \"-\" + numero?"
+        },
+        "opcoes": [
+          {
+            "pt": "Que não dá para somar dois &str com +.",
+            "en": "That two &str cannot be added with +.",
+            "certa": true
+          },
+          {
+            "pt": "Nada; devolve B-12.",
+            "en": "Nothing; it returns B-12."
+          }
+        ],
+        "explicacao": {
+          "pt": "&str é um empréstimo de texto, não é dono de memória para crescer. Para montar texto novo, use format!.",
+          "en": "&str borrows text, it does not own memory to grow. To build new text, use format!."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "id": "cargo",
+  "numero": 11,
+  "ato": 4,
+  "nome": {
+    "pt": "Cargo",
+    "en": "Cargo"
+  },
+  "tema": {
+    "pt": "Módulos, visibilidade, crates e organização",
+    "en": "Modules, visibility, crates and organization"
+  },
+  "cena": "cargo",
+  "missoes": [
+    {
+      "id": "cargo-modulos",
+      "tipo": "licao",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Organizar a oficina",
+        "en": "Organizing the workshop"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "mod agrupa código relacionado num módulo, como gavetas da oficina. Tudo é privado por padrão: só o que tem pub pode ser usado de fora. Assim cada módulo mostra só o que deve.",
+            "en": "mod groups related code into a module, like workshop drawers. Everything is private by default: only what has pub can be used from outside. That way each module shows only what it should."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "use traz um nome para perto, para não escrever o caminho inteiro toda vez. HashMap, da biblioteca padrão, guarda pares chave e valor. Comentários com /// viram documentação.",
+            "en": "use brings a name close, so you do not write the full path every time. HashMap, from the standard library, stores key and value pairs. Comments with /// become documentation."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "Num projeto de verdade, o Cargo organiza tudo: cargo new cria o projeto, o Cargo.toml lista o nome, a versão e as dependências (crates de crates.io), cargo build compila, cargo test roda os testes e cargo doc gera a documentação. Aqui na estação tudo cabe num arquivo, mas as regras de módulos e visibilidade são as mesmas.",
+            "en": "In a real project, Cargo organizes everything: cargo new creates the project, Cargo.toml lists the name, version and dependencies (crates from crates.io), cargo build compiles, cargo test runs the tests and cargo doc generates documentation. Here on the station everything fits in one file, but the module and visibility rules are the same."
+          }
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "Este programa compila?",
+          "en": "Does this program compile?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Sim, mostra 80.",
+            "en": "Yes, it shows 80."
+          },
+          {
+            "pt": "Não: nivel é privado do módulo energia.",
+            "en": "No: nivel is private to the energia module.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Sem pub, a função só existe para quem está dentro do módulo. O diagnóstico aponta onde ela foi definida.",
+          "en": "Without pub, the function only exists for code inside the module. The diagnostic points to where it was defined."
+        }
+      }
+    },
+    {
+      "id": "cargo-pub",
+      "tipo": "reparo",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "Gaveta trancada",
+        "en": "Locked drawer"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "O painel precisa ler o nível de energia, guardado em oficina::energia.",
+          "en": "The panel needs to read the energy level, kept in oficina::energia."
+        },
+        {
+          "pt": "O módulo energia é público, mas a função de dentro ficou trancada.",
+          "en": "The energia module is public, but the function inside stayed locked."
+        }
+      ],
+      "objetivo": {
+        "pt": "painel deve devolver 80, lendo oficina::energia::nivel().",
+        "en": "painel must return 80, reading oficina::energia::nivel()."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Painel: sem acesso ao nível de energia.",
+          "en": "Panel: no access to the energy level."
+        },
+        "depois": {
+          "pt": "Painel: nível de energia 80.",
+          "en": "Panel: energy level 80."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "O módulo já é pub; falta um item dentro dele.",
+          "en": "The module is already pub; one item inside it is missing."
+        },
+        {
+          "pt": "pub também vale para funções.",
+          "en": "pub also applies to functions."
+        },
+        {
+          "pt": "Na linha 3, troque fn nivel por pub fn nivel.",
+          "en": "On line 3, change fn nivel to pub fn nivel."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Com pub fn, o nível fica visível fora do módulo. Abrir só o necessário mantém a oficina organizada.",
+        "en": "With pub fn, the level becomes visible outside the module. Opening only what is needed keeps the workshop tidy."
+      },
+      "falhas": {
+        "nivel": {
+          "pt": "O painel não leu 80.",
+          "en": "The panel did not read 80."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "A struct é pub, mas o campo carga não. Ler g.carga de fora compila?",
+          "en": "The struct is pub, but the carga field is not. Does reading g.carga from outside compile?"
+        },
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Sim, a struct é pública.",
+            "en": "Yes, the struct is public."
+          },
+          {
+            "pt": "Não: cada campo tem sua própria visibilidade.",
+            "en": "No: each field has its own visibility.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Campos privados protegem regras internas: quem está fora usa métodos públicos em vez de mexer direto.",
+          "en": "Private fields protect internal rules: outsiders use public methods instead of touching them directly."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "O que o compilador diz?",
+          "en": "What does the compiler say?"
+        },
+        "opcoes": [
+          {
+            "pt": "Que o caminho está errado.",
+            "en": "That the path is wrong."
+          },
+          {
+            "pt": "Que nivel é privada.",
+            "en": "That nivel is private.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "O caminho existe, mas a função não foi aberta para fora. Cada nível do caminho precisa ser público.",
+          "en": "The path exists, but the function was not opened to the outside. Every level of the path must be public."
+        }
+      }
+    },
+    {
+      "id": "cargo-use",
+      "tipo": "reparo",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Catálogo sem endereço",
+        "en": "Catalog without an address"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 40,
+      "briefing": [
+        {
+          "pt": "O catálogo usa um HashMap para contar códigos de peças.",
+          "en": "The catalog uses a HashMap to count part codes."
+        },
+        {
+          "pt": "Mas ninguém disse ao programa onde o HashMap mora.",
+          "en": "But nobody told the program where HashMap lives."
+        }
+      ],
+      "objetivo": {
+        "pt": "catalogo deve devolver 2, o número de códigos cadastrados.",
+        "en": "catalogo must return 2, the number of registered codes."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Catálogo: tipo HashMap não encontrado.",
+          "en": "Catalog: HashMap type not found."
+        },
+        "depois": {
+          "pt": "Catálogo: 2 códigos cadastrados.",
+          "en": "Catalog: 2 codes registered."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "O tipo existe na biblioteca padrão, só falta trazê-lo.",
+          "en": "The type exists in the standard library, it just needs to be brought in."
+        },
+        {
+          "pt": "use caminho::Nome; traz um nome para o escopo.",
+          "en": "use path::Name; brings a name into scope."
+        },
+        {
+          "pt": "Na primeira linha: use std::collections::HashMap;",
+          "en": "On the first line: use std::collections::HashMap;"
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "use torna o código mais curto e deixa claro, no topo do arquivo, de onde vem cada coisa.",
+        "en": "use makes the code shorter and shows clearly, at the top of the file, where each thing comes from."
+      },
+      "falhas": {
+        "catalogo": {
+          "pt": "O catálogo não contou 2 códigos.",
+          "en": "The catalog did not count 2 codes."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Sem use, mas com o caminho completo std::collections::HashSet. Inserindo ENG-7 duas vezes, o que aparece?",
+          "en": "Without use, but with the full path std::collections::HashSet. Inserting ENG-7 twice, what appears?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "2",
+            "en": "2"
+          },
+          {
+            "pt": "1",
+            "en": "1",
+            "certa": true
+          },
+          {
+            "pt": "Não compila.",
+            "en": "It does not compile."
+          }
+        ],
+        "explicacao": {
+          "pt": "O caminho completo funciona sem use. E um HashSet guarda cada valor uma vez só.",
+          "en": "The full path works without use. And a HashSet keeps each value only once."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "O que o compilador diz sobre HashMap::new()?",
+          "en": "What does the compiler say about HashMap::new()?"
+        },
+        "opcoes": [
+          {
+            "pt": "Que HashMap não foi declarado neste escopo, e sugere o use certo.",
+            "en": "That HashMap was not declared in this scope, and suggests the right use.",
+            "certa": true
+          },
+          {
+            "pt": "Que HashMap precisa de mut.",
+            "en": "That HashMap needs mut."
+          }
+        ],
+        "explicacao": {
+          "pt": "Só alguns nomes vêm prontos (o prelúdio). O resto precisa de use ou do caminho completo, e o diagnóstico mostra qual.",
+          "en": "Only some names come ready (the prelude). The rest needs use or the full path, and the diagnostic shows which."
+        }
+      }
+    }
+  ]
+}
