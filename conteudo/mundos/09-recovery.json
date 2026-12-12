@@ -523,6 +523,306 @@
           "en": "The standard library already uses Option for operations that may have no answer."
         }
       }
+    },
+    {
+      "id": "recovery-inventario-1",
+      "tipo": "desafio",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "Catálogo de peças",
+        "en": "Parts catalog"
+      },
+      "projeto": {
+        "nome": {
+          "pt": "Projeto I: inventário",
+          "en": "Project I: inventory"
+        },
+        "parte": 1,
+        "de": 3
+      },
+      "falhaInicial": "execucao",
+      "xp": 60,
+      "briefing": [
+        {
+          "pt": "Hora de juntar tudo num programa só. Nos próximos três reparos você monta o inventário da estação, parte por parte.",
+          "en": "Time to put everything into one program. Over the next three repairs you build the station inventory, part by part."
+        },
+        {
+          "pt": "Comece pelo básico: cada Peca tem nome e quantidade. Falta a função que soma o estoque.",
+          "en": "Start with the basics: each Peca has a name and a quantity. The function that adds up the stock is missing."
+        }
+      ],
+      "objetivo": {
+        "pt": "total deve somar as quantidades de todas as peças (e dar 0 para uma lista vazia), sem tomar posse da lista.",
+        "en": "total must add the quantities of all parts (and give 0 for an empty list), without taking ownership of the list."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Inventário: contagem desligada (todo!).",
+          "en": "Inventory: counting off (todo!)."
+        },
+        "depois": {
+          "pt": "Inventário: soma o estoque inteiro.",
+          "en": "Inventory: adds up the whole stock."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Comece com let mut soma = 0; e termine devolvendo soma.",
+          "en": "Start with let mut soma = 0; and end by returning soma."
+        },
+        {
+          "pt": "for p in pecas passa por cada peça emprestada.",
+          "en": "for p in pecas goes through each borrowed part."
+        },
+        {
+          "pt": "Dentro do for: soma += p.qtd;",
+          "en": "Inside the for: soma += p.qtd;"
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "A função recebe &[Peca]: uma fatia emprestada. Quem chamou continua dono da lista e pode usá-la depois.",
+        "en": "The function takes &[Peca]: a borrowed slice. The caller stays the owner of the list and can use it afterwards."
+      },
+      "falhas": {
+        "soma": {
+          "pt": "total das três peças devia dar 203.",
+          "en": "total of the three parts should be 203."
+        },
+        "vazio": {
+          "pt": "Uma lista vazia devia dar 0.",
+          "en": "An empty list should give 0."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "E se total recebesse pecas: Vec<Peca> em vez de &[Peca]?",
+          "en": "What if total took pecas: Vec<Peca> instead of &[Peca]?"
+        },
+        "opcoes": [
+          {
+            "pt": "Nada muda.",
+            "en": "Nothing changes."
+          },
+          {
+            "pt": "A lista seria movida para dentro de total e não daria para usá-la depois da chamada.",
+            "en": "The list would be moved into total and could not be used after the call.",
+            "certa": true
+          },
+          {
+            "pt": "O programa ficaria mais rápido.",
+            "en": "The program would get faster."
+          }
+        ],
+        "explicacao": {
+          "pt": "Receber por valor transfere a posse. Para só ler, empreste.",
+          "en": "Taking by value transfers ownership. To only read, borrow."
+        }
+      }
+    },
+    {
+      "id": "recovery-inventario-2",
+      "tipo": "desafio",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "Procurar no estoque",
+        "en": "Search the stock"
+      },
+      "projeto": {
+        "nome": {
+          "pt": "Projeto I: inventário",
+          "en": "Project I: inventory"
+        },
+        "parte": 2,
+        "de": 3
+      },
+      "falhaInicial": "execucao",
+      "xp": 60,
+      "briefing": [
+        {
+          "pt": "O inventário já soma. Agora o console precisa responder: quantas porcas temos? E se a peça nem existir?",
+          "en": "The inventory already adds up. Now the console must answer: how many nuts do we have? And what if the part does not even exist?"
+        }
+      ],
+      "objetivo": {
+        "pt": "quantidade deve devolver Some(qtd) para uma peça cadastrada e None para uma que não existe.",
+        "en": "quantidade must return Some(qtd) for a registered part and None for one that does not exist."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Console de busca: rotina vazia (todo!).",
+          "en": "Search console: empty routine (todo!)."
+        },
+        "depois": {
+          "pt": "Console de busca: responde com Some ou None.",
+          "en": "Search console: answers with Some or None."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Percorra as peças com for p in pecas.",
+          "en": "Walk the parts with for p in pecas."
+        },
+        {
+          "pt": "Compare p.nome == nome. Achou? return Some(p.qtd);",
+          "en": "Compare p.nome == nome. Found it? return Some(p.qtd);"
+        },
+        {
+          "pt": "Depois do for, se nada foi achado, a última linha é None.",
+          "en": "After the for, if nothing was found, the last line is None."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Option deixa claro, no tipo, que a peça pode faltar. Quem chama precisa decidir o que fazer com None.",
+        "en": "Option makes it clear, in the type, that the part may be missing. The caller has to decide what to do with None."
+      },
+      "falhas": {
+        "achar": {
+          "pt": "quantidade(&pecas, \"porca\") devia dar Some(80).",
+          "en": "quantidade(&pecas, \"porca\") should give Some(80)."
+        },
+        "ausente": {
+          "pt": "Uma peça que não existe devia dar None.",
+          "en": "A part that does not exist should give None."
+        },
+        "soma": {
+          "pt": "A parte 1 (total) parou de funcionar.",
+          "en": "Part 1 (total) stopped working."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Como mostrar 0 quando a peça não existe, sem travar?",
+          "en": "How do you show 0 when the part does not exist, without crashing?"
+        },
+        "opcoes": [
+          {
+            "pt": "quantidade(&pecas, \"x\").unwrap()",
+            "en": "quantidade(&pecas, \"x\").unwrap()"
+          },
+          {
+            "pt": "quantidade(&pecas, \"x\").unwrap_or(0)",
+            "en": "quantidade(&pecas, \"x\").unwrap_or(0)",
+            "certa": true
+          },
+          {
+            "pt": "quantidade(&pecas, \"x\") + 0",
+            "en": "quantidade(&pecas, \"x\") + 0"
+          }
+        ],
+        "explicacao": {
+          "pt": "unwrap_or usa o valor padrão quando vem None. unwrap travaria, e somar um Option com um número nem compila.",
+          "en": "unwrap_or uses the default when it is None. unwrap would crash, and adding an Option to a number does not even compile."
+        }
+      }
+    },
+    {
+      "id": "recovery-inventario-3",
+      "tipo": "desafio",
+      "personagem": "hermit",
+      "titulo": {
+        "pt": "Retirar do estoque",
+        "en": "Take from stock"
+      },
+      "projeto": {
+        "nome": {
+          "pt": "Projeto I: inventário",
+          "en": "Project I: inventory"
+        },
+        "parte": 3,
+        "de": 3
+      },
+      "falhaInicial": "execucao",
+      "xp": 60,
+      "briefing": [
+        {
+          "pt": "Última parte do inventário: retirar peças. Pode dar errado de dois jeitos, e nenhum deles pode travar a estação.",
+          "en": "Last part of the inventory: taking parts out. It can go wrong in two ways, and neither may crash the station."
+        }
+      ],
+      "objetivo": {
+        "pt": "retirar deve descontar e devolver Ok(restante), ou Err(\"não encontrada\") / Err(\"estoque insuficiente\") sem alterar o estoque.",
+        "en": "retirar must subtract and return Ok(remaining), or Err(\"não encontrada\") / Err(\"estoque insuficiente\") without changing the stock."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Almoxarifado: retirada bloqueada (todo!).",
+          "en": "Storeroom: withdrawal blocked (todo!)."
+        },
+        "depois": {
+          "pt": "Almoxarifado: retira, recusa e explica o motivo.",
+          "en": "Storeroom: withdraws, refuses and explains why."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "A função altera as peças, por isso recebe &mut Vec<Peca>. for p in pecas dá cada peça para alterar.",
+          "en": "The function changes the parts, so it takes &mut Vec<Peca>. for p in pecas gives each part to change."
+        },
+        {
+          "pt": "Achou a peça? Primeiro confira se p.qtd < n. Se sim, devolva o Err de estoque insuficiente.",
+          "en": "Found the part? First check whether p.qtd < n. If so, return the insufficient stock Err."
+        },
+        {
+          "pt": "Senão: p.qtd -= n; return Ok(p.qtd);. Depois do for: Err(String::from(\"não encontrada\")).",
+          "en": "Otherwise: p.qtd -= n; return Ok(p.qtd);. After the for: Err(String::from(\"não encontrada\"))."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Result carrega o motivo da falha. E conferir antes de alterar garante que um pedido recusado não deixa o estoque pela metade.",
+        "en": "Result carries the reason for the failure. And checking before changing ensures a refused request does not leave the stock half done."
+      },
+      "falhas": {
+        "retirar": {
+          "pt": "Retirar 30 porcas de 80 devia dar Ok(50).",
+          "en": "Taking 30 nuts out of 80 should give Ok(50)."
+        },
+        "descontar": {
+          "pt": "Depois de retirar, a quantidade guardada não mudou.",
+          "en": "After taking, the stored quantity did not change."
+        },
+        "insuficiente": {
+          "pt": "Pedir 5 válvulas com só 3 devia dar Err(\"estoque insuficiente\").",
+          "en": "Asking for 5 valves with only 3 should give Err(\"estoque insuficiente\")."
+        },
+        "intacta": {
+          "pt": "Um pedido recusado não pode mexer no estoque.",
+          "en": "A refused request must not touch the stock."
+        },
+        "ausente": {
+          "pt": "Uma peça que não existe devia dar Err(\"não encontrada\").",
+          "en": "A part that does not exist should give Err(\"não encontrada\")."
+        },
+        "soma": {
+          "pt": "O total do estoque não bate depois das retiradas.",
+          "en": "The stock total does not match after the withdrawals."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Por que retirar recebe &mut Vec<Peca> e não &Vec<Peca>?",
+          "en": "Why does retirar take &mut Vec<Peca> and not &Vec<Peca>?"
+        },
+        "opcoes": [
+          {
+            "pt": "Porque ela altera as quantidades das peças.",
+            "en": "Because it changes the parts' quantities.",
+            "certa": true
+          },
+          {
+            "pt": "Porque um Vec não pode ser emprestado com &.",
+            "en": "Because a Vec cannot be borrowed with &."
+          },
+          {
+            "pt": "Para mover o inventário para dentro da função.",
+            "en": "To move the inventory into the function."
+          }
+        ],
+        "explicacao": {
+          "pt": "& empresta só para leitura. Para alterar, o empréstimo precisa ser &mut, e o dono continua sendo quem chamou.",
+          "en": "& lends for reading only. To change, the loan must be &mut, and the owner is still the caller."
+        }
+      }
     }
   ]
 }

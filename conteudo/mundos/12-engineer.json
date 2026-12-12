@@ -175,6 +175,334 @@
       }
     },
     {
+      "id": "engineer-central-1",
+      "tipo": "desafio",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Tipos de alerta",
+        "en": "Alert types"
+      },
+      "projeto": {
+        "nome": {
+          "pt": "Projeto integrador: central de alertas",
+          "en": "Capstone: alert center"
+        },
+        "parte": 1,
+        "de": 3
+      },
+      "falhaInicial": "execucao",
+      "xp": 60,
+      "briefing": [
+        {
+          "pt": "Antes do laboratório final, um projeto que junta quase tudo: enums, match, Result, texto, laços e structs.",
+          "en": "Before the final lab, a project that brings almost everything together: enums, match, Result, text, loops and structs."
+        },
+        {
+          "pt": "Parte 1: a central classifica cada alerta por gravidade.",
+          "en": "Part 1: the center ranks each alert by severity."
+        }
+      ],
+      "objetivo": {
+        "pt": "gravidade deve seguir a tabela dos comentários: 3, 2, 1 para temperatura, 3 para vazamento e 0 para normal.",
+        "en": "gravidade must follow the table in the comments: 3, 2, 1 for temperature, 3 for leak and 0 for normal."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Central de alertas: classificador vazio (todo!).",
+          "en": "Alert center: empty classifier (todo!)."
+        },
+        "depois": {
+          "pt": "Central de alertas: classifica a gravidade.",
+          "en": "Alert center: ranks severity."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Use match self { ... } com um braço para cada variante.",
+          "en": "Use match self { ... } with one arm per variant."
+        },
+        {
+          "pt": "Para separar as temperaturas, use guardas: Alerta::Temperatura(t) if *t > 90 => 3,",
+          "en": "To split temperatures, use guards: Alerta::Temperatura(t) if *t > 90 => 3,"
+        },
+        {
+          "pt": "A ordem importa: primeiro > 90, depois >= 70, depois Alerta::Temperatura(_) => 1.",
+          "en": "Order matters: first > 90, then >= 70, then Alerta::Temperatura(_) => 1."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Com guardas, um único match cobre a tabela inteira, e o compilador confere que nenhuma variante ficou de fora.",
+        "en": "With guards, a single match covers the whole table, and the compiler checks that no variant was left out."
+      },
+      "falhas": {
+        "quente": {
+          "pt": "Temperatura 95 devia ter gravidade 3.",
+          "en": "Temperature 95 should have severity 3."
+        },
+        "limite": {
+          "pt": "Temperatura 90 ainda é gravidade 2 (acima de 90 é que vira 3).",
+          "en": "Temperature 90 is still severity 2 (only above 90 becomes 3)."
+        },
+        "morno": {
+          "pt": "Temperatura 70 devia ter gravidade 2.",
+          "en": "Temperature 70 should have severity 2."
+        },
+        "frio": {
+          "pt": "Temperatura 40 devia ter gravidade 1.",
+          "en": "Temperature 40 should have severity 1."
+        },
+        "vazamento": {
+          "pt": "Vazamento é sempre gravidade 3.",
+          "en": "A leak is always severity 3."
+        },
+        "normal": {
+          "pt": "Normal é gravidade 0.",
+          "en": "Normal is severity 0."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Se alguém criar a variante Alerta::Fumaca e esquecer de tratá-la em gravidade, o que acontece?",
+          "en": "If someone adds the variant Alerta::Fumaca and forgets to handle it in gravidade, what happens?"
+        },
+        "opcoes": [
+          {
+            "pt": "A gravidade dela vira 0 sozinha.",
+            "en": "Its severity becomes 0 on its own."
+          },
+          {
+            "pt": "O programa trava quando aparecer fumaça.",
+            "en": "The program crashes when smoke shows up."
+          },
+          {
+            "pt": "O compilador recusa: o match não cobre todos os casos.",
+            "en": "The compiler refuses: the match does not cover every case.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "É a vantagem do match exaustivo: esquecer um caso vira erro de compilação, antes de chegar à estação.",
+          "en": "That is the benefit of an exhaustive match: forgetting a case becomes a compile error, before it reaches the station."
+        }
+      }
+    },
+    {
+      "id": "engineer-central-2",
+      "tipo": "desafio",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "Ler os sensores",
+        "en": "Reading the sensors"
+      },
+      "projeto": {
+        "nome": {
+          "pt": "Projeto integrador: central de alertas",
+          "en": "Capstone: alert center"
+        },
+        "parte": 2,
+        "de": 3
+      },
+      "falhaInicial": "execucao",
+      "xp": 60,
+      "briefing": [
+        {
+          "pt": "Os sensores não mandam Alerta pronto: mandam texto, e às vezes texto estragado.",
+          "en": "The sensors do not send a ready Alerta: they send text, and sometimes broken text."
+        },
+        {
+          "pt": "strip_prefix(\"T:\") devolve Some(resto) se a linha começa com \"T:\", ou None. parse::<i32>() você já conhece.",
+          "en": "strip_prefix(\"T:\") returns Some(rest) if the line starts with \"T:\", or None. You already know parse::<i32>()."
+        }
+      ],
+      "objetivo": {
+        "pt": "ler deve transformar \"OK\", \"T:95\" e \"V:cano 3\" em alertas e devolver Err(linha) para qualquer outra coisa, sem travar.",
+        "en": "ler must turn \"OK\", \"T:95\" and \"V:cano 3\" into alerts and return Err(line) for anything else, without crashing."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Receptor dos sensores: texto sem tradução (todo!).",
+          "en": "Sensor receiver: text not translated (todo!)."
+        },
+        "depois": {
+          "pt": "Receptor dos sensores: entende as linhas e separa as estragadas.",
+          "en": "Sensor receiver: understands the lines and sets aside the broken ones."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Comece pelo caso simples: if linha == \"OK\" { return Ok(Alerta::Normal); }",
+          "en": "Start with the simple case: if linha == \"OK\" { return Ok(Alerta::Normal); }"
+        },
+        {
+          "pt": "if let Some(resto) = linha.strip_prefix(\"T:\") { ... } e, dentro, um match em resto.parse::<i32>().",
+          "en": "if let Some(resto) = linha.strip_prefix(\"T:\") { ... } and, inside, a match on resto.parse::<i32>()."
+        },
+        {
+          "pt": "No fim de tudo, a última linha é Err(String::from(linha)).",
+          "en": "At the very end, the last line is Err(String::from(linha))."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Cada entrada vira Ok ou Err: o resto do programa nunca recebe um alerta inventado nem trava por causa de um sensor ruim.",
+        "en": "Each input becomes Ok or Err: the rest of the program never gets a made-up alert nor crashes because of a bad sensor."
+      },
+      "falhas": {
+        "normal": {
+          "pt": "\"OK\" devia virar Alerta::Normal.",
+          "en": "\"OK\" should become Alerta::Normal."
+        },
+        "temperatura": {
+          "pt": "\"T:95\" devia virar Temperatura(95).",
+          "en": "\"T:95\" should become Temperatura(95)."
+        },
+        "vazamento": {
+          "pt": "\"V:cano 3\" devia virar Vazamento(\"cano 3\").",
+          "en": "\"V:cano 3\" should become Vazamento(\"cano 3\")."
+        },
+        "invalido": {
+          "pt": "\"T:quente\" não tem número: devia dar Err(\"T:quente\").",
+          "en": "\"T:quente\" has no number: it should give Err(\"T:quente\")."
+        },
+        "desconhecido": {
+          "pt": "Uma linha desconhecida devia dar Err com a própria linha.",
+          "en": "An unknown line should give Err with the line itself."
+        },
+        "gravidade": {
+          "pt": "A parte 1 (gravidade) parou de funcionar.",
+          "en": "Part 1 (gravidade) stopped working."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Por que strip_prefix devolve um Option em vez de um texto?",
+          "en": "Why does strip_prefix return an Option instead of text?"
+        },
+        "opcoes": [
+          {
+            "pt": "Porque a linha pode não começar com aquele prefixo.",
+            "en": "Because the line may not start with that prefix.",
+            "certa": true
+          },
+          {
+            "pt": "Porque texto não pode ser devolvido por funções.",
+            "en": "Because text cannot be returned by functions."
+          },
+          {
+            "pt": "Para o programa ficar mais lento.",
+            "en": "To make the program slower."
+          }
+        ],
+        "explicacao": {
+          "pt": "Quando a resposta pode não existir, a biblioteca padrão usa Option. Assim você é obrigado a tratar o caso sem prefixo.",
+          "en": "When the answer may not exist, the standard library uses Option. That way you have to handle the no-prefix case."
+        }
+      }
+    },
+    {
+      "id": "engineer-central-3",
+      "tipo": "desafio",
+      "personagem": "hermit",
+      "titulo": {
+        "pt": "O painel do turno",
+        "en": "The shift panel"
+      },
+      "projeto": {
+        "nome": {
+          "pt": "Projeto integrador: central de alertas",
+          "en": "Capstone: alert center"
+        },
+        "parte": 3,
+        "de": 3
+      },
+      "falhaInicial": "execucao",
+      "xp": 60,
+      "briefing": [
+        {
+          "pt": "Última parte: o painel recebe todas as linhas do turno e mostra um resumo para a equipe.",
+          "en": "Last part: the panel receives every line of the shift and shows a summary for the crew."
+        },
+        {
+          "pt": "Use o que você já construiu: ler para entender cada linha e gravidade para contar os críticos.",
+          "en": "Use what you already built: ler to understand each line and gravidade to count the critical ones."
+        }
+      ],
+      "objetivo": {
+        "pt": "resumir deve contar os alertas críticos, achar a maior temperatura (ou None) e guardar as linhas ilegíveis, na ordem.",
+        "en": "resumir must count critical alerts, find the highest temperature (or None) and keep the unreadable lines, in order."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Painel do turno: tela apagada (todo!).",
+          "en": "Shift panel: screen off (todo!)."
+        },
+        "depois": {
+          "pt": "Painel do turno: resumo pronto para a equipe.",
+          "en": "Shift panel: summary ready for the crew."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Comece com let mut r = Resumo { criticos: 0, maior_temp: None, erros: Vec::new() }; e termine com r.",
+          "en": "Start with let mut r = Resumo { criticos: 0, maior_temp: None, erros: Vec::new() }; and end with r."
+        },
+        {
+          "pt": "for linha in linhas { match ler(linha) { Ok(alerta) => { ... } Err(e) => r.erros.push(e), } }",
+          "en": "for linha in linhas { match ler(linha) { Ok(alerta) => { ... } Err(e) => r.erros.push(e), } }"
+        },
+        {
+          "pt": "No Ok: some 1 em criticos se gravidade() == 3. Para a temperatura: if let Alerta::Temperatura(t) = alerta e compare com r.maior_temp.",
+          "en": "In Ok: add 1 to criticos if gravidade() == 3. For temperature: if let Alerta::Temperatura(t) = alerta and compare with r.maior_temp."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Um sensor estragado vira só uma linha em erros: o painel continua funcionando. Esse é o jeito Rust de lidar com falhas esperadas.",
+        "en": "A broken sensor becomes just one line in erros: the panel keeps working. That is the Rust way of handling expected failures."
+      },
+      "falhas": {
+        "criticos": {
+          "pt": "O turno de teste tem 2 alertas críticos (vazamento e 95 graus).",
+          "en": "The test shift has 2 critical alerts (leak and 95 degrees)."
+        },
+        "maior": {
+          "pt": "A maior temperatura do turno é 95.",
+          "en": "The highest temperature of the shift is 95."
+        },
+        "erros": {
+          "pt": "As linhas ilegíveis são \"T:quente\" e \"Z\", nessa ordem.",
+          "en": "The unreadable lines are \"T:quente\" and \"Z\", in that order."
+        },
+        "sem_temp": {
+          "pt": "Um turno sem temperatura devia dar maior_temp = None.",
+          "en": "A shift with no temperature should give maior_temp = None."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Se o turno tiver 10 mil linhas em vez de 7, o que precisa mudar em resumir?",
+          "en": "If the shift has 10 thousand lines instead of 7, what needs to change in resumir?"
+        },
+        "opcoes": [
+          {
+            "pt": "Nada: o laço funciona para uma fatia de qualquer tamanho.",
+            "en": "Nothing: the loop works for a slice of any size.",
+            "certa": true
+          },
+          {
+            "pt": "É preciso trocar &[&str] por um array de tamanho fixo.",
+            "en": "You must replace &[&str] with a fixed-size array."
+          },
+          {
+            "pt": "É preciso uma thread por linha.",
+            "en": "You need one thread per line."
+          }
+        ],
+        "explicacao": {
+          "pt": "&[&str] é uma fatia: ela empresta qualquer quantidade de linhas, e o for passa por todas.",
+          "en": "&[&str] is a slice: it lends any number of lines, and the for goes through all of them."
+        }
+      }
+    },
+    {
       "id": "engineer-final",
       "tipo": "desafio",
       "personagem": "hermit",
