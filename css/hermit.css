@@ -348,3 +348,17 @@ pre.codigo.fixo { opacity: .8; margin-bottom: .4rem; }
 .b-seta { width: 40px; height: 40px; background: var(--grafite-2); border: 1px solid var(--grafite-4); font-size: 1.1rem; line-height: 1; padding: 0; }
 .b-seta:hover:not(:disabled) { border-color: var(--petroleo); }
 .b-seta:disabled { opacity: .35; cursor: default; }
+
+/* Etapa 3: prática (revisão espaçada, meta diária, semana) e diagnóstico */
+.pratica { margin: 0 0 1.8rem; }
+.pratica-int { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; background: var(--grafite-1); border: 1px solid var(--grafite-3); border-left: 4px solid var(--petroleo); border-radius: 14px; padding: 1rem 1.2rem; }
+.pratica h2 { font-size: 1.15rem; margin: 0 0 .35rem; }
+.pratica p { margin: 0 0 .6rem; }
+.semana { list-style: none; display: flex; gap: .35rem; padding: 0; margin: 0 0 .5rem; }
+.semana li { width: 2.1rem; height: 2.1rem; border-radius: 50%; display: grid; place-items: center; font-size: .78rem; font-weight: 700; color: var(--areia-2); background: var(--grafite-2); border: 1px solid var(--grafite-4); }
+.semana li.feito { background: var(--petroleo); border-color: var(--petroleo-claro); color: var(--grafite-0); }
+.meta-hoje { font-weight: 700; color: var(--areia); }
+.meta-hoje.ok { color: var(--ok); }
+.treino { max-width: 820px; }
+.treino .painel { margin-top: .4rem; }
+@media (max-width: 760px) { .pratica-int { grid-template-columns: 1fr; } }
