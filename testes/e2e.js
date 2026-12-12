@@ -229,6 +229,12 @@ window.supabase = { createClient() {
   ok(await p2.evaluate(() => window.HermitJogo.estado().inicio === 4 && Object.keys(window.HermitJogo.estado().feitas).length === 0), 'diagnóstico abre setores sem marcar missões como feitas');
   await p2.goto(URL_BASE + '#/');
   ok((await p2.$$('.mundo-cartao.trancado')).length === 8, 'diagnóstico abre os setores 01 a 04 (começar pelo 04)');
+  // Página de setor (lida pelo Google) leva direto ao setor no jogo
+  await p2.goto(URL_BASE + 'setores/recovery/');
+  ok(/Option, Result/.test(await p2.textContent('h1')) && (await p2.$$('pre.codigo')).length >= 3, 'página do setor tem título da busca e exemplos');
+  await p2.click('text=Jogar este setor >> nth=0');
+  await p2.waitForSelector('.missoes');
+  ok(await p2.evaluate(() => location.hash) === '#/setor/recovery', 'Jogar este setor abre o setor no jogo');
   await ctx2.close();
 
   // 4e. Concha modular e certificado (curso inteiro concluído)

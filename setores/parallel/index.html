@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Threads e concorrência em Rust: aula grátis com exercícios · Hermit.rs</title>
+<meta name="description" content="Threads e concorrência em Rust, grátis e em português: Uma thread é um trabalhador que roda ao mesmo tempo que o resto do programa. thread::spawn cria…">
+<link rel="canonical" href="https://yucavalcante.com/hermit-rs/setores/parallel/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Threads e concorrência em Rust: aula grátis com exercícios · Hermit.rs">
+<meta property="og:description" content="Threads e concorrência em Rust, grátis e em português: Uma thread é um trabalhador que roda ao mesmo tempo que o resto do programa. thread::spawn cria…">
+<meta property="og:url" content="https://yucavalcante.com/hermit-rs/setores/parallel/">
+<meta property="og:image" content="https://yucavalcante.com/hermit-rs/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/hermit.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-int">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="../../img/icone.svg#i"/></svg><span><strong>Hermit.rs</strong><small>curso de Rust grátis</small></span></a>
+  </div>
+</header>
+<main id="principal" class="pagina-setor">
+  <article>
+    <p class="sobre">Setor 10 de 12 · Parallel</p>
+    <h1>Threads e concorrência em Rust: aula grátis com exercícios</h1>
+    <p class="lead">Threads, mensagens e dados compartilhados. Esta é a parte de leitura do setor; no jogo, você pratica com perguntas, exercícios de completar e reparos conferidos pelo compilador do Rust.</p>
+    <p class="linha-botoes"><a class="b-pri" href="../../#/ir/parallel">Jogar este setor</a><a class="b-sec" href="../../#/">Começar do zero</a></p>
+    <section>
+      <h2>Trabalho em paralelo</h2>
+      <p>Uma thread é um trabalhador que roda ao mesmo tempo que o resto do programa. thread::spawn cria o trabalhador; join espera ele terminar e recebe o resultado.</p>
+      <pre class="codigo"><code>use std::thread;
+
+fn main() {
+    let trabalhador = thread::spawn(|| {
+        println!(&quot;Setor B trabalhando em paralelo&quot;);
+        7
+    });
+    let resultado = trabalhador.join().unwrap();
+    println!(&quot;Setor B entregou {resultado}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Setor B trabalhando em paralelo
+Setor B entregou 7</pre></div>
+      <p>Um canal (mpsc) liga trabalhadores ao console: o transmissor tx envia, o receptor rx recebe. move faz a closure levar o tx consigo: a posse do transmissor vai para a thread.</p>
+      <pre class="codigo"><code>use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+    thread::spawn(move || {
+        tx.send(String::from(&quot;relatório do setor A&quot;)).unwrap();
+    });
+    let mensagem = rx.recv().unwrap();
+    println!(&quot;Console recebeu: {mensagem}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Console recebeu: relatório do setor A</pre></div>
+      <p>Para várias threads mexerem no mesmo dado: Arc divide a posse entre threads com segurança e Mutex garante que só uma altera por vez. A ordem em que as threads rodam não é garantida, e o Rust não elimina todo problema de concorrência, como impasses (deadlocks). Ele impede, em compilação, as condições de corrida em dados.</p>
+      <pre class="codigo"><code>use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let contador = Arc::new(Mutex::new(0));
+    let mut tarefas = Vec::new();
+    for _ in 0..3 {
+        let contador = Arc::clone(&amp;contador);
+        tarefas.push(thread::spawn(move || {
+            *contador.lock().unwrap() += 1;
+        }));
+    }
+    for t in tarefas {
+        t.join().unwrap();
+    }
+    println!(&quot;Total: {}&quot;, *contador.lock().unwrap());
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Total: 3</pre></div>
+    </section>
+    <section>
+      <h2>Mensagens entre trabalhadores</h2>
+      <p>thread::spawn devolve uma alça (handle). join() espera o trabalhador terminar e entrega o valor que a closure devolveu.</p>
+      <pre class="codigo"><code>use std::thread;
+
+fn main() {
+    let h = thread::spawn(|| {
+        let mut soma = 0;
+        for i in 1..=4 {
+            soma += i;
+        }
+        soma
+    });
+    let resultado = h.join().unwrap();
+    println!(&quot;o trabalhador somou {resultado}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>o trabalhador somou 10</pre></div>
+      <p>move faz a closure levar consigo o que ela usa. Sem move, a thread tentaria só emprestar algo que pode sumir antes de ela terminar, e o compilador recusa.</p>
+      <pre class="codigo"><code>use std::thread;
+
+fn main() {
+    let lote = vec![3, 8, 2];
+    let h = thread::spawn(move || {
+        let total: i32 = lote.iter().sum();
+        total
+    });
+    println!(&quot;total do lote: {}&quot;, h.join().unwrap());
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>total do lote: 13</pre></div>
+      <p>Num canal, vários transmissores podem mandar para um receptor: tx.clone() cria mais um. drop(tx) descarta o original, para o receptor saber quando todos acabaram. A ordem de chegada muda a cada execução, então ordene se precisar.</p>
+      <pre class="codigo"><code>use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+    for setor in [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;] {
+        let tx = tx.clone();
+        thread::spawn(move || {
+            tx.send(format!(&quot;setor {setor} ok&quot;)).unwrap();
+        });
+    }
+    drop(tx);
+    let mut relatorios: Vec&lt;String&gt; = rx.iter().collect();
+    relatorios.sort();
+    println!(&quot;{relatorios:?}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>[&quot;setor A ok&quot;, &quot;setor B ok&quot;, &quot;setor C ok&quot;]</pre></div>
+    </section>
+    <section>
+      <h2>Missões do setor</h2>
+      <ol>
+      <li>Lição: Trabalho em paralelo</li>
+      <li>Lição: Mensagens entre trabalhadores</li>
+      <li>Treino guiado: Treino: trabalho em paralelo</li>
+      <li>Reparo: Dois setores, uma entrega</li>
+      <li>Reparo: Contador compartilhado</li>
+      </ol>
+      <p class="linha-botoes"><a class="b-pri" href="../../#/ir/parallel">Jogar este setor</a></p>
+    </section>
+    <nav class="nav-setores" aria-label="Outros setores"><a href="../recovery/">&lt; Setor 09 · Recovery</a><a href="../cargo/">Setor 11 · Cargo &gt;</a></nav>
+  </article>
+</main>
+<footer class="rodape">
+  <div class="rodape-int">
+    <span>Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
+    <nav aria-label="Rodapé"><a href="../../privacidade.html">Privacidade</a><a href="https://github.com/YUCAVALCANTE/hermit-rs" rel="noopener">Código-fonte</a></nav>
+  </div>
+</footer>
+</body>
+</html>

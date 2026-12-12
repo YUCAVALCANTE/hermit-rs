@@ -396,3 +396,16 @@ pre.codigo.fixo { opacity: .8; margin-bottom: .4rem; }
   .certificado { box-shadow: none; max-width: none; margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   @page { size: A4 landscape; margin: 12mm; }
 }
+
+/* Texto lido sem JavaScript (buscadores) e páginas de setor */
+.estatico { max-width: 820px; }
+.estatico ol { padding-left: 1.3rem; }
+.estatico li { margin: .25rem 0; color: var(--areia-2); }
+.pagina-setor article { max-width: 860px; }
+.pagina-setor section { margin-top: 2rem; }
+.pagina-setor h2 { font-size: 1.35rem; }
+.pagina-setor ol { padding-left: 1.3rem; color: var(--areia-2); }
+.pagina-setor .linha-botoes { display: flex; gap: .6rem; flex-wrap: wrap; }
+.pagina-setor .saida { margin-top: -.4rem; }
+.nav-setores { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--grafite-3); }
+a.marca { text-decoration: none; }

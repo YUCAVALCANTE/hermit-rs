@@ -59,6 +59,9 @@ js/dados.js           GERADO a partir de conteudo/ (não edite à mão)
 conteudo/mundos/      os 12 setores em JSON
 conteudo/codigo/      o código Rust de cada missão (inicial, oculto, solução, exemplos)
 ferramentas/gerar.py  confere cada missão com o rustc e gera js/dados.js
+ferramentas/gerar_paginas.py  gera o texto lido pelos buscadores no index.html e as páginas setores/<id>/
+ferramentas/gerar_og.js       gera img/og.png, a imagem de compartilhamento
+setores/              GERADO: uma página por setor, com as lições (não edite à mão)
 testes/e2e.js         joga o jogo no Chromium com o Playground simulado pelo rustc local
 ```
 

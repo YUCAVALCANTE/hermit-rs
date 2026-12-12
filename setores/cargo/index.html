@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Módulos, Cargo e HashMap em Rust: aula grátis com exercícios · Hermit.rs</title>
+<meta name="description" content="Módulos, Cargo e HashMap em Rust, grátis e em português: mod agrupa código relacionado num módulo, como gavetas da oficina. Tudo é privado por padrão:…">
+<link rel="canonical" href="https://yucavalcante.com/hermit-rs/setores/cargo/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Módulos, Cargo e HashMap em Rust: aula grátis com exercícios · Hermit.rs">
+<meta property="og:description" content="Módulos, Cargo e HashMap em Rust, grátis e em português: mod agrupa código relacionado num módulo, como gavetas da oficina. Tudo é privado por padrão:…">
+<meta property="og:url" content="https://yucavalcante.com/hermit-rs/setores/cargo/">
+<meta property="og:image" content="https://yucavalcante.com/hermit-rs/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/hermit.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-int">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="../../img/icone.svg#i"/></svg><span><strong>Hermit.rs</strong><small>curso de Rust grátis</small></span></a>
+  </div>
+</header>
+<main id="principal" class="pagina-setor">
+  <article>
+    <p class="sobre">Setor 11 de 12 · Cargo</p>
+    <h1>Módulos, Cargo e HashMap em Rust: aula grátis com exercícios</h1>
+    <p class="lead">Módulos, visibilidade, crates e organização. Esta é a parte de leitura do setor; no jogo, você pratica com perguntas, exercícios de completar e reparos conferidos pelo compilador do Rust.</p>
+    <p class="linha-botoes"><a class="b-pri" href="../../#/ir/cargo">Jogar este setor</a><a class="b-sec" href="../../#/">Começar do zero</a></p>
+    <section>
+      <h2>Organizar a oficina</h2>
+      <p>mod agrupa código relacionado num módulo, como gavetas da oficina. Tudo é privado por padrão: só o que tem pub pode ser usado de fora. Assim cada módulo mostra só o que deve.</p>
+      <pre class="codigo"><code>mod oficina {
+    pub fn saudacao() -&gt; &amp;&#x27;static str {
+        &quot;Oficina pronta&quot;
+    }
+
+    fn segredo() -&gt; u32 {
+        42
+    }
+
+    pub fn resposta() -&gt; u32 {
+        segredo()
+    }
+}
+
+fn main() {
+    println!(&quot;{} ({})&quot;, oficina::saudacao(), oficina::resposta());
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Oficina pronta (42)</pre></div>
+      <p>use traz um nome para perto, para não escrever o caminho inteiro toda vez. HashMap, da biblioteca padrão, guarda pares chave e valor. Comentários com /// viram documentação.</p>
+      <pre class="codigo"><code>use std::collections::HashMap;
+
+/// Conta quantas peças existem de cada código.
+fn catalogo() -&gt; HashMap&lt;&amp;&#x27;static str, u32&gt; {
+    let mut pecas = HashMap::new();
+    pecas.insert(&quot;ENG-7&quot;, 3);
+    pecas.insert(&quot;ROT-2&quot;, 5);
+    pecas
+}
+
+fn main() {
+    let c = catalogo();
+    println!(&quot;ENG-7: {}&quot;, c[&quot;ENG-7&quot;]);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>ENG-7: 3</pre></div>
+      <p>Num projeto de verdade, o Cargo organiza tudo: cargo new cria o projeto, o Cargo.toml lista o nome, a versão e as dependências (crates de crates.io), cargo build compila, cargo test roda os testes e cargo doc gera a documentação. Aqui na estação tudo cabe num arquivo, mas as regras de módulos e visibilidade são as mesmas.</p>
+    </section>
+    <section>
+      <h2>Catálogo com HashMap</h2>
+      <p>HashMap guarda pares chave e valor, como um catálogo. insert coloca um par, ou troca o valor se a chave já existe. len diz quantos pares há.</p>
+      <pre class="codigo"><code>use std::collections::HashMap;
+
+fn main() {
+    let mut estoque = HashMap::new();
+    estoque.insert(&quot;parafuso&quot;, 120);
+    estoque.insert(&quot;porca&quot;, 80);
+    estoque.insert(&quot;parafuso&quot;, 150);
+    println!(&quot;{} itens, parafusos: {}&quot;, estoque.len(), estoque[&quot;parafuso&quot;]);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>2 itens, parafusos: 150</pre></div>
+      <p>get devolve um Option: Some(valor) se a chave existe, None se não existe. Assim procurar algo fora do catálogo não trava.</p>
+      <pre class="codigo"><code>use std::collections::HashMap;
+
+fn main() {
+    let mut estoque = HashMap::new();
+    estoque.insert(&quot;porca&quot;, 80);
+    match estoque.get(&quot;arruela&quot;) {
+        Some(q) =&gt; println!(&quot;arruelas: {q}&quot;),
+        None =&gt; println!(&quot;arruela não cadastrada&quot;),
+    }
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>arruela não cadastrada</pre></div>
+      <p>entry(chave).or_insert(0) pega o valor da chave, criando com 0 se ela ainda não existe. É o jeito clássico de contar coisas.</p>
+      <pre class="codigo"><code>use std::collections::HashMap;
+
+fn main() {
+    let pedidos = [&quot;porca&quot;, &quot;parafuso&quot;, &quot;porca&quot;, &quot;porca&quot;];
+    let mut contagem = HashMap::new();
+    for p in pedidos {
+        *contagem.entry(p).or_insert(0) += 1;
+    }
+    println!(&quot;porcas: {}, parafusos: {}&quot;, contagem[&quot;porca&quot;], contagem[&quot;parafuso&quot;]);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>porcas: 3, parafusos: 1</pre></div>
+    </section>
+    <section>
+      <h2>Missões do setor</h2>
+      <ol>
+      <li>Lição: Organizar a oficina</li>
+      <li>Lição: Catálogo com HashMap</li>
+      <li>Treino guiado: Treino: organizar a oficina</li>
+      <li>Reparo: Gaveta trancada</li>
+      <li>Reparo: Catálogo sem endereço</li>
+      </ol>
+      <p class="linha-botoes"><a class="b-pri" href="../../#/ir/cargo">Jogar este setor</a></p>
+    </section>
+    <nav class="nav-setores" aria-label="Outros setores"><a href="../parallel/">&lt; Setor 10 · Parallel</a><a href="../engineer/">Setor 12 · Engineer &gt;</a></nav>
+  </article>
+</main>
+<footer class="rodape">
+  <div class="rodape-int">
+    <span>Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
+    <nav aria-label="Rodapé"><a href="../../privacidade.html">Privacidade</a><a href="https://github.com/YUCAVALCANTE/hermit-rs" rel="noopener">Código-fonte</a></nav>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Variáveis e tipos em Rust: aula grátis com exercícios · Hermit.rs</title>
+<meta name="description" content="Variáveis e tipos em Rust, grátis e em português: Um programa é uma lista de instruções que o computador segue, uma depois da outra. Aqui na estação,…">
+<link rel="canonical" href="https://yucavalcante.com/hermit-rs/setores/boot/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Variáveis e tipos em Rust: aula grátis com exercícios · Hermit.rs">
+<meta property="og:description" content="Variáveis e tipos em Rust, grátis e em português: Um programa é uma lista de instruções que o computador segue, uma depois da outra. Aqui na estação,…">
+<meta property="og:url" content="https://yucavalcante.com/hermit-rs/setores/boot/">
+<meta property="og:image" content="https://yucavalcante.com/hermit-rs/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/hermit.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-int">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="../../img/icone.svg#i"/></svg><span><strong>Hermit.rs</strong><small>curso de Rust grátis</small></span></a>
+  </div>
+</header>
+<main id="principal" class="pagina-setor">
+  <article>
+    <p class="sobre">Setor 01 de 12 · Boot</p>
+    <h1>Variáveis e tipos em Rust: aula grátis com exercícios</h1>
+    <p class="lead">Primeiros passos: ler código, variáveis e tipos. Esta é a parte de leitura do setor; no jogo, você pratica com perguntas, exercícios de completar e reparos conferidos pelo compilador do Rust.</p>
+    <p class="linha-botoes"><a class="b-pri" href="../../#/ir/boot">Jogar este setor</a><a class="b-sec" href="../../#/">Começar do zero</a></p>
+    <section>
+      <h2>O que é um programa</h2>
+      <p>Um programa é uma lista de instruções que o computador segue, uma depois da outra. Aqui na estação, cada máquina obedece a um programa escrito em Rust. Você não precisa saber nada antes: vamos ler juntos.</p>
+      <p>Este é o menor programa útil. fn main() é o ponto de partida: tudo o que está entre as chaves { } acontece quando o programa roda. println! escreve uma linha na tela, e o texto vai entre aspas. O ponto e vírgula fecha a instrução.</p>
+      <pre class="codigo"><code>fn main() {
+    println!(&quot;Olá, Nacre!&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Olá, Nacre!</pre></div>
+      <p>Com duas instruções, o computador faz uma e depois a outra, de cima para baixo. Embaixo de cada exemplo aparece a saída real do programa, o que ele escreveu na tela.</p>
+      <pre class="codigo"><code>fn main() {
+    println!(&quot;Ligando a estação...&quot;);
+    println!(&quot;Painel pronto.&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Ligando a estação...
+Painel pronto.</pre></div>
+    </section>
+    <section>
+      <h2>Variáveis guardam valores</h2>
+      <p>Eu sou o Torque, cuido das peças e dos tipos. Uma variável é uma etiqueta com um nome que guarda um valor. let cria a variável. Para mostrar o valor dentro de um texto, coloque o nome entre chaves: {energia}.</p>
+      <pre class="codigo"><code>fn main() {
+    let energia = 100;
+    println!(&quot;Energia: {energia}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Energia: 100</pre></div>
+      <p>Todo valor tem um tipo, que diz que espécie de coisa ele é. u32 é número inteiro sem sinal (0, 1, 2...). f64 é número com casas decimais. &amp;str é texto. bool é verdadeiro (true) ou falso (false). Você pode escrever o tipo depois de dois pontos, ou deixar o Rust descobrir sozinho.</p>
+      <pre class="codigo"><code>fn main() {
+    let tensao: u32 = 12;
+    let temperatura: f64 = 21.5;
+    let nome: &amp;str = &quot;Hermit&quot;;
+    let ligado: bool = true;
+    println!(&quot;{nome}: {tensao} V, {temperatura} °C, ligado = {ligado}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Hermit: 12 V, 21.5 °C, ligado = true</pre></div>
+    </section>
+    <section>
+      <h2>Valores que mudam: mut</h2>
+      <p>Em Rust, uma variável nasce imutável: depois de criada, não muda. Isso evita que uma parte do programa altere um valor sem querer. Quando você precisa mudar o valor, peça com mut ao criar a variável.</p>
+      <pre class="codigo"><code>fn main() {
+    let mut contador = 0;
+    println!(&quot;Antes: {contador}&quot;);
+    contador = contador + 1;
+    println!(&quot;Depois: {contador}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Antes: 0
+Depois: 1</pre></div>
+      <p>Repare: contador = contador + 1 pega o valor atual, soma 1 e guarda de volta. Sem o mut, o compilador recusaria essa linha e explicaria o motivo. Isso não é um castigo: é o compilador avisando antes de a máquina quebrar.</p>
+    </section>
+    <section>
+      <h2>Missões do setor</h2>
+      <ol>
+      <li>Lição: O que é um programa</li>
+      <li>Lição: Variáveis guardam valores</li>
+      <li>Lição: Valores que mudam: mut</li>
+      <li>Reparo: Ligar o painel de energia</li>
+      <li>Reparo: O medidor de tensão</li>
+      <li>Desafio: Desafio: somar as baterias</li>
+      </ol>
+      <p class="linha-botoes"><a class="b-pri" href="../../#/ir/boot">Jogar este setor</a></p>
+    </section>
+    <nav class="nav-setores" aria-label="Outros setores"><a href="../control/">Setor 02 · Control &gt;</a></nav>
+  </article>
+</main>
+<footer class="rodape">
+  <div class="rodape-int">
+    <span>Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
+    <nav aria-label="Rodapé"><a href="../../privacidade.html">Privacidade</a><a href="https://github.com/YUCAVALCANTE/hermit-rs" rel="noopener">Código-fonte</a></nav>
+  </div>
+</footer>
+</body>
+</html>

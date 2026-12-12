@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Traits, generics e iteradores em Rust: aula grátis com exercícios · Hermit.rs</title>
+<meta name="description" content="Traits, generics e iteradores em Rust, grátis e em português: Uma trait é um protocolo: uma lista de métodos que um tipo promete ter. Todo Sensor sabe…">
+<link rel="canonical" href="https://yucavalcante.com/hermit-rs/setores/protocols/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Traits, generics e iteradores em Rust: aula grátis com exercícios · Hermit.rs">
+<meta property="og:description" content="Traits, generics e iteradores em Rust, grátis e em português: Uma trait é um protocolo: uma lista de métodos que um tipo promete ter. Todo Sensor sabe…">
+<meta property="og:url" content="https://yucavalcante.com/hermit-rs/setores/protocols/">
+<meta property="og:image" content="https://yucavalcante.com/hermit-rs/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/hermit.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-int">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="../../img/icone.svg#i"/></svg><span><strong>Hermit.rs</strong><small>curso de Rust grátis</small></span></a>
+  </div>
+</header>
+<main id="principal" class="pagina-setor">
+  <article>
+    <p class="sobre">Setor 08 de 12 · Protocols</p>
+    <h1>Traits, generics e iteradores em Rust: aula grátis com exercícios</h1>
+    <p class="lead">Traits, generics e iteradores. Esta é a parte de leitura do setor; no jogo, você pratica com perguntas, exercícios de completar e reparos conferidos pelo compilador do Rust.</p>
+    <p class="linha-botoes"><a class="b-pri" href="../../#/ir/protocols">Jogar este setor</a><a class="b-sec" href="../../#/">Começar do zero</a></p>
+    <section>
+      <h2>Protocolos com trait</h2>
+      <p>Uma trait é um protocolo: uma lista de métodos que um tipo promete ter. Todo Sensor sabe ler(). Cada tipo implementa do seu jeito com impl Sensor for Tipo.</p>
+      <pre class="codigo"><code>trait Sensor {
+    fn ler(&amp;self) -&gt; f64;
+}
+
+struct Termometro {
+    celsius: f64,
+}
+
+impl Sensor for Termometro {
+    fn ler(&amp;self) -&gt; f64 {
+        self.celsius
+    }
+}
+
+fn main() {
+    let t = Termometro { celsius: 21.5 };
+    println!(&quot;Leitura: {}&quot;, t.ler());
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>Leitura: 21.5</pre></div>
+      <p>Generics deixam uma função servir para vários tipos. &lt;T: PartialOrd&gt; diz: qualquer T, desde que saiba se comparar. Isso é um limite de trait (trait bound).</p>
+      <pre class="codigo"><code>fn maior&lt;T: PartialOrd&gt;(a: T, b: T) -&gt; T {
+    if a &gt; b { a } else { b }
+}
+
+fn main() {
+    println!(&quot;{} {}&quot;, maior(3, 9), maior(2.5, 1.0));
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>9 2.5</pre></div>
+      <p>Iteradores percorrem coleções em etapas: filter deixa passar só o que atende à condição, map transforma cada item, sum e count fecham a conta. O |x| ... é uma closure, uma pequena função sem nome.</p>
+      <pre class="codigo"><code>fn main() {
+    let leituras = [12, 55, 70, 30];
+    let altas: Vec&lt;u32&gt; = leituras.iter().filter(|&amp;&amp;x| x &gt; 50).copied().collect();
+    let dobradas: Vec&lt;u32&gt; = leituras.iter().map(|x| x * 2).collect();
+    println!(&quot;{:?} {:?}&quot;, altas, dobradas);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>[55, 70] [24, 110, 140, 60]</pre></div>
+    </section>
+    <section>
+      <h2>Closures e iteradores com calma</h2>
+      <p>Uma closure é uma função pequena, sem nome, escrita na hora. |x: i32| x * 2 recebe x e devolve o dobro. Dá para guardar numa variável e chamar como uma função.</p>
+      <pre class="codigo"><code>fn main() {
+    let dobro = |x: i32| x * 2;
+    let calibrar = |leitura: i32| leitura + 5;
+    println!(&quot;{} e {}&quot;, dobro(21), calibrar(40));
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>42 e 45</pre></div>
+      <p>.iter() começa a percorrer uma lista. Nada é calculado até uma etapa final, como sum (soma) ou count (conta quantos).</p>
+      <pre class="codigo"><code>fn main() {
+    let leituras = vec![12, 55, 70, 31];
+    let total: i32 = leituras.iter().sum();
+    let quantas = leituras.iter().count();
+    println!(&quot;{quantas} leituras, total {total}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>4 leituras, total 168</pre></div>
+      <p>filter deixa passar só os itens que atendem à condição, e map transforma cada item. collect junta o resultado numa lista nova. Dentro do filter, *x lê o valor do item que está passando.</p>
+      <pre class="codigo"><code>fn main() {
+    let leituras = vec![12, 55, 70, 31];
+    let altas: Vec&lt;i32&gt; = leituras.into_iter().filter(|x| *x &gt; 50).map(|x| x * 10).collect();
+    println!(&quot;{altas:?}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>[550, 700]</pre></div>
+    </section>
+    <section>
+      <h2>Missões do setor</h2>
+      <ol>
+      <li>Lição: Protocolos com trait</li>
+      <li>Lição: Closures e iteradores com calma</li>
+      <li>Treino guiado: Treino: protocolos e filtros</li>
+      <li>Reparo: Sensor fora do protocolo</li>
+      <li>Reparo: Comparador genérico</li>
+      <li>Reparo: Filtro invertido</li>
+      </ol>
+      <p class="linha-botoes"><a class="b-pri" href="../../#/ir/protocols">Jogar este setor</a></p>
+    </section>
+    <nav class="nav-setores" aria-label="Outros setores"><a href="../assembly/">&lt; Setor 07 · Assembly</a><a href="../recovery/">Setor 09 · Recovery &gt;</a></nav>
+  </article>
+</main>
+<footer class="rodape">
+  <div class="rodape-int">
+    <span>Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
+    <nav aria-label="Rodapé"><a href="../../privacidade.html">Privacidade</a><a href="https://github.com/YUCAVALCANTE/hermit-rs" rel="noopener">Código-fonte</a></nav>
+  </div>
+</footer>
+</body>
+</html>

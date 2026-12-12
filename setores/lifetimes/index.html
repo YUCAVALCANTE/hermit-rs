@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Lifetimes em Rust: aula grátis com exercícios · Hermit.rs</title>
+<meta name="description" content="Lifetimes em Rust, grátis e em português: Uma referência é um empréstimo, e todo empréstimo precisa terminar antes de o dono sumir. Se o dado for…">
+<link rel="canonical" href="https://yucavalcante.com/hermit-rs/setores/lifetimes/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lifetimes em Rust: aula grátis com exercícios · Hermit.rs">
+<meta property="og:description" content="Lifetimes em Rust, grátis e em português: Uma referência é um empréstimo, e todo empréstimo precisa terminar antes de o dono sumir. Se o dado for…">
+<meta property="og:url" content="https://yucavalcante.com/hermit-rs/setores/lifetimes/">
+<meta property="og:image" content="https://yucavalcante.com/hermit-rs/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../css/hermit.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-int">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../../"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="../../img/icone.svg#i"/></svg><span><strong>Hermit.rs</strong><small>curso de Rust grátis</small></span></a>
+  </div>
+</header>
+<main id="principal" class="pagina-setor">
+  <article>
+    <p class="sobre">Setor 06 de 12 · Lifetimes</p>
+    <h1>Lifetimes em Rust: aula grátis com exercícios</h1>
+    <p class="lead">Validade: nenhuma referência sobrevive ao dado. Esta é a parte de leitura do setor; no jogo, você pratica com perguntas, exercícios de completar e reparos conferidos pelo compilador do Rust.</p>
+    <p class="linha-botoes"><a class="b-pri" href="../../#/ir/lifetimes">Jogar este setor</a><a class="b-sec" href="../../#/">Começar do zero</a></p>
+    <section>
+      <h2>Referências que vencem</h2>
+      <p>Uma referência é um empréstimo, e todo empréstimo precisa terminar antes de o dono sumir. Se o dado for descartado, a referência apontaria para lugar nenhum: uma referência pendente. O Rust garante que isso nunca aconteça.</p>
+      <pre class="codigo"><code>fn main() {
+    let registro = String::from(&quot;ENG-7&quot;);
+    let leitura = &amp;registro;
+    println!(&quot;{leitura}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>ENG-7</pre></div>
+      <p>Quando uma função recebe referências e devolve outra, às vezes o Rust precisa saber de qual entrada o resultado depende. A anotação &#x27;a (lê-se &quot;tempo de vida a&quot;) descreve essa relação: o resultado vale enquanto as entradas valerem.</p>
+      <pre class="codigo"><code>fn primeiro_codigo&lt;&#x27;a&gt;(a: &amp;&#x27;a str, _b: &amp;&#x27;a str) -&gt; &amp;&#x27;a str {
+    a
+}
+
+fn main() {
+    let x = String::from(&quot;ENG-7&quot;);
+    let y = String::from(&quot;ROT-2&quot;);
+    println!(&quot;{}&quot;, primeiro_codigo(&amp;x, &amp;y));
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>ENG-7</pre></div>
+      <p>Importante: a anotação não faz nada viver mais. Ela só descreve relações para o compilador conferir. Quem decide quanto um dado vive é o seu dono e o escopo dele.</p>
+    </section>
+    <section>
+      <h2>Quando o &#x27;a não aparece</h2>
+      <p>Na maioria das funções você não escreve tempo de vida. Se a função recebe uma só referência e devolve uma referência, o Rust entende que a saída vem dessa entrada.</p>
+      <pre class="codigo"><code>fn prefixo(codigo: &amp;str) -&gt; &amp;str {
+    &amp;codigo[0..3]
+}
+
+fn main() {
+    let c = String::from(&quot;ENG-7&quot;);
+    let p = prefixo(&amp;c);
+    println!(&quot;prefixo {p}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>prefixo ENG</pre></div>
+      <p>Com duas referências de entrada, o Rust não adivinha de qual delas a saída depende. Aí você escreve: &lt;&#x27;a&gt; dá um nome ao tempo de vida, e cada &amp;&#x27;a liga entradas e saída.</p>
+      <pre class="codigo"><code>fn mais_curto&lt;&#x27;a&gt;(a: &amp;&#x27;a str, b: &amp;&#x27;a str) -&gt; &amp;&#x27;a str {
+    if a.len() &lt;= b.len() { a } else { b }
+}
+
+fn main() {
+    let x = String::from(&quot;porta&quot;);
+    let y = String::from(&quot;escotilha&quot;);
+    let r = mais_curto(&amp;x, &amp;y);
+    println!(&quot;mais curto: {r}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>mais curto: porta</pre></div>
+      <p>Se o resultado é um texto novo, criado dentro da função, devolva uma String, que é dona. Uma referência para algo criado ali dentro venceria no fim da função.</p>
+      <pre class="codigo"><code>fn etiqueta(setor: &amp;str) -&gt; String {
+    let mut e = String::from(setor);
+    e.push_str(&quot;-OK&quot;);
+    e
+}
+
+fn main() {
+    let t = etiqueta(&quot;B2&quot;);
+    println!(&quot;{t}&quot;);
+}</code></pre>
+      <div class="saida"><p class="rotulo">Saída do programa</p><pre>B2-OK</pre></div>
+    </section>
+    <section>
+      <h2>Missões do setor</h2>
+      <ol>
+      <li>Lição: Referências que vencem</li>
+      <li>Lição: Quando o &#x27;a não aparece</li>
+      <li>Treino guiado: Treino: referências com validade</li>
+      <li>Reparo: Relatório sem dono</li>
+      <li>Reparo: O maior código</li>
+      <li>Desafio: Consulta fora de hora</li>
+      </ol>
+      <p class="linha-botoes"><a class="b-pri" href="../../#/ir/lifetimes">Jogar este setor</a></p>
+    </section>
+    <nav class="nav-setores" aria-label="Outros setores"><a href="../borrowing/">&lt; Setor 05 · Borrowing</a><a href="../assembly/">Setor 07 · Assembly &gt;</a></nav>
+  </article>
+</main>
+<footer class="rodape">
+  <div class="rodape-int">
+    <span>Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
+    <nav aria-label="Rodapé"><a href="../../privacidade.html">Privacidade</a><a href="https://github.com/YUCAVALCANTE/hermit-rs" rel="noopener">Código-fonte</a></nav>
+  </div>
+</footer>
+</body>
+</html>

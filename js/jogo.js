@@ -351,6 +351,8 @@
     const h = location.hash.replace(/^#\/?/, '').split('/');
     if (h[0] === 'setor' && mundoDe(h[1])) return { tela: 'setor', mundo: mundoDe(h[1]) };
     if (h[0] === 'missao' && porId(h[1])) return { tela: 'missao', missao: porId(h[1]) };
+    // Vindo de uma página de setor (setores/<id>/): abre os setores até ele, sem marcar nada como feito.
+    if (h[0] === 'ir' && mundoDe(h[1])) return { tela: 'ir', mundo: mundoDe(h[1]) };
     if (h[0] === 'treino') return { tela: 'treino' };
     if (h[0] === 'concha') return { tela: 'concha' };
     if (h[0] === 'certificado') return { tela: 'certificado' };
@@ -363,6 +365,12 @@
   function render(manterFoco) {
     const r = rota();
     alternarMenu(false);
+    if (r.tela === 'ir') {
+      S.inicio = Math.max(S.inicio || 0, MUNDOS.indexOf(r.mundo) + 1);
+      salvar();
+      location.replace('#/setor/' + r.mundo.id);
+      return;
+    }
     if (r.tela === 'missao') {
       const mundo = mundoDe(r.missao.mundo);
       if (!aberto(mundo)) { ir('#/'); return; }
@@ -386,7 +394,7 @@
       if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
       window.scrollTo(0, 0);
     }
-    document.title = (r.tela === 'mapa' ? '' : (main.querySelector('h1') || {}).textContent + ' · ') + 'Hermit.rs · Code Fauna';
+    document.title = r.tela === 'mapa' ? t('tituloPagina') : (main.querySelector('h1') || {}).textContent + ' · Hermit.rs · Code Fauna';
   }
   function pintarBarras() {
     main.querySelectorAll('[data-largura]').forEach((el) => { el.style.width = el.dataset.largura + '%'; });

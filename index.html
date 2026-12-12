@@ -5,8 +5,129 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://play.rust-lang.org https://mssudkzjvzbbdnlwnxso.supabase.co wss://mssudkzjvzbbdnlwnxso.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Hermit.rs · Code Fauna</title>
-<meta name="description" content="Aprenda Rust do zero consertando as máquinas da estação Nacre com o Hermit. Gratuito e open source, parte da Code Fauna.">
+<title>Curso de Rust grátis em português, jogando · Hermit.rs</title>
+<meta name="description" content="Aprenda Rust do zero, grátis e em português, consertando a estação Nacre: 12 setores e 71 missões com o compilador de verdade, de variáveis a threads.">
+<link rel="canonical" href="https://yucavalcante.com/hermit-rs/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Code Fauna">
+<meta property="og:title" content="Curso de Rust grátis em português, jogando · Hermit.rs">
+<meta property="og:description" content="Aprenda Rust do zero, grátis e em português, consertando a estação Nacre: 12 setores e 71 missões com o compilador de verdade, de variáveis a threads.">
+<meta property="og:url" content="https://yucavalcante.com/hermit-rs/">
+<meta property="og:image" content="https://yucavalcante.com/hermit-rs/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hermit, o caranguejo-ermitão, na estação Nacre: curso de Rust grátis">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<!-- dados:inicio -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "Course",
+ "name": "Curso de Rust grátis em português · Hermit.rs",
+ "description": "Aprenda Rust do zero, grátis e em português, consertando a estação Nacre: 12 setores e 71 missões com o compilador de verdade, de variáveis a threads.",
+ "url": "https://yucavalcante.com/hermit-rs/",
+ "inLanguage": [
+  "pt-BR",
+  "en"
+ ],
+ "isAccessibleForFree": true,
+ "educationalLevel": "Iniciante",
+ "teaches": [
+  "Rust",
+  "ownership e borrowing",
+  "tratamento de erros",
+  "concorrência",
+  "engenharia de software"
+ ],
+ "image": "https://yucavalcante.com/hermit-rs/img/og.png",
+ "provider": {
+  "@type": "Organization",
+  "name": "Code Fauna",
+  "url": "https://yucavalcante.com/code-fauna/"
+ },
+ "author": {
+  "@type": "Person",
+  "name": "Yury Cavalcante",
+  "url": "https://yucavalcante.com/"
+ },
+ "offers": {
+  "@type": "Offer",
+  "price": 0,
+  "priceCurrency": "BRL",
+  "category": "Free"
+ },
+ "hasCourseInstance": {
+  "@type": "CourseInstance",
+  "courseMode": "Online",
+  "courseWorkload": "PT10H"
+ },
+ "syllabusSections": [
+  {
+   "@type": "Syllabus",
+   "name": "Setor 01: Boot",
+   "description": "Primeiros passos: ler código, variáveis e tipos"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Setor 02: Control",
+   "description": "Decisões e repetições: if, else e for"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Setor 03: Machinery",
+   "description": "Funções, retorno, escopo e testes iniciais"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Setor 04: Ownership",
+   "description": "Propriedade: cada valor tem um dono"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Setor 05: Borrowing",
+   "description": "Empréstimos: usar sem tomar posse"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Setor 06: Lifetimes",
+   "description": "Validade: nenhuma referência sobrevive ao dado"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Setor 07: Assembly",
+   "description": "Structs, enums, métodos, match e coleções"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Setor 08: Protocols",
+   "description": "Traits, generics e iteradores"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Setor 09: Recovery",
+   "description": "Option, Result e propagação de erros"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Setor 10: Parallel",
+   "description": "Threads, mensagens e dados compartilhados"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Setor 11: Cargo",
+   "description": "Módulos, visibilidade, crates e organização"
+  },
+  {
+   "@type": "Syllabus",
+   "name": "Setor 12: Engineer",
+   "description": "Integrar, testar, revisar e concluir a estação"
+  }
+ ]
+}
+</script>
+<!-- dados:fim -->
 <link rel="icon" href="img/icone.svg" type="image/svg+xml">
 <link rel="preload" href="fontes/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/hermit.css">
@@ -27,7 +148,32 @@
     <div class="menu-ajustes" id="menu-ajustes" hidden></div>
   </div>
 </header>
-<main id="principal" tabindex="-1"></main>
+<main id="principal" tabindex="-1">
+<!-- estatico:inicio -->
+  <div class="estatico">
+    <h1>Curso de Rust grátis em português, jogando</h1>
+    <p class="lead">O Hermit.rs ensina Rust do zero: você conserta as máquinas da estação Nacre lendo programas de verdade, prevendo o que o compilador vai dizer e corrigindo o código. São 12 setores e 71 missões, de variáveis a threads, com o compilador oficial do Rust e explicações em português de cada erro.</p>
+    <h2>Os 12 setores do curso</h2>
+    <ol>
+      <li><a href="setores/boot/">Setor 01 · Boot</a>: Primeiros passos: ler código, variáveis e tipos</li>
+      <li><a href="setores/control/">Setor 02 · Control</a>: Decisões e repetições: if, else e for</li>
+      <li><a href="setores/machinery/">Setor 03 · Machinery</a>: Funções, retorno, escopo e testes iniciais</li>
+      <li><a href="setores/ownership/">Setor 04 · Ownership</a>: Propriedade: cada valor tem um dono</li>
+      <li><a href="setores/borrowing/">Setor 05 · Borrowing</a>: Empréstimos: usar sem tomar posse</li>
+      <li><a href="setores/lifetimes/">Setor 06 · Lifetimes</a>: Validade: nenhuma referência sobrevive ao dado</li>
+      <li><a href="setores/assembly/">Setor 07 · Assembly</a>: Structs, enums, métodos, match e coleções</li>
+      <li><a href="setores/protocols/">Setor 08 · Protocols</a>: Traits, generics e iteradores</li>
+      <li><a href="setores/recovery/">Setor 09 · Recovery</a>: Option, Result e propagação de erros</li>
+      <li><a href="setores/parallel/">Setor 10 · Parallel</a>: Threads, mensagens e dados compartilhados</li>
+      <li><a href="setores/cargo/">Setor 11 · Cargo</a>: Módulos, visibilidade, crates e organização</li>
+      <li><a href="setores/engineer/">Setor 12 · Engineer</a>: Integrar, testar, revisar e concluir a estação</li>
+    </ol>
+    <h2>Para quem é</h2>
+    <p>Para quem nunca programou e para quem já programa em outra linguagem e quer aprender Rust. É gratuito, open source, sem anúncios e funciona no navegador do computador ou do celular. Não precisa instalar nada nem criar conta.</p>
+    <p><a href="#/">Começar o curso</a></p>
+  </div>
+<!-- estatico:fim -->
+</main>
 <footer class="rodape">
   <div class="rodape-int">
     <span id="rodape-texto">Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>

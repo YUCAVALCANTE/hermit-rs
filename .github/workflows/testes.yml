@@ -26,7 +26,7 @@ jobs:
       - name: Sintaxe do JavaScript
         run: for f in js/*.js testes/*.js; do node --check "$f"; done
       - name: Conteúdo conferido com o compilador
-        run: python3 ferramentas/gerar.py --verificar
+        run: python3 ferramentas/gerar.py --verificar && python3 ferramentas/gerar_paginas.py --verificar
       - name: Jogo no navegador
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.66.0
