@@ -186,6 +186,51 @@ window.supabase = { createClient() {
   await page.waitForSelector('.conclusao');
   ok(await page.evaluate(() => (window.HermitJogo.estado().feitas['ownership-treino'] || {}).xp === 30), 'treino guiado concluído com XP cheio');
 
+  // 4c. Revisão espaçada: cartões das missões feitas, treino de 3 minutos e meta diária
+  ok(await page.evaluate(() => Object.keys(window.HermitJogo.estado().revisao).includes('boot-ligar:previsao')), 'missão feita vira cartão de revisão');
+  await page.evaluate(() => { const r = window.HermitJogo.estado().revisao; Object.values(r).forEach((c) => { c.proxima = 0; }); });
+  await page.goto(URL_BASE + '#/');
+  await page.waitForSelector('.pratica');
+  ok(/revisar/.test(await page.textContent('.pratica')), 'mapa mostra perguntas prontas para revisar');
+  await page.click('.pratica [data-acao="treino"]');
+  await page.waitForSelector('.treino .opcoes');
+  const nCartoes = await page.evaluate(() => Math.min(5, Object.keys(window.HermitJogo.estado().revisao).length));
+  for (let i = 0; i < nCartoes; i++) {
+    await page.check('input[name="q-treino"] >> nth=0');
+    await page.click('[data-acao="confirmar-treino"]');
+    await page.click('[data-acao="proximo-cartao"]');
+  }
+  await page.waitForSelector('.treino .conclusao');
+  await shot('12-treino');
+  ok(await page.evaluate(() => Object.values(window.HermitJogo.estado().revisao).some((c) => c.proxima > Date.now())), 'treino reagenda os cartões');
+  await page.click('#b-ajustes');
+  await page.click('[data-acao="meta"][data-v="2"]');
+  await page.keyboard.press('Escape');
+  await page.goto(URL_BASE + '#/');
+  await page.waitForSelector('.meta-hoje');
+  ok(/de 2/.test(await page.textContent('.meta-hoje')), 'meta diária aparece no mapa');
+  await shot('13-pratica');
+
+  // 4d. Diagnóstico para quem já programa (navegador novo, sem progresso)
+  const ctx2 = await browser.newContext();
+  await ctx2.addInitScript(() => { localStorage.setItem('hermit-rs-v1', JSON.stringify({ v: 1, idioma: 'pt', bemvindo: true, feitas: {}, codigo: {} })); });
+  await ctx2.route('https://cdn.jsdelivr.net/**', (r) => r.abort());
+  const p2 = await ctx2.newPage();
+  await p2.goto(URL_BASE + '#/');
+  await p2.click('[data-acao="diagnostico"]');
+  await p2.waitForSelector('.treino .opcoes');
+  for (let i = 0; i < 2; i++) {
+    const id = ['control-if', 'machinery-funcoes'][i];
+    await p2.check('input[name="q-diag"][value="' + (await p2.evaluate((x) => window.HERMIT_DADOS.mundos.flatMap((m) => m.missoes).find((q) => q.id === x).pergunta.opcoes.findIndex((o) => o.certa), id)) + '"]');
+    await p2.click('[data-acao="confirmar-diag"]');
+  }
+  await p2.click('[data-acao="nao-sei-diag"]');
+  await p2.waitForSelector('.treino .conclusao');
+  ok(await p2.evaluate(() => window.HermitJogo.estado().inicio === 4 && Object.keys(window.HermitJogo.estado().feitas).length === 0), 'diagnóstico abre setores sem marcar missões como feitas');
+  await p2.goto(URL_BASE + '#/');
+  ok((await p2.$$('.mundo-cartao.trancado')).length === 8, 'diagnóstico abre os setores 01 a 04 (começar pelo 04)');
+  await ctx2.close();
+
   // 5. Celular
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(URL_BASE + '#/missao/boot-tipos');

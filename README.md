@@ -23,6 +23,8 @@ São 65 missões de quatro tipos:
 - **Desafio**: o reparo sem a etapa de previsão.
 - **Treino guiado**: exercícios curtos de completar lacunas e de montar linhas na ordem, conferidos na hora no navegador (sem Playground). Fica entre as lições e os reparos dos setores 04 a 11, para o salto até a oficina não ser grande demais.
 
+Cada pergunta de uma missão feita entra numa revisão espaçada: o **treino de 3 minutos** traz de volta as perguntas em 1, 3, 7, 15 e 30 dias (errar traz de volta no dia seguinte). A meta diária é opcional, e a sequência de dias aceita um dia de folga. Quem já programa pode fazer um **diagnóstico rápido**, que abre os setores até o primeiro erro sem marcar nada como feito.
+
 Não há vidas nem cronômetro. As pistas têm três níveis e uma solução aparece depois da primeira tentativa. O selo de um setor vem quando todas as missões estão feitas e as transferências certas. Quem já programa pode abrir todos os setores de uma vez.
 
 ## Compilação de verdade

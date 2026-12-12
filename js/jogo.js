@@ -25,7 +25,8 @@
     return {
       v: 1, idioma: b.idioma || 'pt',
       som: b.som !== undefined ? b.som : true, escala: b.escala || 1, movimento: b.movimento || 'normal',
-      livre: false, feitas: {}, codigo: {}, consentiu: false, bemvindo: false, convite: 0, ultimaVisita: 0, ultimaMissao: ''
+      livre: false, feitas: {}, codigo: {}, consentiu: false, bemvindo: false, convite: 0, ultimaVisita: 0, ultimaMissao: '',
+      revisao: {}, dias: {}, meta: 0, inicio: 0
     };
   }
   function carregar() {
@@ -41,7 +42,7 @@
     NUVEM.salvar();
   }
   // O que vai para a nuvem: só progresso, nunca preferências do aparelho.
-  function progressoNuvem() { return { v: 1, feitas: S.feitas, codigo: S.codigo, consentiu: S.consentiu }; }
+  function progressoNuvem() { return { v: 1, feitas: S.feitas, codigo: S.codigo, consentiu: S.consentiu, revisao: S.revisao, dias: S.dias, inicio: S.inicio }; }
   // Junta o progresso do navegador com o da conta: nada feito em um dos dois se perde.
   function juntar(r) {
     if (!r || typeof r !== 'object') return;
@@ -53,6 +54,10 @@
     S.feitas = f;
     S.codigo = Object.assign({}, r.codigo || {}, S.codigo);
     S.consentiu = !!(S.consentiu || r.consentiu);
+    // Revisão: fica o cartão mais avançado; dias praticados: o maior número de cada dia.
+    Object.entries(r.revisao || {}).forEach(([k, v]) => { const o = S.revisao[k]; if (!o || (v.caixa || 0) > (o.caixa || 0)) S.revisao[k] = v; });
+    Object.entries(r.dias || {}).forEach(([k, v]) => { S.dias[k] = Math.max(S.dias[k] || 0, v || 0); });
+    S.inicio = Math.max(S.inicio || 0, r.inicio || 0);
     try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* ignore */ }
   }
 
@@ -71,7 +76,8 @@
   function aberto(m) {
     if (S.livre) return true;
     const i = MUNDOS.indexOf(m);
-    return i === 0 || mundoCompleto(MUNDOS[i - 1]);
+    // S.inicio: setores liberados pelo diagnóstico de quem já programa (sem marcar nada como feito).
+    return i === 0 || i < (S.inicio || 0) || mundoCompleto(MUNDOS[i - 1]);
   }
   const proximaMissao = () => MISSOES.find((x) => !feita(x.id) && aberto(mundoDe(x.mundo)));
 
@@ -82,6 +88,47 @@
     return x.tipo === 'desafio' ? 12 : 8;
   }
   const tempo = (x) => t('cercaDe')(minutos(x));
+
+  // ---------- Revisão espaçada e prática diária ----------
+  // Cada pergunta de uma missão feita vira um cartão. Acertar empurra a próxima revisão para
+  // 1, 3, 7, 15 e 30 dias; errar traz o cartão de volta amanhã. Nada se perde por faltar um dia.
+  const DIA = 864e5;
+  const INTERVALOS = [1, 3, 7, 15, 30];
+  const hoje = (d) => { const x = d ? new Date(d) : new Date(); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  function cartoesDe(x) {
+    const c = [];
+    if (x.tipo === 'licao' && x.pergunta) c.push(x.id + ':licao');
+    if (x.previsao) c.push(x.id + ':previsao');
+    if (x.transferencia) c.push(x.id + ':transf');
+    return c;
+  }
+  function perguntaDoCartao(k) {
+    const [id, qual] = k.split(':');
+    const x = porId(id);
+    if (!x) return null;
+    return qual === 'licao' ? x.pergunta : qual === 'previsao' ? x.previsao : x.transferencia;
+  }
+  function agendarCartoes(x) {
+    cartoesDe(x).forEach((k) => { if (!S.revisao[k]) S.revisao[k] = { caixa: 0, proxima: Date.now() + DIA }; });
+  }
+  const cartoesVencidos = () => Object.keys(S.revisao).filter((k) => perguntaDoCartao(k) && S.revisao[k].proxima <= Date.now());
+  function responderCartao(k, acertou) {
+    const c = S.revisao[k] || { caixa: 0 };
+    c.caixa = acertou ? Math.min(INTERVALOS.length - 1, (c.caixa || 0) + 1) : 0;
+    c.proxima = Date.now() + (acertou ? INTERVALOS[c.caixa] : 1) * DIA;
+    S.revisao[k] = c;
+  }
+  function praticou() { const d = hoje(); S.dias[d] = (S.dias[d] || 0) + 1; }
+  // Sequência gentil: um dia de folga entre dias praticados não quebra a sequência.
+  function sequencia() {
+    let n = 0, folga = 0;
+    for (let i = 0; i < 400; i++) {
+      const d = hoje(Date.now() - i * DIA);
+      if (S.dias[d]) { n++; folga = 0; } else if (i === 0) continue; else if (++folga > 1) break;
+    }
+    return n;
+  }
+  const semana = () => Array.from({ length: 7 }, (_, i) => { const t0 = Date.now() - (6 - i) * DIA; return { d: hoje(t0), feito: !!S.dias[hoje(t0)], dia: new Date(t0).getDay() }; });
 
   // ---------- Ícones ----------
   const IC = {
@@ -182,7 +229,8 @@
       '<div class="ajuste"><span>' + t('idioma') + '</span>' + grupo('idioma', [['pt', 'PT'], ['en', 'EN']], S.idioma) + '</div>' +
       '<div class="ajuste"><span>' + t('som') + '</span>' + grupo('som', [['1', t('ligado')], ['0', t('desligado')]], S.som ? 1 : 0) + '</div>' +
       '<div class="ajuste"><span>' + t('texto') + '</span>' + grupo('escala', [['1', 'A'], ['1.15', 'A+'], ['1.3', 'A++']], S.escala) + '</div>' +
-      '<div class="ajuste"><span>' + t('movimento') + '</span>' + grupo('movimento', [['normal', t('normal')], ['reduzido', t('reduzido')]], S.movimento) + '</div>';
+      '<div class="ajuste"><span>' + t('movimento') + '</span>' + grupo('movimento', [['normal', t('normal')], ['reduzido', t('reduzido')]], S.movimento) + '</div>' +
+      '<div class="ajuste"><span>' + t('metaDiaria') + '</span>' + grupo('meta', [['0', t('desligado')], ['1', '1'], ['2', '2'], ['3', '3']], S.meta || 0) + '</div>';
   }
   function alternarMenu(abrir) {
     const vai = abrir !== undefined ? abrir : menu.hidden;
@@ -263,6 +311,7 @@
         '<div class="topo-modal">' + A.hermit({ estado: 'falando' }) + '<h2 id="mt">' + t('voltaTitulo') + '</h2></div>' +
         '<p>' + esc(t('voltaTexto')(tr(mundo.nome))) + '</p><ul class="lista-volta">' + vistas.slice(-4).map((x) => '<li>' + esc(tr(x.titulo)) + '</li>').join('') + '</ul>' +
         '<div class="linha-botoes">' + (prox ? '<button type="button" class="b-pri" data-acao="abrir-missao" data-v="' + prox.id + '">' + t('continuar') + '</button>' : '') +
+        (cartoesVencidos().length ? '<button type="button" class="b-sec" data-acao="treino">' + t('treinoBotao') + '</button>' : '') +
         (licao ? '<button type="button" class="b-sec" data-acao="abrir-missao" data-v="' + licao.id + '">' + t('reverLicao') + '</button>' : '') +
         '<button type="button" class="b-sec" data-acao="fechar-modal">' + t('fechar') + '</button></div></div>';
     } else if (m.tipo === 'consentimento') {
@@ -294,6 +343,8 @@
     const h = location.hash.replace(/^#\/?/, '').split('/');
     if (h[0] === 'setor' && mundoDe(h[1])) return { tela: 'setor', mundo: mundoDe(h[1]) };
     if (h[0] === 'missao' && porId(h[1])) return { tela: 'missao', missao: porId(h[1]) };
+    if (h[0] === 'treino') return { tela: 'treino' };
+    if (h[0] === 'diagnostico') return { tela: 'diagnostico' };
     return { tela: 'mapa' };
   }
   const ir = (h) => { if (location.hash === h) render(); else location.hash = h; };
@@ -312,7 +363,9 @@
       if (r.tela === 'setor') {
         if (!aberto(r.mundo)) { ir('#/'); return; }
         renderSetor(r.mundo);
-      } else renderMapa();
+      } else if (r.tela === 'treino') renderTreino();
+      else if (r.tela === 'diagnostico') renderDiagnostico();
+      else { T = null; DG = null; renderMapa(); }
     }
     aplicarPreferencias();
     pintarBarras();
@@ -340,7 +393,7 @@
       '<div class="numero"><strong>' + nSelos() + '/' + MUNDOS.length + '</strong><span>' + t('nSelos') + '</span></div></div>' +
       '<div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + esc(t('missoesDe')(n, total)) + '"><i data-largura="' + pct + '"></i></div>' +
       '<div class="linha-botoes">' + (prox ? '<button type="button" class="b-pri" data-acao="abrir-missao" data-v="' + prox.id + '">' + (n ? t('continuar') : t('comecar')) + '</button>' : '') + '</div>' +
-      '</div><div class="capa-arte">' + A.estacao(t('estacaoTitulo')) + '<div class="hermit-capa">' + A.hermit({ estado: 'falando' }) + '</div></div></section>';
+      '</div><div class="capa-arte">' + A.estacao(t('estacaoTitulo')) + '<div class="hermit-capa">' + A.hermit({ estado: 'falando' }) + '</div></div></section>' + blocoPratica();
     [1, 2, 3, 4].forEach((ato) => {
       const ms = MUNDOS.filter((m) => m.ato === ato);
       h += '<section class="ato" aria-labelledby="ato' + ato + '"><div class="ato-cab"><h2 id="ato' + ato + '">' + t('atos')[ato - 1] + '</h2><span>' + t('atosSub')[ato - 1] + '</span></div><ul class="mundos">';
@@ -358,8 +411,121 @@
       });
       h += '</ul></section>';
     });
-    h += '<div class="nota-livre"><span>' + t('jaProgramo') + '</span><button type="button" class="b-sec" data-acao="livre" aria-pressed="' + S.livre + '">' + (S.livre ? t('fecharTodos') : t('abrirTodos')) + '</button></div>';
+    h += '<div class="nota-livre"><span>' + t('jaProgramo') + '</span><div class="linha-botoes">' +
+      (!S.livre && !n ? '<button type="button" class="b-sec" data-acao="diagnostico">' + t('fazerDiagnostico') + '</button>' : '') +
+      '<button type="button" class="b-sec" data-acao="livre" aria-pressed="' + S.livre + '">' + (S.livre ? t('fecharTodos') : t('abrirTodos')) + '</button></div></div>';
     main.innerHTML = h;
+  }
+
+  // Painel de prática no mapa: treino de revisão, meta do dia (opcional) e a semana.
+  function blocoPratica() {
+    const total = Object.keys(S.revisao).filter(perguntaDoCartao).length;
+    if (!total && !S.meta) return '';
+    const venc = cartoesVencidos().length;
+    const feitoHoje = S.dias[hoje()] || 0;
+    const seq = sequencia();
+    let h = '<section class="pratica" aria-labelledby="pratica-t"><div class="pratica-int"><div><h2 id="pratica-t">' + t('praticaTitulo') + '</h2>';
+    h += '<p>' + (venc ? t('treinoVencidos')(venc) : total ? t('treinoEmDia') : t('treinoVazio')) + '</p>';
+    h += '<div class="linha-botoes">' + (total ? '<button type="button" class="' + (venc ? 'b-pri' : 'b-sec') + '" data-acao="treino">' + t('treinoBotao') + '</button>' : '') + '</div></div>';
+    h += '<div class="semana-box">';
+    if (S.meta) {
+      const ok = feitoHoje >= S.meta;
+      h += '<p class="meta-hoje' + (ok ? ' ok' : '') + '">' + t('metaHoje')(Math.min(feitoHoje, S.meta), S.meta) + (ok ? ' ✓' : '') + '</p>';
+    }
+    h += '<ol class="semana" aria-label="' + esc(t('semanaRotulo')) + '">' + semana().map((d) =>
+      '<li class="' + (d.feito ? 'feito' : '') + '"><span aria-hidden="true">' + t('diasCurtos')[d.dia] + '</span><span class="so-leitor">' + t('diasLongos')[d.dia] + ': ' + (d.feito ? t('praticado') : t('naoPraticado')) + '</span></li>').join('') + '</ol>';
+    h += '<p class="pequeno">' + (seq ? t('sequencia')(seq) + ' ' : '') + t('folga') + '</p>';
+    if (!S.meta) h += '<p class="pequeno">' + t('metaDica') + '</p>';
+    return h + '</div></div></section>';
+  }
+
+  // ---------- Treino de 3 minutos ----------
+  let T = null;
+  function novoTreino() {
+    let fila = cartoesVencidos().sort((a, b) => S.revisao[a].proxima - S.revisao[b].proxima).slice(0, 5);
+    const extra = !fila.length;
+    if (extra) {
+      // Nada vencido: treino livre com cartões sorteados, sem mexer na agenda.
+      const todos = Object.keys(S.revisao).filter(perguntaDoCartao);
+      fila = todos.sort(() => Math.random() - 0.5).slice(0, 3);
+    }
+    return { fila, i: 0, escolha: undefined, confirmada: false, certas: 0, extra, fim: false };
+  }
+  function renderTreino() {
+    if (!T) T = novoTreino();
+    let h = '<div class="cab-tela"><button type="button" class="b-link" data-acao="mapa">&lt; ' + t('voltarMapa') + '</button></div><section class="treino">';
+    h += '<p class="sobre">' + t('treinoSobre') + '</p><h1>' + t('treinoTitulo') + '</h1>';
+    if (!T.fila.length) {
+      main.innerHTML = h + '<p>' + t('treinoVazio') + '</p></section>';
+      return;
+    }
+    if (T.fim) {
+      h += '<div class="ajuda-hermit conclusao" role="status">' + A.hermit({ estado: 'feliz' }) + '<div><h3>' + t('treinoFim')(T.certas, T.fila.length) + '</h3><p>' + (T.extra ? t('treinoFimExtra') : t('treinoFimTexto')) + '</p></div></div>' +
+        '<div class="linha-botoes">' + (proximaMissao() ? '<button type="button" class="b-pri" data-acao="abrir-missao" data-v="' + proximaMissao().id + '">' + t('continuar') + '</button>' : '') +
+        '<button type="button" class="b-sec" data-acao="mapa">' + t('voltarMapa') + '</button></div>';
+      main.innerHTML = h + '</section>';
+      return;
+    }
+    const k = T.fila[T.i];
+    const q = perguntaDoCartao(k);
+    const x = porId(k.split(':')[0]);
+    h += '<p class="slide-cont">' + t('cartaoDe')(T.i + 1, T.fila.length) + ' · ' + esc(tr(x.titulo)) + '</p><div class="painel">' + blocoCodigo(q.codigo);
+    h += '<fieldset class="opcoes"><legend>' + esc(tr(q.texto || q.pergunta)) + '</legend>';
+    q.opcoes.forEach((o, i) => {
+      let cl = '';
+      if (T.confirmada && o.certa) cl = ' certa';
+      else if (T.confirmada && T.escolha === i) cl = ' errada';
+      h += '<label class="opcao' + cl + '"><input type="radio" name="q-treino" value="' + i + '" data-acao="escolher-treino"' + (T.escolha === i ? ' checked' : '') + (T.confirmada ? ' disabled' : '') + '><span>' + esc(tr(o)) + '</span></label>';
+    });
+    h += '</fieldset>';
+    if (!T.confirmada) {
+      h += '<p class="aviso-escolha" id="aviso-treino" hidden>' + t('escolhaUma') + '</p><div class="linha-botoes"><button type="button" class="b-pri" data-acao="confirmar-treino">' + t('confirmar') + '</button></div>';
+    } else {
+      const ok = q.opcoes[T.escolha] && q.opcoes[T.escolha].certa;
+      h += '<div class="retorno ' + (ok ? 'ok' : 'alerta') + '" role="status"><h3>' + (ok ? t('certo') : t('quase')) + '</h3><p>' + esc(tr(q.explicacao)) + '</p>' +
+        (T.extra ? '' : '<p class="pequeno">' + (ok ? t('voltaEm')(INTERVALOS[S.revisao[k].caixa]) : t('voltaAmanha')) + '</p>') + '</div>';
+      if (q.resultado) h += '<p class="subrotulo">' + t('oQueAconteceu') + '</p>' + blocoResultado(q.resultado);
+      h += '<div class="linha-botoes"><button type="button" class="b-pri" data-acao="proximo-cartao">' + (T.i === T.fila.length - 1 ? t('verResultado') : t('proximo')) + '</button></div>';
+    }
+    main.innerHTML = h + '</div></section>';
+  }
+
+  // ---------- Diagnóstico para quem já programa ----------
+  // Uma pergunta por setor-chave. No primeiro erro, o jogo abre os setores até ali e sugere começar nele.
+  // Nada é marcado como feito: XP e selos continuam vindo só das missões.
+  let DG = null;
+  const DIAG = ['control-if', 'machinery-funcoes', 'ownership-dono', 'borrowing-ref', 'lifetimes-validade', 'assembly-structs', 'protocols-traits', 'recovery-option', 'parallel-threads', 'cargo-modulos'];
+  function renderDiagnostico() {
+    if (!DG) DG = { i: 0, escolha: undefined, confirmada: false, resultado: null };
+    let h = '<div class="cab-tela"><button type="button" class="b-link" data-acao="mapa">&lt; ' + t('voltarMapa') + '</button></div><section class="treino">';
+    h += '<p class="sobre">' + t('diagSobre') + '</p><h1>' + t('diagTitulo') + '</h1>';
+    if (DG.resultado !== null) {
+      const m = MUNDOS[DG.resultado];
+      h += '<div class="retorno ok conclusao" role="status"><h3>' + (m ? t('diagComece')(String(m.numero).padStart(2, '0'), tr(m.nome)) : t('diagTudo')) + '</h3><p>' + t('diagExplica') + '</p></div>' +
+        '<div class="linha-botoes"><button type="button" class="b-pri" data-acao="abrir-setor" data-v="' + (m || MUNDOS[MUNDOS.length - 1]).id + '">' + t('diagIr') + '</button>' +
+        '<button type="button" class="b-sec" data-acao="mapa">' + t('voltarMapa') + '</button></div>';
+      main.innerHTML = h + '</section>';
+      return;
+    }
+    const x = porId(DIAG[DG.i]);
+    const q = x.pergunta;
+    h += '<p class="pequeno">' + t('diagIntro') + '</p><p class="slide-cont">' + t('cartaoDe')(DG.i + 1, DIAG.length) + ' · ' + t('setor') + ' ' + String(MUNDOS.indexOf(mundoDe(x.mundo)) + 1).padStart(2, '0') + '</p><div class="painel">' + blocoCodigo(q.codigo);
+    h += '<fieldset class="opcoes"><legend>' + esc(tr(q.texto)) + '</legend>';
+    q.opcoes.forEach((o, i) => {
+      h += '<label class="opcao"><input type="radio" name="q-diag" value="' + i + '" data-acao="escolher-diag"' + (DG.escolha === i ? ' checked' : '') + '><span>' + esc(tr(o)) + '</span></label>';
+    });
+    h += '</fieldset><p class="aviso-escolha" id="aviso-diag" hidden>' + t('escolhaUma') + '</p><div class="linha-botoes"><button type="button" class="b-pri" data-acao="confirmar-diag">' + t('confirmar') + '</button>' +
+      '<button type="button" class="b-sec" data-acao="nao-sei-diag">' + t('naoSei') + '</button></div>';
+    main.innerHTML = h + '</div></section>';
+  }
+  function fimDiagnostico(i) {
+    // i = índice no DIAG da primeira pergunta errada (ou DIAG.length se acertou tudo).
+    const alvo = i < DIAG.length ? MUNDOS.indexOf(mundoDe(porId(DIAG[i]).mundo)) : MUNDOS.length - 1;
+    S.inicio = Math.max(S.inicio || 0, alvo + 1);
+    salvar();
+    METRICAS.ev('nivel', { detalhe: 'diagnostico:setor ' + (alvo + 1) });
+    DG.resultado = i < DIAG.length ? alvo : -1;
+    render();
   }
 
   // ---------- Setor ----------
@@ -759,6 +925,8 @@
     S.feitas[x.id] = novo;
     M.seloNovo = !tinhaSelo && seloMundo(mundo);
     S.ultimaMissao = x.id;
+    agendarCartoes(x);
+    praticou();
     salvar();
     METRICAS.ev('licao_fim', { licao: x.id, acertou: acertou, detalhe: 'tentativas:' + M.tentativas + ' pistas:' + M.pistas + (M.solucao ? ' solucao' : '') });
     M.aprovado = true;
@@ -779,7 +947,7 @@
     if (n >= 2 && (!S.convite || n >= S.convite + 5)) {
       S.convite = n;
       salvar();
-      setTimeout(() => { if (!modalAtual) abrirModal('convite'); }, 1600);
+      setTimeout(() => { if (!modalAtual && rota().tela === 'missao') abrirModal('convite'); }, 1600);
     }
   }
 
@@ -833,6 +1001,47 @@
       if (ret) { ret.setAttribute('tabindex', '-1'); ret.focus(); }
     },
     concluir() { concluirMissao(); },
+    meta(el) { S.meta = Number(el.dataset.v); salvar(); renderMenu(); menu.querySelector('[data-acao="meta"][aria-pressed="true"]').focus(); if (rota().tela === 'mapa') render(true); },
+    treino() { if (modalAtual) { modalAtual = null; $('#modal-raiz').innerHTML = ''; } T = null; ir('#/treino'); },
+    diagnostico() { DG = null; ir('#/diagnostico'); },
+    'confirmar-treino'() {
+      if (T.escolha === undefined) { const a = $('#aviso-treino'); if (a) a.hidden = false; return; }
+      const k = T.fila[T.i];
+      const ok = !!perguntaDoCartao(k).opcoes[T.escolha].certa;
+      T.confirmada = true;
+      if (ok) T.certas++;
+      if (!T.extra) responderCartao(k, ok);
+      salvar();
+      SOM.tocar(ok ? 'certo' : 'erro');
+      renderTreino();
+      const ret = main.querySelector('.retorno');
+      if (ret) { ret.setAttribute('tabindex', '-1'); ret.focus(); }
+    },
+    'proximo-cartao'() {
+      if (T.i < T.fila.length - 1) { T.i++; T.escolha = undefined; T.confirmada = false; SOM.tocar('deslizar'); }
+      else {
+        T.fim = true;
+        praticou();
+        salvar();
+        METRICAS.ev('treino', { acertou: T.certas === T.fila.length, detalhe: 'cartoes:' + T.fila.length + ' certas:' + T.certas + (T.extra ? ' livre' : '') });
+        SOM.tocar('sucesso');
+      }
+      renderTreino();
+      focarPainel();
+      const h1 = main.querySelector('.conclusao');
+      if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus(); }
+    },
+    'confirmar-diag'() {
+      if (DG.escolha === undefined) { const a = $('#aviso-diag'); if (a) a.hidden = false; return; }
+      const ok = !!porId(DIAG[DG.i]).pergunta.opcoes[DG.escolha].certa;
+      if (!ok) { fimDiagnostico(DG.i); return; }
+      SOM.tocar('certo');
+      if (DG.i === DIAG.length - 1) { fimDiagnostico(DIAG.length); return; }
+      DG.i++; DG.escolha = undefined;
+      renderDiagnostico();
+      focarPainel();
+    },
+    'nao-sei-diag'() { fimDiagnostico(DG.i); },
     'conferir-ex'() { conferirExercicio(); },
     'proximo-ex'() { M.ex++; M.retornoEx = ''; SOM.tocar('deslizar'); renderMissao(); focarPainel(); },
     'revelar-ex'() {
@@ -917,6 +1126,14 @@
       SOM.tocar('escolher');
       return;
     }
+    if (el.dataset && (el.dataset.acao === 'escolher-treino' || el.dataset.acao === 'escolher-diag')) {
+      const alvo = el.dataset.acao === 'escolher-treino' ? T : DG;
+      alvo.escolha = Number(el.value);
+      const a = $(el.dataset.acao === 'escolher-treino' ? '#aviso-treino' : '#aviso-diag');
+      if (a) a.hidden = true;
+      SOM.tocar('escolher');
+      return;
+    }
     if (el.dataset && el.dataset.acao === 'escolher') {
       const k = el.dataset.chave;
       M.resp[k] = { escolha: Number(el.value) };
@@ -933,6 +1150,8 @@
   window.addEventListener('hashchange', () => render());
 
   // ---------- Início ----------
+  // Quem já tinha missões feitas antes da revisão espaçada ganha os cartões, já prontos para revisar.
+  MISSOES.filter((x) => feita(x.id)).forEach((x) => cartoesDe(x).forEach((k) => { if (!S.revisao[k]) S.revisao[k] = { caixa: 0, proxima: Date.now() }; }));
   render();
   // Na primeira visita, o Hermit recebe a pessoa com os botões de login (Google, GitHub, Microsoft) e "Jogar sem conta".
   const DIAS = (Date.now() - (S.ultimaVisita || Date.now())) / 86400000;
