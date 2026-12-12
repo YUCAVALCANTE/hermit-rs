@@ -132,6 +132,18 @@
     return true;
   }
 
+  // Certificado com código de validação (peça comum no hub: /code-fauna/js/certificado.js).
+  // O banco só emite se o progresso salvo na conta tiver o curso inteiro, então o progresso
+  // deste aparelho é enviado antes de pedir a emissão.
+  async function emitirCertificado(nomeCert) {
+    const C = window.CodeFaunaCertificado;
+    if (!C) throw Object.assign(new Error('sem ajudante'), { motivo: 'rede' });
+    if (!sb || !usuario) throw Object.assign(new Error('fora'), { motivo: 'precisa_entrar' });
+    clearTimeout(envioT);
+    await enviar();
+    return C.emitir(sb, 'rs', nomeCert);
+  }
+
   function nome() {
     if (!usuario) return '';
     const m = usuario.user_metadata || {};
@@ -153,7 +165,7 @@
   }
 
   window.HermitNuvem = {
-    iniciar, entrar, sair, salvar, apagarConta, provedores, nome, contaParaExportar,
+    iniciar, entrar, sair, salvar, apagarConta, emitirCertificado, provedores, nome, contaParaExportar,
     icone: (p) => ICONES[p] || '', nomeProvedor: (p) => NOMES[p] || p,
     get estado() { return estado; }, get logado() { return !!usuario; }, get pronto() { return !!sb; }
   };
