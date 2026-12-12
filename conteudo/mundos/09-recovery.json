@@ -1,0 +1,380 @@
+{
+  "id": "recovery",
+  "numero": 9,
+  "ato": 3,
+  "nome": {
+    "pt": "Recovery",
+    "en": "Recovery"
+  },
+  "tema": {
+    "pt": "Option, Result e propagação de erros",
+    "en": "Option, Result and error propagation"
+  },
+  "cena": "recovery",
+  "missoes": [
+    {
+      "id": "recovery-option",
+      "tipo": "licao",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "Ausência e falha",
+        "en": "Absence and failure"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "Rust não tem valor nulo escondido. Quando algo pode faltar, o tipo diz: Option<T> é Some(valor) ou None. match obriga a tratar os dois casos.",
+            "en": "Rust has no hidden null. When something may be missing, the type says so: Option<T> is Some(value) or None. match forces you to handle both."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "Quando algo pode falhar, use Result<T, E>: Ok(valor) ou Err(motivo). A falha vira um valor que você trata, não um travamento.",
+            "en": "When something can fail, use Result<T, E>: Ok(value) or Err(reason). Failure becomes a value you handle, not a crash."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "O operador ? encurta o caminho: se for Err, devolve o erro na hora para quem chamou; se for Ok, tira o valor de dentro. unwrap() também tira o valor, mas trava o programa se não houver: use só quando tiver certeza.",
+            "en": "The ? operator takes a shortcut: if Err, it returns the error to the caller right away; if Ok, it takes the value out. unwrap() also takes the value out, but crashes if there is none: use it only when you are sure."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "O que aparece?",
+          "en": "What appears?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "0",
+            "en": "0",
+            "certa": true
+          },
+          {
+            "pt": "O programa trava.",
+            "en": "The program crashes."
+          },
+          {
+            "pt": "None",
+            "en": "None"
+          }
+        ],
+        "explicacao": {
+          "pt": "unwrap_or(0) usa 0 quando não há valor. Um padrão explícito, sem travar.",
+          "en": "unwrap_or(0) uses 0 when there is no value. An explicit default, without crashing."
+        }
+      }
+    },
+    {
+      "id": "recovery-sinal",
+      "tipo": "reparo",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Sinal perdido",
+        "en": "Lost signal"
+      },
+      "falhaInicial": "execucao",
+      "xp": 60,
+      "briefing": [
+        {
+          "pt": "Um sensor pode mandar uma leitura, mandar nada ou falhar com um motivo.",
+          "en": "A sensor may send a reading, send nothing, or fail with a reason."
+        },
+        {
+          "pt": "A rotina atual supõe que sempre há leitura, e a estação desliga quando não há.",
+          "en": "The current routine assumes there is always a reading, and the station shuts down when there is not."
+        }
+      ],
+      "objetivo": {
+        "pt": "status deve devolver \"valor: N\", \"sem leitura\" ou \"falha: motivo\", sem travar.",
+        "en": "status must return \"valor: N\", \"sem leitura\" or \"falha: reason\", without crashing."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Antena: desliga a rotina quando o sensor fica mudo.",
+          "en": "Antenna: shuts the routine down when the sensor goes silent."
+        },
+        "depois": {
+          "pt": "Antena: trata leitura, ausência e falha.",
+          "en": "Antenna: handles reading, absence and failure."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Separe o que pode faltar (Option) do que pode falhar (Result).",
+          "en": "Separate what may be missing (Option) from what may fail (Result)."
+        },
+        {
+          "pt": "Um match pode olhar as duas camadas de uma vez: Ok(Some(v)), Ok(None), Err(e).",
+          "en": "One match can look at both layers at once: Ok(Some(v)), Ok(None), Err(e)."
+        },
+        {
+          "pt": "match leitura { Ok(Some(valor)) => format!(\"valor: {valor}\"), Ok(None) => String::from(\"sem leitura\"), Err(motivo) => format!(\"falha: {motivo}\") }",
+          "en": "match leitura { Ok(Some(valor)) => format!(\"valor: {valor}\"), Ok(None) => String::from(\"sem leitura\"), Err(motivo) => format!(\"falha: {motivo}\") }"
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Os três cenários viram três braços explícitos. O compilador garante que nenhum foi esquecido.",
+        "en": "The three scenarios become three explicit arms. The compiler guarantees none was forgotten."
+      },
+      "falhas": {
+        "valor": {
+          "pt": "Com Ok(Some(7)), devia dar \"valor: 7\".",
+          "en": "With Ok(Some(7)), it should give \"valor: 7\"."
+        },
+        "ausente": {
+          "pt": "Com Ok(None), devia dar \"sem leitura\".",
+          "en": "With Ok(None), it should give \"sem leitura\"."
+        },
+        "erro": {
+          "pt": "Com Err, devia dar \"falha: cabo solto\".",
+          "en": "With Err, it should give \"falha: cabo solto\"."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "O que este match mostra?",
+          "en": "What does this match show?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "ok 0",
+            "en": "ok 0"
+          },
+          {
+            "pt": "erro: sensor mudo",
+            "en": "erro: sensor mudo",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "O braço Err recebe o motivo e o usa na mensagem.",
+          "en": "The Err arm receives the reason and uses it in the message."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "O que acontece neste programa?",
+          "en": "What happens in this program?"
+        },
+        "opcoes": [
+          {
+            "pt": "Mostra as duas linhas.",
+            "en": "It shows both lines."
+          },
+          {
+            "pt": "Mostra valor: 7 e depois trava no None.",
+            "en": "It shows valor: 7 and then crashes on the None.",
+            "certa": true
+          },
+          {
+            "pt": "Não compila.",
+            "en": "It does not compile."
+          }
+        ],
+        "explicacao": {
+          "pt": "Compila sem reclamar, mas unwrap em None derruba o programa durante a execução (panic). É uma falha de execução, não de compilação.",
+          "en": "It compiles fine, but unwrap on None brings the program down at runtime (panic). A runtime failure, not a compile error."
+        }
+      }
+    },
+    {
+      "id": "recovery-propagar",
+      "tipo": "reparo",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "Propagar com ?",
+        "en": "Propagating with ?"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "A configuração chega como texto e precisa virar número, depois ser dobrada.",
+          "en": "The configuration arrives as text and must become a number, then be doubled."
+        },
+        {
+          "pt": "A conversão pode falhar. A rotina tenta multiplicar o resultado sem abrir a caixa.",
+          "en": "The conversion can fail. The routine tries to multiply the result without opening the box."
+        }
+      ],
+      "objetivo": {
+        "pt": "ler_config(\"21\") deve dar Ok(42), e um texto inválido deve devolver o erro.",
+        "en": "ler_config(\"21\") must give Ok(42), and invalid text must return the error."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Leitor de configuração: tentando multiplicar um Result.",
+          "en": "Config reader: trying to multiply a Result."
+        },
+        "depois": {
+          "pt": "Leitor de configuração: valores válidos dobrados, erros devolvidos.",
+          "en": "Config reader: valid values doubled, errors returned."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "A função já devolve Result, então pode repassar o erro.",
+          "en": "The function already returns Result, so it can pass the error along."
+        },
+        {
+          "pt": "? tira o valor de Ok ou devolve o Err na hora.",
+          "en": "? takes the value out of Ok or returns the Err right away."
+        },
+        {
+          "pt": "Na linha 2, coloque ? depois de parse::<u32>().",
+          "en": "On line 2, put ? after parse::<u32>()."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Com ?, o caminho feliz fica limpo e o erro sobe para quem chamou decidir. Funciona porque a função devolve um Result com o mesmo tipo de erro.",
+        "en": "With ?, the happy path stays clean and the error goes up for the caller to decide. It works because the function returns a Result with the same error type."
+      },
+      "falhas": {
+        "dobro": {
+          "pt": "ler_config(\"21\") não deu Ok(42).",
+          "en": "ler_config(\"21\") did not give Ok(42)."
+        },
+        "erro": {
+          "pt": "Um texto inválido devia devolver erro.",
+          "en": "Invalid text should return an error."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Usar ? dentro de main, que não devolve Result. Compila?",
+          "en": "Using ? inside main, which does not return Result. Does it compile?"
+        },
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Sim.",
+            "en": "Yes."
+          },
+          {
+            "pt": "Não: ? só funciona em funções que devolvem Result (ou Option).",
+            "en": "No: ? only works in functions that return Result (or Option).",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "? precisa de um lugar para devolver o erro. main pode devolver Result<(), E> se você quiser usar ? nela.",
+          "en": "? needs somewhere to return the error. main can return Result<(), E> if you want to use ? in it."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "O que o compilador diz sobre valor * 2?",
+          "en": "What does the compiler say about valor * 2?"
+        },
+        "opcoes": [
+          {
+            "pt": "Que não dá para multiplicar um Result por número.",
+            "en": "That a Result cannot be multiplied by a number.",
+            "certa": true
+          },
+          {
+            "pt": "Nada, compila.",
+            "en": "Nothing, it compiles."
+          }
+        ],
+        "explicacao": {
+          "pt": "parse devolve Result<u32, ...>, não u32. É preciso tratar o erro antes de usar o número.",
+          "en": "parse returns Result<u32, ...>, not u32. The error must be handled before using the number."
+        }
+      }
+    },
+    {
+      "id": "recovery-desafio",
+      "tipo": "desafio",
+      "personagem": "hermit",
+      "titulo": {
+        "pt": "Desafio: dividir a carga",
+        "en": "Challenge: split the load"
+      },
+      "falhaInicial": "execucao",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "A carga precisa ser dividida igualmente entre os setores. Com zero setores, não existe resposta.",
+          "en": "The load must be split evenly between sectors. With zero sectors, there is no answer."
+        }
+      ],
+      "objetivo": {
+        "pt": "dividir deve devolver Some(carga / setores), ou None quando setores for 0.",
+        "en": "dividir must return Some(carga / setores), or None when setores is 0."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Distribuidor de carga: rotina vazia (todo!).",
+          "en": "Load distributor: empty routine (todo!)."
+        },
+        "depois": {
+          "pt": "Distribuidor de carga: divide e recusa divisão por zero.",
+          "en": "Load distributor: splits and refuses division by zero."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Teste primeiro o caso perigoso.",
+          "en": "Test the dangerous case first."
+        },
+        {
+          "pt": "if setores == 0 { None } else { ... }",
+          "en": "if setores == 0 { None } else { ... }"
+        },
+        {
+          "pt": "No else, devolva Some(carga / setores).",
+          "en": "In the else, return Some(carga / setores)."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "A ausência vira parte do tipo: quem chamar dividir é obrigado a pensar no caso None.",
+        "en": "Absence becomes part of the type: whoever calls dividir must think about the None case."
+      },
+      "falhas": {
+        "divisao": {
+          "pt": "dividir(90, 3) não deu Some(30).",
+          "en": "dividir(90, 3) did not give Some(30)."
+        },
+        "zero": {
+          "pt": "dividir(10, 0) devia dar None.",
+          "en": "dividir(10, 0) should give None."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Também existe carga.checked_div(setores). O que ela devolve para setores = 0?",
+          "en": "There is also carga.checked_div(setores). What does it return for setores = 0?"
+        },
+        "opcoes": [
+          {
+            "pt": "0",
+            "en": "0"
+          },
+          {
+            "pt": "None",
+            "en": "None",
+            "certa": true
+          },
+          {
+            "pt": "Trava.",
+            "en": "It crashes."
+          }
+        ],
+        "explicacao": {
+          "pt": "A biblioteca padrão já usa Option para operações que podem não ter resposta.",
+          "en": "The standard library already uses Option for operations that may have no answer."
+        }
+      }
+    }
+  ]
+}

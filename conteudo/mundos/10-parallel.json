@@ -1,0 +1,278 @@
+{
+  "id": "parallel",
+  "numero": 10,
+  "ato": 4,
+  "nome": {
+    "pt": "Parallel",
+    "en": "Parallel"
+  },
+  "tema": {
+    "pt": "Threads, mensagens e dados compartilhados",
+    "en": "Threads, messages and shared data"
+  },
+  "cena": "parallel",
+  "missoes": [
+    {
+      "id": "parallel-threads",
+      "tipo": "licao",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Trabalho em paralelo",
+        "en": "Working in parallel"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "Uma thread é um trabalhador que roda ao mesmo tempo que o resto do programa. thread::spawn cria o trabalhador; join espera ele terminar e recebe o resultado.",
+            "en": "A thread is a worker that runs at the same time as the rest of the program. thread::spawn creates the worker; join waits for it to finish and gets the result."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "Um canal (mpsc) liga trabalhadores ao console: o transmissor tx envia, o receptor rx recebe. move faz a closure levar o tx consigo: a posse do transmissor vai para a thread.",
+            "en": "A channel (mpsc) connects workers to the console: the transmitter tx sends, the receiver rx receives. move makes the closure take tx along: ownership of the transmitter goes to the thread."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "Para várias threads mexerem no mesmo dado: Arc divide a posse entre threads com segurança e Mutex garante que só uma altera por vez. A ordem em que as threads rodam não é garantida, e o Rust não elimina todo problema de concorrência, como impasses (deadlocks). Ele impede, em compilação, as condições de corrida em dados.",
+            "en": "For several threads to touch the same data: Arc shares ownership between threads safely and Mutex ensures only one changes it at a time. The order threads run in is not guaranteed, and Rust does not remove every concurrency problem, such as deadlocks. It prevents data races at compile time."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "Duas threads imprimem uma linha cada. A ordem das linhas na tela é sempre a mesma?",
+          "en": "Two threads print one line each. Is the order of the lines on screen always the same?"
+        },
+        "opcoes": [
+          {
+            "pt": "Sim, a primeira criada imprime primeiro.",
+            "en": "Yes, the first one created prints first."
+          },
+          {
+            "pt": "Não: o sistema decide quando cada thread roda.",
+            "en": "No: the system decides when each thread runs.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Por isso a missão desta seção ordena as entregas antes de conferir: código concorrente não deve depender de uma ordem que ninguém garante.",
+          "en": "That is why this section's mission sorts the deliveries before checking: concurrent code must not depend on an order nobody guarantees."
+        }
+      }
+    },
+    {
+      "id": "parallel-entrega",
+      "tipo": "reparo",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Dois setores, uma entrega",
+        "en": "Two sectors, one delivery"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 60,
+      "briefing": [
+        {
+          "pt": "Os setores A e B mandam seus relatórios ao mesmo console, cada um pela sua thread.",
+          "en": "Sectors A and B send their reports to the same console, each from its own thread."
+        },
+        {
+          "pt": "Só que existe um transmissor só, e as duas threads querem levá-lo.",
+          "en": "But there is only one transmitter, and both threads want to take it."
+        }
+      ],
+      "objetivo": {
+        "pt": "entregas deve receber os dois relatórios, \"setor A\" e \"setor B\", sem supor qual chega primeiro.",
+        "en": "entregas must receive both reports, \"setor A\" and \"setor B\", without assuming which arrives first."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Console de comunicações: um setor ficou sem transmissor.",
+          "en": "Comms console: one sector was left without a transmitter."
+        },
+        "depois": {
+          "pt": "Console de comunicações: os dois relatórios chegaram.",
+          "en": "Comms console: both reports arrived."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Cada thread precisa do seu próprio transmissor.",
+          "en": "Each thread needs its own transmitter."
+        },
+        {
+          "pt": "tx.clone() cria outro transmissor para o mesmo canal.",
+          "en": "tx.clone() creates another transmitter for the same channel."
+        },
+        {
+          "pt": "Antes das threads: let tx_b = tx.clone(); e use tx_b na segunda thread.",
+          "en": "Before the threads: let tx_b = tx.clone(); and use tx_b in the second thread."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Com um transmissor por thread, as duas mensagens chegam. O sort garante a verificação sem depender da ordem de chegada.",
+        "en": "With one transmitter per thread, both messages arrive. The sort makes the check independent of arrival order."
+      },
+      "falhas": {
+        "entregas": {
+          "pt": "Os dois relatórios não chegaram certos.",
+          "en": "The two reports did not arrive correctly."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "A thread usa lote sem move. Compila?",
+          "en": "The thread uses lote without move. Does it compile?"
+        },
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Sim.",
+            "en": "Yes."
+          },
+          {
+            "pt": "Não: a thread pode viver mais que main, então precisa levar lote com move.",
+            "en": "No: the thread may outlive main, so it must take lote with move.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "O diagnóstico sugere acrescentar move. Posse e tempo de vida continuam valendo entre threads.",
+          "en": "The diagnostic suggests adding move. Ownership and lifetimes still apply across threads."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "O que o compilador diz sobre a segunda thread?",
+          "en": "What does the compiler say about the second thread?"
+        },
+        "opcoes": [
+          {
+            "pt": "Nada, as duas usam o mesmo tx.",
+            "en": "Nothing, both use the same tx."
+          },
+          {
+            "pt": "Que tx já foi movido para a primeira thread.",
+            "en": "That tx was already moved into the first thread.",
+            "certa": true
+          },
+          {
+            "pt": "Que falta mut em tx.",
+            "en": "That tx needs mut."
+          }
+        ],
+        "explicacao": {
+          "pt": "move leva o tx para dentro da primeira closure. Para a segunda, ele não existe mais: é o mesmo erro de uso após move do mundo 04.",
+          "en": "move takes tx into the first closure. For the second one it no longer exists: the same use-after-move error as in world 04."
+        }
+      }
+    },
+    {
+      "id": "parallel-contador",
+      "tipo": "reparo",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "Contador compartilhado",
+        "en": "Shared counter"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 60,
+      "briefing": [
+        {
+          "pt": "Quatro robôs registram cada um uma peça no mesmo contador.",
+          "en": "Four robots each register one part on the same counter."
+        },
+        {
+          "pt": "Alguém usou Rc para dividir o contador, mas Rc não foi feito para threads.",
+          "en": "Someone used Rc to share the counter, but Rc was not made for threads."
+        }
+      ],
+      "objetivo": {
+        "pt": "contar deve devolver 4, com as quatro threads somando no mesmo contador.",
+        "en": "contar must return 4, with all four threads adding to the same counter."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Contador de peças: travado, posse dividida de forma insegura.",
+          "en": "Parts counter: stuck, ownership shared unsafely."
+        },
+        "depois": {
+          "pt": "Contador de peças: 4 registros, um por robô.",
+          "en": "Parts counter: 4 records, one per robot."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "O problema é o tipo que divide a posse, não o Mutex.",
+          "en": "The problem is the type that shares ownership, not the Mutex."
+        },
+        {
+          "pt": "Arc é o Rc seguro para threads (A de atômico).",
+          "en": "Arc is the thread-safe Rc (A for atomic)."
+        },
+        {
+          "pt": "Troque Rc por Arc (e use std::sync::Arc).",
+          "en": "Replace Rc with Arc (and use std::sync::Arc)."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Arc divide a posse entre threads com contagem atômica; Mutex organiza quem altera. Juntos, nenhuma soma se perde.",
+        "en": "Arc shares ownership between threads with atomic counting; Mutex organizes who changes it. Together, no increment is lost."
+      },
+      "falhas": {
+        "total": {
+          "pt": "O contador não chegou a 4.",
+          "en": "The counter did not reach 4."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Rc usado numa thread só, sem spawn. Compila?",
+          "en": "Rc used on a single thread, without spawn. Does it compile?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "Sim: Rc serve para dividir posse dentro de uma mesma thread.",
+            "en": "Yes: Rc is for sharing ownership within a single thread.",
+            "certa": true
+          },
+          {
+            "pt": "Não: Rc nunca compila.",
+            "en": "No: Rc never compiles."
+          }
+        ],
+        "explicacao": {
+          "pt": "Rc é mais leve que Arc e ótimo numa thread só. A restrição aparece só quando ele tenta cruzar threads.",
+          "en": "Rc is lighter than Arc and great on a single thread. The restriction only appears when it tries to cross threads."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Por que o compilador recusa este código?",
+          "en": "Why does the compiler refuse this code?"
+        },
+        "opcoes": [
+          {
+            "pt": "Porque Mutex não funciona com números.",
+            "en": "Because Mutex does not work with numbers."
+          },
+          {
+            "pt": "Porque Rc não pode ser enviado entre threads com segurança.",
+            "en": "Because Rc cannot be sent between threads safely.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Rc conta donos sem proteção contra acessos simultâneos. O compilador sabe disso pela trait Send e recusa antes de rodar.",
+          "en": "Rc counts owners without protection against simultaneous access. The compiler knows this through the Send trait and refuses before running."
+        }
+      }
+    }
+  ]
+}

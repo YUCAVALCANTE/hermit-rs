@@ -1,0 +1,398 @@
+{
+  "id": "protocols",
+  "numero": 8,
+  "ato": 3,
+  "nome": {
+    "pt": "Protocols",
+    "en": "Protocols"
+  },
+  "tema": {
+    "pt": "Traits, generics e iteradores",
+    "en": "Traits, generics and iterators"
+  },
+  "cena": "protocols",
+  "missoes": [
+    {
+      "id": "protocols-traits",
+      "tipo": "licao",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Protocolos com trait",
+        "en": "Protocols with trait"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "Uma trait é um protocolo: uma lista de métodos que um tipo promete ter. Todo Sensor sabe ler(). Cada tipo implementa do seu jeito com impl Sensor for Tipo.",
+            "en": "A trait is a protocol: a list of methods a type promises to have. Every Sensor knows how to ler(). Each type implements it its own way with impl Sensor for Type."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "Generics deixam uma função servir para vários tipos. <T: PartialOrd> diz: qualquer T, desde que saiba se comparar. Isso é um limite de trait (trait bound).",
+            "en": "Generics let one function work for many types. <T: PartialOrd> says: any T, as long as it can be compared. That is a trait bound."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "Iteradores percorrem coleções em etapas: filter deixa passar só o que atende à condição, map transforma cada item, sum e count fecham a conta. O |x| ... é uma closure, uma pequena função sem nome.",
+            "en": "Iterators walk collections in steps: filter keeps only what meets a condition, map transforms each item, sum and count finish the job. The |x| ... is a closure, a small unnamed function."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "O que aparece?",
+          "en": "What appears?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "21",
+            "en": "21"
+          },
+          {
+            "pt": "24",
+            "en": "24",
+            "certa": true
+          },
+          {
+            "pt": "[5, 8, 11]",
+            "en": "[5, 8, 11]"
+          }
+        ],
+        "explicacao": {
+          "pt": "map soma 1 a cada leitura (5, 8, 11) e sum junta tudo: 24.",
+          "en": "map adds 1 to each reading (5, 8, 11) and sum adds them up: 24."
+        }
+      }
+    },
+    {
+      "id": "protocols-sensor",
+      "tipo": "reparo",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Sensor fora do protocolo",
+        "en": "Sensor outside the protocol"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "O painel tira a média de qualquer coisa que cumpra o protocolo Sensor.",
+          "en": "The panel averages anything that follows the Sensor protocol."
+        },
+        {
+          "pt": "O termômetro já cumpre. O barômetro novo ainda não.",
+          "en": "The thermometer already does. The new barometer does not yet."
+        }
+      ],
+      "objetivo": {
+        "pt": "painel deve devolver 25.0, a média do termômetro (20.0) e do barômetro (30.0). O barômetro lê o campo pressao.",
+        "en": "painel must return 25.0, the average of the thermometer (20.0) and the barometer (30.0). The barometer reads its pressao field."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Rede de sensores: barômetro desconectado.",
+          "en": "Sensor network: barometer disconnected."
+        },
+        "depois": {
+          "pt": "Rede de sensores: termômetro e barômetro no mesmo protocolo. Média 25.",
+          "en": "Sensor network: thermometer and barometer on the same protocol. Average 25."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Não mexa em ler_valor: o barômetro é que precisa entrar no protocolo.",
+          "en": "Do not touch ler_valor: the barometer is what must join the protocol."
+        },
+        {
+          "pt": "Copie o bloco impl Sensor for Termometro e adapte.",
+          "en": "Copy the impl Sensor for Termometro block and adapt it."
+        },
+        {
+          "pt": "impl Sensor for Barometro { fn ler(&self) -> f64 { self.pressao } }",
+          "en": "impl Sensor for Barometro { fn ler(&self) -> f64 { self.pressao } }"
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Com a implementação, o barômetro cumpre o protocolo e funciona em qualquer função que aceite um Sensor, sem mudar o painel.",
+        "en": "With the implementation, the barometer follows the protocol and works in any function that accepts a Sensor, without changing the panel."
+      },
+      "falhas": {
+        "media": {
+          "pt": "A média do painel não é 25.0.",
+          "en": "The panel average is not 25.0."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "A trait tem um método descrever com corpo pronto. Higrometro só implementa ler. Compila?",
+          "en": "The trait has a descrever method with a ready body. Higrometro only implements ler. Does it compile?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "Sim: descrever tem implementação padrão e usa ler.",
+            "en": "Yes: descrever has a default implementation that uses ler.",
+            "certa": true
+          },
+          {
+            "pt": "Não: falta implementar descrever.",
+            "en": "No: descrever is not implemented."
+          }
+        ],
+        "explicacao": {
+          "pt": "Traits podem trazer métodos padrão. Quem implementa só precisa fornecer o que falta.",
+          "en": "Traits can carry default methods. Implementers only provide what is missing."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Por que ler_valor(&b) não compila?",
+          "en": "Why does ler_valor(&b) not compile?"
+        },
+        "opcoes": [
+          {
+            "pt": "Porque Barometro não implementa a trait Sensor.",
+            "en": "Because Barometro does not implement the Sensor trait.",
+            "certa": true
+          },
+          {
+            "pt": "Porque pressao é f64.",
+            "en": "Because pressao is f64."
+          }
+        ],
+        "explicacao": {
+          "pt": "ler_valor exige S: Sensor. O diagnóstico (trait bound not satisfied) diz qual tipo não cumpre o protocolo.",
+          "en": "ler_valor requires S: Sensor. The diagnostic (trait bound not satisfied) says which type does not follow the protocol."
+        }
+      }
+    },
+    {
+      "id": "protocols-generico",
+      "tipo": "reparo",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "Comparador genérico",
+        "en": "Generic comparator"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "Uma única função maior deve servir para inteiros, decimais e textos.",
+          "en": "A single maior function must work for integers, decimals and text."
+        },
+        {
+          "pt": "Mas nem todo tipo sabe se comparar.",
+          "en": "But not every type knows how to be compared."
+        }
+      ],
+      "objetivo": {
+        "pt": "maior deve funcionar para qualquer tipo que possa ser comparado com >.",
+        "en": "maior must work for any type that can be compared with >."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Comparador: não sabe se pode comparar T.",
+          "en": "Comparator: unsure whether it can compare T."
+        },
+        "depois": {
+          "pt": "Comparador: funcionando com números e textos.",
+          "en": "Comparator: working with numbers and text."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "A função precisa prometer só tipos que sabem se comparar.",
+          "en": "The function must promise only types that can be compared."
+        },
+        {
+          "pt": "PartialOrd é a trait da comparação com < e >.",
+          "en": "PartialOrd is the trait for comparing with < and >."
+        },
+        {
+          "pt": "fn maior<T: PartialOrd>(a: T, b: T) -> T",
+          "en": "fn maior<T: PartialOrd>(a: T, b: T) -> T"
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "O limite T: PartialOrd é o contrato: quem chamar com um tipo que não se compara recebe o erro na chamada, não dentro da função.",
+        "en": "The T: PartialOrd bound is the contract: a caller with a non-comparable type gets the error at the call, not inside the function."
+      },
+      "falhas": {
+        "inteiros": {
+          "pt": "maior(3, 9) não deu 9.",
+          "en": "maior(3, 9) did not give 9."
+        },
+        "decimais": {
+          "pt": "maior(2.5, 1.0) não deu 2.5.",
+          "en": "maior(2.5, 1.0) did not give 2.5."
+        },
+        "texto": {
+          "pt": "maior(\"ENG\", \"ROT\") não deu \"ROT\".",
+          "en": "maior(\"ENG\", \"ROT\") did not give \"ROT\"."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "mostrar<T> imprime valor com {}. Compila sem limite?",
+          "en": "mostrar<T> prints valor with {}. Does it compile without a bound?"
+        },
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Sim.",
+            "en": "Yes."
+          },
+          {
+            "pt": "Não: T precisaria de std::fmt::Display para ser impresso com {}.",
+            "en": "No: T would need std::fmt::Display to be printed with {}.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Tudo o que a função faz com T precisa estar prometido no limite.",
+          "en": "Everything the function does with T must be promised in the bound."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "O que o compilador diz sobre a > b?",
+          "en": "What does the compiler say about a > b?"
+        },
+        "opcoes": [
+          {
+            "pt": "Nada, compila.",
+            "en": "Nothing, it compiles."
+          },
+          {
+            "pt": "Que T pode ser um tipo que não sabe se comparar; é preciso um limite.",
+            "en": "That T might be a type that cannot be compared; a bound is needed.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "O compilador confere a função genérica uma vez, para todo T. A ajuda sugere restringir T com PartialOrd.",
+          "en": "The compiler checks the generic function once, for every T. The help suggests restricting T with PartialOrd."
+        }
+      }
+    },
+    {
+      "id": "protocols-iteradores",
+      "tipo": "reparo",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "Filtro invertido",
+        "en": "Reversed filter"
+      },
+      "falhaInicial": "resultado",
+      "xp": 40,
+      "briefing": [
+        {
+          "pt": "O alarme soma só as leituras acima de 50.",
+          "en": "The alarm adds up only the readings above 50."
+        },
+        {
+          "pt": "O total está saindo baixo demais.",
+          "en": "The total is coming out too low."
+        }
+      ],
+      "objetivo": {
+        "pt": "soma_alta deve somar só as leituras maiores que 50.",
+        "en": "soma_alta must add only the readings greater than 50."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Alarme: somando as leituras erradas.",
+          "en": "Alarm: adding the wrong readings."
+        },
+        "depois": {
+          "pt": "Alarme: somando as leituras altas (125).",
+          "en": "Alarm: adding the high readings (125)."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Compila e roda: o problema é a condição.",
+          "en": "It compiles and runs: the problem is the condition."
+        },
+        {
+          "pt": "filter mantém os itens para os quais a closure devolve true.",
+          "en": "filter keeps the items for which the closure returns true."
+        },
+        {
+          "pt": "Troque x < 50 por x > 50.",
+          "en": "Change x < 50 to x > 50."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "filter recebe uma closure que decide quem passa. O |&&x| desembrulha a referência que o iterador entrega.",
+        "en": "filter takes a closure that decides who passes. The |&&x| unwraps the reference the iterator hands over."
+      },
+      "falhas": {
+        "soma": {
+          "pt": "A soma de [12, 55, 70, 30] não deu 125.",
+          "en": "The sum of [12, 55, 70, 30] was not 125."
+        },
+        "nenhuma": {
+          "pt": "Sem leituras altas, a soma devia ser 0.",
+          "en": "With no high readings, the sum should be 0."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Trocando sum por count, o que aparece?",
+          "en": "Swapping sum for count, what appears?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "2",
+            "en": "2",
+            "certa": true
+          },
+          {
+            "pt": "125",
+            "en": "125"
+          }
+        ],
+        "explicacao": {
+          "pt": "count conta quantos itens passaram pelo filtro: 55 e 70.",
+          "en": "count counts how many items passed the filter: 55 and 70."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "O que aparece para [12, 55, 70, 30]?",
+          "en": "What appears for [12, 55, 70, 30]?"
+        },
+        "opcoes": [
+          {
+            "pt": "125",
+            "en": "125"
+          },
+          {
+            "pt": "42",
+            "en": "42",
+            "certa": true
+          },
+          {
+            "pt": "167",
+            "en": "167"
+          }
+        ],
+        "explicacao": {
+          "pt": "O filtro deixa passar x < 50: 12 + 30 = 42. É o oposto do pedido.",
+          "en": "The filter keeps x < 50: 12 + 30 = 42. The opposite of what was asked."
+        }
+      }
+    }
+  ]
+}

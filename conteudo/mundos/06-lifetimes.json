@@ -1,0 +1,364 @@
+{
+  "id": "lifetimes",
+  "numero": 6,
+  "ato": 2,
+  "nome": {
+    "pt": "Lifetimes",
+    "en": "Lifetimes"
+  },
+  "tema": {
+    "pt": "Validade: nenhuma referência sobrevive ao dado",
+    "en": "Validity: no reference outlives its data"
+  },
+  "cena": "lifetimes",
+  "missoes": [
+    {
+      "id": "lifetimes-validade",
+      "tipo": "licao",
+      "personagem": "hermit",
+      "titulo": {
+        "pt": "Referências que vencem",
+        "en": "References that expire"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "Uma referência é um empréstimo, e todo empréstimo precisa terminar antes de o dono sumir. Se o dado for descartado, a referência apontaria para lugar nenhum: uma referência pendente. O Rust garante que isso nunca aconteça.",
+            "en": "A reference is a borrow, and every borrow must end before its owner goes away. If the data were dropped, the reference would point nowhere: a dangling reference. Rust guarantees this never happens."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "Quando uma função recebe referências e devolve outra, às vezes o Rust precisa saber de qual entrada o resultado depende. A anotação 'a (lê-se \"tempo de vida a\") descreve essa relação: o resultado vale enquanto as entradas valerem.",
+            "en": "When a function receives references and returns one, Rust sometimes needs to know which input the result depends on. The annotation 'a (read \"lifetime a\") describes that relationship: the result is valid as long as the inputs are."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "Importante: a anotação não faz nada viver mais. Ela só descreve relações para o compilador conferir. Quem decide quanto um dado vive é o seu dono e o escopo dele.",
+            "en": "Important: the annotation does not make anything live longer. It only describes relationships for the compiler to check. What decides how long data lives is its owner and its scope."
+          }
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "Este programa compila?",
+          "en": "Does this program compile?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Sim, mostra ENG-7.",
+            "en": "Yes, it shows ENG-7."
+          },
+          {
+            "pt": "Não: registro é descartado no fim do bloco, mas leitura ainda seria usada depois.",
+            "en": "No: registro is dropped at the end of the block, but leitura would still be used afterwards.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "O diagnóstico diz que registro não vive o bastante (does not live long enough) e mostra onde ele é descartado.",
+          "en": "The diagnostic says registro does not live long enough and shows where it is dropped."
+        }
+      }
+    },
+    {
+      "id": "lifetimes-pendente",
+      "tipo": "reparo",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Relatório sem dono",
+        "en": "Ownerless report"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "Eu sou o Echo, cuido das comunicações. A rotina monta um relatório e devolve uma referência a ele.",
+          "en": "I am Echo, I handle communications. The routine builds a report and returns a reference to it."
+        },
+        {
+          "pt": "Mas o relatório nasce dentro da função. O que acontece com ele quando a função termina?",
+          "en": "But the report is born inside the function. What happens to it when the function ends?"
+        }
+      ],
+      "objetivo": {
+        "pt": "criar_relatorio deve entregar o texto \"setor ok\" a quem chamou.",
+        "en": "criar_relatorio must deliver the text \"setor ok\" to the caller."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Transmissor: tentando enviar um relatório que já foi descartado.",
+          "en": "Transmitter: trying to send a report that was already dropped."
+        },
+        "depois": {
+          "pt": "Transmissor: relatório \"setor ok\" entregue.",
+          "en": "Transmitter: report \"setor ok\" delivered."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "O relatório nasce e morre dentro da função se você só emprestá-lo.",
+          "en": "The report is born and dies inside the function if you only lend it."
+        },
+        {
+          "pt": "Devolver o próprio valor transfere a posse para quem chamou.",
+          "en": "Returning the value itself transfers ownership to the caller."
+        },
+        {
+          "pt": "Troque -> &String por -> String e devolva texto, sem &.",
+          "en": "Change -> &String to -> String and return texto, without &."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Devolvendo a String, a posse vai para quem chamou e nada fica pendente. Inventar um 'static aqui não resolveria: o texto continuaria sendo descartado.",
+        "en": "By returning the String, ownership goes to the caller and nothing dangles. Inventing a 'static here would not help: the text would still be dropped."
+      },
+      "falhas": {
+        "relatorio": {
+          "pt": "O relatório entregue não é \"setor ok\".",
+          "en": "The delivered report is not \"setor ok\"."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Aqui a função devolve a mesma referência que recebeu. Compila sem anotação?",
+          "en": "Here the function returns the same reference it received. Does it compile without annotation?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "Sim: com uma única referência de entrada, o Rust deduz que a saída vem dela.",
+            "en": "Yes: with a single input reference, Rust infers the output comes from it.",
+            "certa": true
+          },
+          {
+            "pt": "Não: toda função que devolve & precisa de 'a.",
+            "en": "No: every function returning & needs 'a."
+          }
+        ],
+        "explicacao": {
+          "pt": "São as regras de omissão (elision): com uma entrada só, a relação é óbvia e não precisa ser escrita.",
+          "en": "These are the elision rules: with a single input, the relationship is obvious and need not be written."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Por que o compilador recusa -> &String aqui?",
+          "en": "Why does the compiler refuse -> &String here?"
+        },
+        "opcoes": [
+          {
+            "pt": "Porque String não pode ser devolvida.",
+            "en": "Because String cannot be returned."
+          },
+          {
+            "pt": "Porque a referência apontaria para texto, que é descartado no fim da função.",
+            "en": "Because the reference would point to texto, which is dropped at the end of the function.",
+            "certa": true
+          },
+          {
+            "pt": "Porque falta mut.",
+            "en": "Because mut is missing."
+          }
+        ],
+        "explicacao": {
+          "pt": "O diagnóstico pede um tempo de vida (missing lifetime specifier), mas a ajuda mostra o ponto: não há entrada de onde o empréstimo possa vir. A saída é devolver o próprio valor.",
+          "en": "The diagnostic asks for a lifetime (missing lifetime specifier), but its help shows the point: there is no input the borrow could come from. The way out is to return the value itself."
+        }
+      }
+    },
+    {
+      "id": "lifetimes-maior",
+      "tipo": "reparo",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "O maior código",
+        "en": "The longer code"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "O catálogo compara dois códigos de peça e devolve o mais longo, sem copiar nenhum dos dois.",
+          "en": "The catalog compares two part codes and returns the longer one, without copying either."
+        }
+      ],
+      "objetivo": {
+        "pt": "mais_longo deve devolver a referência ao texto mais longo (o primeiro, em caso de empate).",
+        "en": "mais_longo must return a reference to the longer text (the first one on a tie)."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Catálogo: comparador parado, sem saber a validade da resposta.",
+          "en": "Catalog: comparator stopped, unsure how long the answer is valid."
+        },
+        "depois": {
+          "pt": "Catálogo: comparador devolvendo o código mais longo.",
+          "en": "Catalog: comparator returning the longer code."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "O resultado pode ser a ou b.",
+          "en": "The result can be a or b."
+        },
+        {
+          "pt": "Um mesmo 'a nas duas entradas e na saída diz: o resultado vale enquanto as duas valerem.",
+          "en": "The same 'a on both inputs and the output says: the result is valid as long as both are."
+        },
+        {
+          "pt": "fn mais_longo<'a>(a: &'a str, b: &'a str) -> &'a str",
+          "en": "fn mais_longo<'a>(a: &'a str, b: &'a str) -> &'a str"
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "A anotação não muda nada na execução: só deixa o compilador conferir, em cada chamada, que o resultado não será usado depois que a ou b sumirem.",
+        "en": "The annotation changes nothing at runtime: it only lets the compiler check, at each call, that the result is not used after a or b go away."
+      },
+      "falhas": {
+        "longo": {
+          "pt": "Não devolveu o código mais longo.",
+          "en": "It did not return the longer code."
+        },
+        "primeiro": {
+          "pt": "No caso de ABC e XY, devia devolver ABC.",
+          "en": "For ABC and XY, it should return ABC."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Com a anotação certa, y é descartado no fim do bloco e resultado é usado depois. Compila?",
+          "en": "With the right annotation, y is dropped at the end of the block and resultado is used afterwards. Does it compile?"
+        },
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Sim: a anotação faz y viver mais.",
+            "en": "Yes: the annotation makes y live longer."
+          },
+          {
+            "pt": "Não: o resultado pode vir de y, e y não vive o bastante.",
+            "en": "No: the result may come from y, and y does not live long enough.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Exatamente o que o GDD pede para fixar: anotações descrevem validade, não prolongam a vida dos dados.",
+          "en": "Exactly the idea to keep: annotations describe validity, they do not extend the life of data."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "O que o compilador pede nesta função?",
+          "en": "What does the compiler ask for in this function?"
+        },
+        "opcoes": [
+          {
+            "pt": "Que as entradas sejam String.",
+            "en": "That the inputs be String."
+          },
+          {
+            "pt": "Que você diga de qual entrada a referência devolvida depende.",
+            "en": "That you say which input the returned reference depends on.",
+            "certa": true
+          },
+          {
+            "pt": "Nada, compila.",
+            "en": "Nothing, it compiles."
+          }
+        ],
+        "explicacao": {
+          "pt": "Com duas entradas, o Rust não adivinha. A ajuda do diagnóstico já mostra a forma com 'a.",
+          "en": "With two inputs, Rust does not guess. The diagnostic help already shows the form with 'a."
+        }
+      }
+    },
+    {
+      "id": "lifetimes-escopo",
+      "tipo": "desafio",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "Consulta fora de hora",
+        "en": "Late query"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "Uma consulta guarda uma referência ao registro ENG-7 e só a usa depois.",
+          "en": "A query keeps a reference to the ENG-7 record and only uses it later."
+        },
+        {
+          "pt": "O registro, porém, foi criado num bloco que já terminou.",
+          "en": "The record, however, was created in a block that already ended."
+        }
+      ],
+      "objetivo": {
+        "pt": "consulta deve devolver \"ENG-7\" sem que a referência sobreviva ao registro.",
+        "en": "consulta must return \"ENG-7\" without the reference outliving the record."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Consulta: apontando para um registro já descartado.",
+          "en": "Query: pointing to a record that was already dropped."
+        },
+        "depois": {
+          "pt": "Consulta: registro ENG-7 lido enquanto ainda existe.",
+          "en": "Query: ENG-7 record read while it still exists."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "O dado precisa viver pelo menos tanto quanto a referência.",
+          "en": "The data must live at least as long as the reference."
+        },
+        {
+          "pt": "Quem decide a vida do dado é o escopo do dono, não a referência.",
+          "en": "What decides the data's life is the owner's scope, not the reference."
+        },
+        {
+          "pt": "Crie registro fora do bloco (ou tire o bloco).",
+          "en": "Create registro outside the block (or remove the block)."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Trazendo o registro para o mesmo escopo da consulta, o empréstimo termina antes do descarte. Também valeria copiar o texto para uma String dentro do bloco.",
+        "en": "Bringing the record into the same scope as the query, the borrow ends before the drop. Copying the text into a String inside the block would also work."
+      },
+      "falhas": {
+        "consulta": {
+          "pt": "A consulta não devolveu ENG-7.",
+          "en": "The query did not return ENG-7."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Agora o registro é criado fora do bloco e só a atribuição fica dentro. Compila?",
+          "en": "Now the record is created outside the block and only the assignment stays inside. Does it compile?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "Sim: registro vive até o fim de main, depois do último uso de leitura.",
+            "en": "Yes: registro lives until the end of main, past the last use of leitura.",
+            "certa": true
+          },
+          {
+            "pt": "Não: a referência foi criada dentro de um bloco.",
+            "en": "No: the reference was created inside a block."
+          }
+        ],
+        "explicacao": {
+          "pt": "O que importa é quanto o DADO vive, não onde a referência foi criada.",
+          "en": "What matters is how long the DATA lives, not where the reference was created."
+        }
+      }
+    }
+  ]
+}

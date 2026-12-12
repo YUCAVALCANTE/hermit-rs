@@ -1,0 +1,36 @@
+name: Testes
+
+# Roda a cada envio e a cada pull request. Confere se js/dados.js está em dia com conteudo/,
+# compila cada missão com o rustc (o código inicial precisa falhar do jeito descrito e a
+# solução precisa passar) e joga o jogo no Chromium com o Playground simulado pelo rustc local.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  conteudo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Rust 1.97.0 (mesma versão usada para gerar as respostas)
+        run: |
+          rustup toolchain install 1.97.0 --profile minimal
+          rustup default 1.97.0
+          rustc --version
+      - name: Sintaxe do JavaScript
+        run: for f in js/*.js testes/*.js; do node --check "$f"; done
+      - name: Conteúdo conferido com o compilador
+        run: python3 ferramentas/gerar.py --verificar
+      - name: Jogo no navegador
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.66.0
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node testes/e2e.js http://localhost:8765/

@@ -1,0 +1,410 @@
+{
+  "id": "ownership",
+  "numero": 4,
+  "ato": 2,
+  "nome": {
+    "pt": "Ownership",
+    "en": "Ownership"
+  },
+  "tema": {
+    "pt": "Propriedade: cada valor tem um dono",
+    "en": "Ownership: every value has one owner"
+  },
+  "cena": "ownership",
+  "missoes": [
+    {
+      "id": "ownership-dono",
+      "tipo": "licao",
+      "personagem": "hermit",
+      "titulo": {
+        "pt": "Quem é o dono?",
+        "en": "Who is the owner?"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "Começa aqui o coração de Rust. Números simples, como 7, são copiados quando você faz let b = a: os dois continuam valendo. Isso acontece com tipos pequenos e de tamanho fixo, chamados Copy.",
+            "en": "Rust's core idea starts here. Simple numbers like 7 are copied when you write let b = a: both stay valid. This happens with small fixed-size types, called Copy."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "Uma String guarda texto numa memória que ela possui. Em vez de copiar essa memória, let nova_dona = peca TRANSFERE a posse (move). A partir daí, só nova_dona pode usar a peça: cada valor tem exatamente um dono.",
+            "en": "A String keeps text in memory it owns. Instead of copying that memory, let nova_dona = peca TRANSFERS ownership (a move). From then on, only nova_dona can use the part: every value has exactly one owner."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "Quando o dono sai de escopo, no fim do bloco, o valor é descartado e a memória é liberada sozinha. Não existe coleta de lixo nem free manual: a posse diz quando limpar.",
+            "en": "When the owner goes out of scope, at the end of its block, the value is dropped and its memory is freed automatically. No garbage collector, no manual free: ownership says when to clean up."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "Este programa compila?",
+          "en": "Does this program compile?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Sim, mostra ROT-2.",
+            "en": "Yes, it shows ROT-2."
+          },
+          {
+            "pt": "Não: peca foi movida para outra e não pode mais ser usada.",
+            "en": "No: peca was moved into outra and can no longer be used.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Depois do move, peca deixa de valer. O compilador mostra onde o valor foi movido e onde você tentou usá-lo de novo.",
+          "en": "After the move, peca is no longer valid. The compiler shows where the value moved and where you tried to use it again."
+        }
+      }
+    },
+    {
+      "id": "ownership-mover",
+      "tipo": "reparo",
+      "personagem": "hermit",
+      "titulo": {
+        "pt": "Uma peça, um responsável",
+        "en": "One part, one owner"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 60,
+      "briefing": [
+        {
+          "pt": "O robô de montagem recebe a engrenagem ENG-7 e a instala na esteira.",
+          "en": "The assembly robot receives gear ENG-7 and installs it on the conveyor."
+        },
+        {
+          "pt": "Depois disso, o console antigo tenta escrever no registro o código da mesma engrenagem.",
+          "en": "After that, the old console tries to write the same gear's code into the log."
+        },
+        {
+          "pt": "Se a peça mudou de responsável, o console antigo ainda deveria poder usá-la? Vamos descobrir.",
+          "en": "If the part changed owners, should the old console still be able to use it? Let's find out."
+        }
+      ],
+      "objetivo": {
+        "pt": "A função reparo deve devolver o relatório da instalação e o registro da peça, sem usar a engrenagem depois que ela mudou de dono.",
+        "en": "reparo must return the installation report and the part log, without using the gear after it changed owners."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Engrenagem ENG-7: com o robô A. Esteira parada. Registro vazio.",
+          "en": "Gear ENG-7: held by robot A. Conveyor stopped. Log empty."
+        },
+        "depois": {
+          "pt": "Engrenagem ENG-7: instalada pelo robô B. Esteira em movimento. Registro: ENG-7.",
+          "en": "Gear ENG-7: installed by robot B. Conveyor running. Log: ENG-7."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Depois de instalar(engrenagem), o que acontece na linha que lê engrenagem.codigo?",
+          "en": "After instalar(engrenagem), what happens on the line that reads engrenagem.codigo?"
+        },
+        "opcoes": [
+          {
+            "pt": "Funciona: a função só olhou a peça.",
+            "en": "It works: the function only looked at the part."
+          },
+          {
+            "pt": "Erro: a engrenagem foi movida para instalar, e a variável antiga não pode mais ser usada.",
+            "en": "Error: the gear was moved into instalar, and the old variable can no longer be used.",
+            "certa": true
+          },
+          {
+            "pt": "Compila, mas o código lido sai vazio.",
+            "en": "It compiles, but the code it reads comes out empty."
+          }
+        ],
+        "explicacao": {
+          "pt": "Peca não é Copy. Passá-la por valor transfere a posse (move) para o parâmetro de instalar. Depois do move, a variável engrenagem não vale mais, e o compilador recusa o uso.",
+          "en": "Peca is not Copy. Passing it by value transfers ownership (a move) into instalar's parameter. After the move, engrenagem is no longer valid, and the compiler refuses the use."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "O registro precisa ser escrito sem tocar em uma peça que já foi entregue.",
+          "en": "The log must be written without touching a part that was already handed over."
+        },
+        {
+          "pt": "Depois de um move, só o novo dono pode usar o valor. Antes do move, o dono original pode usá-lo à vontade.",
+          "en": "After a move, only the new owner can use the value. Before the move, the original owner can use it freely."
+        },
+        {
+          "pt": "E se o registro fosse escrito antes da instalação? Compare as linhas 11 e 12.",
+          "en": "What if the log were written before installing? Compare lines 11 and 12."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Trocar a ordem resolve: usamos a peça enquanto ainda somos donos e só depois a entregamos. Também seria correto fazer instalar receber &Peca (um empréstimo), ou derivar Clone e entregar uma cópia, com o custo de duplicar a peça.",
+        "en": "Swapping the order fixes it: we use the part while we still own it and only then hand it over. Making instalar take &Peca (a borrow) would also be correct, or deriving Clone and handing over a copy, at the cost of duplicating the part."
+      },
+      "falhas": {
+        "relatorio": {
+          "pt": "Compilou, mas o relatório da instalação não confere.",
+          "en": "It compiled, but the installation report does not match."
+        },
+        "registro": {
+          "pt": "Compilou, mas o registro da peça não confere.",
+          "en": "It compiled, but the part log does not match."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "E com um número? Este código compila?",
+          "en": "What about a number? Does this code compile?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "Não: lote foi movido para registrar.",
+            "en": "No: lote was moved into registrar."
+          },
+          {
+            "pt": "Sim: u32 é Copy, então registrar recebe uma cópia e lote continua válido.",
+            "en": "Yes: u32 is Copy, so registrar gets a copy and lote stays valid.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Tipos simples de tamanho fixo, como números e bool, são Copy: passar por valor copia os bits, e o original continua usável. Peca tem uma String dentro, que é dona de memória, por isso move.",
+          "en": "Simple fixed-size types such as numbers and bool are Copy: passing by value copies the bits and the original stays usable. Peca holds a String, which owns memory, so it moves."
+        }
+      }
+    },
+    {
+      "id": "ownership-copiar",
+      "tipo": "reparo",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "Cópia ou movimento?",
+        "en": "Copy or move?"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 60,
+      "briefing": [
+        {
+          "pt": "A calibragem lê duas vezes o mesmo sensor de potência e também duplica a carga da bateria.",
+          "en": "Calibration reads the same power sensor twice and also duplicates the battery charge."
+        },
+        {
+          "pt": "Torque montou a rotina, mas ela trava na segunda leitura do sensor.",
+          "en": "Torque built the routine, but it stalls on the second sensor reading."
+        },
+        {
+          "pt": "Uma leitura é só um par de números. Faz sentido ela ser movida, ou poderia ser copiada como um número?",
+          "en": "A reading is just a pair of numbers. Does it make sense for it to move, or could it be copied like a number?"
+        }
+      ],
+      "objetivo": {
+        "pt": "Faça calibrar compilar e devolver energia 80 e potência total 72, mantendo as duas leituras do sensor.",
+        "en": "Make calibrar compile and return energy 80 and total power 72, keeping both sensor readings."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Bateria: 40. Sensor: 12 V, 3 A. Calibragem travada na segunda leitura.",
+          "en": "Battery: 40. Sensor: 12 V, 3 A. Calibration stalled on the second reading."
+        },
+        "depois": {
+          "pt": "Bateria: 80. Sensor lido duas vezes: 72 W no total. Calibragem concluída.",
+          "en": "Battery: 80. Sensor read twice: 72 W total. Calibration complete."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "Qual linha o compilador vai recusar?",
+          "en": "Which line will the compiler refuse?"
+        },
+        "opcoes": [
+          {
+            "pt": "let reserva = carga; (a carga foi movida)",
+            "en": "let reserva = carga; (the charge was moved)"
+          },
+          {
+            "pt": "let segunda = potencia(sensor); (o sensor já foi movido na primeira leitura)",
+            "en": "let segunda = potencia(sensor); (the sensor was already moved by the first reading)",
+            "certa": true
+          },
+          {
+            "pt": "As duas.",
+            "en": "Both."
+          }
+        ],
+        "explicacao": {
+          "pt": "carga é u32, que é Copy: reserva recebe uma cópia. Leitura é uma struct sem Copy, então a primeira chamada de potencia move o sensor e a segunda não pode mais usá-lo.",
+          "en": "carga is u32, which is Copy: reserva gets a copy. Leitura is a struct without Copy, so the first potencia call moves the sensor and the second can no longer use it."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "As duas chamadas de potencia(sensor) precisam continuar no código.",
+          "en": "Both potencia(sensor) calls must stay in the code."
+        },
+        {
+          "pt": "Uma struct só com campos Copy pode virar Copy também, se você pedir com #[derive(...)].",
+          "en": "A struct with only Copy fields can become Copy too, if you ask for it with #[derive(...)]."
+        },
+        {
+          "pt": "Acima de struct Leitura, Copy precisa vir acompanhado de Clone.",
+          "en": "Above struct Leitura, Copy must come together with Clone."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Com #[derive(Clone, Copy)], passar a leitura copia os dois números, como acontece com u32. Isso só é possível porque todos os campos são Copy: uma Peca com String não poderia. Fazer potencia receber &Leitura também seria correto.",
+        "en": "With #[derive(Clone, Copy)], passing the reading copies both numbers, just like u32. That only works because every field is Copy: a Peca with a String could not. Making potencia take &Leitura would also be correct."
+      },
+      "falhas": {
+        "energia": {
+          "pt": "Compilou, mas a energia da bateria não é 80.",
+          "en": "It compiled, but the battery energy is not 80."
+        },
+        "potencia": {
+          "pt": "Compilou, mas a potência total não é 72. As duas leituras continuam lá?",
+          "en": "It compiled, but total power is not 72. Are both readings still there?"
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Daria para colocar #[derive(Clone, Copy)] nesta struct?",
+          "en": "Could #[derive(Clone, Copy)] go on this struct?"
+        },
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Sim, qualquer struct pode ser Copy.",
+            "en": "Yes, any struct can be Copy."
+          },
+          {
+            "pt": "Não: String é dona de memória e não é Copy, então Etiqueta também não pode ser. Clone, sim.",
+            "en": "No: String owns memory and is not Copy, so Etiqueta cannot be either. Clone, yes.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Copy é uma cópia barata de bits. Um tipo que é dono de memória, como String ou Vec, precisa de Clone, que é explícito e pode custar caro.",
+          "en": "Copy is a cheap bit copy. A type that owns memory, like String or Vec, needs Clone, which is explicit and may be expensive."
+        }
+      }
+    },
+    {
+      "id": "ownership-clone",
+      "tipo": "reparo",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "Clone consciente",
+        "en": "Conscious clone"
+      },
+      "falhaInicial": "compilacao",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "O almoxarifado precisa de duas etiquetas iguais, LOTE-3: uma fica na caixa, outra vai para o registro.",
+          "en": "The storeroom needs two identical labels, LOTE-3: one stays on the box, the other goes to the log."
+        },
+        {
+          "pt": "Só que let copia = original não faz uma cópia de String. O que ele faz?",
+          "en": "But let copia = original does not copy a String. What does it do?"
+        }
+      ],
+      "objetivo": {
+        "pt": "duplicar deve devolver duas Strings independentes com LOTE-3.",
+        "en": "duplicar must return two independent Strings with LOTE-3."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Etiquetadora: uma etiqueta só, disputada por duas caixas.",
+          "en": "Labeler: a single label, disputed by two boxes."
+        },
+        "depois": {
+          "pt": "Etiquetadora: duas etiquetas LOTE-3, uma para cada destino.",
+          "en": "Labeler: two LOTE-3 labels, one for each destination."
+        }
+      },
+      "previsao": {
+        "pergunta": {
+          "pt": "O que o compilador diz sobre (original, copia)?",
+          "en": "What does the compiler say about (original, copia)?"
+        },
+        "opcoes": [
+          {
+            "pt": "Nada, devolve as duas etiquetas.",
+            "en": "Nothing, it returns both labels."
+          },
+          {
+            "pt": "Erro: original foi movida para copia e não pode ser usada de novo.",
+            "en": "Error: original moved into copia and cannot be used again.",
+            "certa": true
+          },
+          {
+            "pt": "Erro: falta mut.",
+            "en": "Error: mut is missing."
+          }
+        ],
+        "explicacao": {
+          "pt": "let copia = original move a String. O diagnóstico sugere clonar o valor, se o custo de duplicar for aceitável.",
+          "en": "let copia = original moves the String. The diagnostic suggests cloning the value, if the cost of duplicating is acceptable."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Você precisa de duas Strings de verdade, cada uma com seu dono.",
+          "en": "You need two real Strings, each with its own owner."
+        },
+        {
+          "pt": ".clone() cria uma cópia completa e independente do valor.",
+          "en": ".clone() makes a full, independent copy of the value."
+        },
+        {
+          "pt": "Na linha 3, use original.clone().",
+          "en": "On line 3, use original.clone()."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "clone duplica a memória do texto: agora há duas Strings e dois donos. É explícito de propósito, porque copiar dados grandes custa tempo e memória.",
+        "en": "clone duplicates the text's memory: now there are two Strings and two owners. It is explicit on purpose, because copying large data costs time and memory."
+      },
+      "falhas": {
+        "original": {
+          "pt": "A etiqueta original não confere.",
+          "en": "The original label does not match."
+        },
+        "copia": {
+          "pt": "A cópia não confere.",
+          "en": "The copy does not match."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Depois do clone, mudamos o original. O que aparece?",
+          "en": "After the clone, we change the original. What appears?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "LOTE-3-A LOTE-3-A",
+            "en": "LOTE-3-A LOTE-3-A"
+          },
+          {
+            "pt": "LOTE-3-A LOTE-3",
+            "en": "LOTE-3-A LOTE-3",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "O clone é independente: mudar um não muda o outro.",
+          "en": "The clone is independent: changing one does not change the other."
+        }
+      }
+    }
+  ]
+}

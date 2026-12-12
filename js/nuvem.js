@@ -1,0 +1,160 @@
+// Conta opcional do Hermit.rs: o mesmo projeto Supabase do Coral.py e do Silk.web
+// (uma conta Code Fauna para todos os jogos). A chave abaixo é a publicável, pública
+// por projeto: quem protege os dados são as regras RLS do banco (supabase/esquema.sql).
+// Nunca coloque aqui a chave service_role.
+(function () {
+  'use strict';
+  const NUVEM = {
+    url: 'https://mssudkzjvzbbdnlwnxso.supabase.co',
+    chave: 'sb_publishable_PSiSjHw3-xnuczAaKUvrOg_B0oe5wuR',
+    provedores: ['google', 'github', 'azure'],
+    tabela: 'progresso_rs'
+  };
+  const LIB = {
+    src: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js',
+    integrity: 'sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u'
+  };
+  const ICONES = {
+    google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+    github: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z"/></svg>',
+    azure: '<svg viewBox="0 0 23 23" aria-hidden="true"><path fill="#f35325" d="M1 1h10v10H1z"/><path fill="#81bc06" d="M12 1h10v10H12z"/><path fill="#05a6f0" d="M1 12h10v10H1z"/><path fill="#ffba08" d="M12 12h10v10H12z"/></svg>'
+  };
+  const NOMES = { google: 'Google', github: 'GitHub', azure: 'Microsoft' };
+
+  let sb = null;
+  let usuario = null;
+  let ativos = null; // provedores ligados no Supabase (null = não deu para saber)
+  let estado = 'carregando'; // carregando | fora | dentro | off
+  let ao = { mudou() {}, progresso() { return null; }, juntar(a) { return a; }, aviso() {} };
+  let envioT = null;
+
+  // Só espera o login se houver uma sessão guardada ou se a pessoa está voltando do provedor.
+  function temSessao() {
+    try {
+      return /access_token|[?&]code=|error_description/.test(location.href) ||
+        Object.keys(localStorage).some((k) => /^sb-.*-auth-token/.test(k));
+    } catch (e) { return true; }
+  }
+
+  function carregarLib() {
+    return new Promise((ok, falha) => {
+      if (window.supabase) return ok();
+      const el = document.createElement('script');
+      el.src = LIB.src;
+      el.integrity = LIB.integrity;
+      el.crossOrigin = 'anonymous';
+      el.referrerPolicy = 'no-referrer';
+      el.onload = ok;
+      el.onerror = falha;
+      document.head.appendChild(el);
+    });
+  }
+
+  async function iniciar(callbacks) {
+    ao = Object.assign(ao, callbacks || {});
+    if (!temSessao()) estado = 'fora';
+    try {
+      await carregarLib();
+      sb = window.supabase.createClient(NUVEM.url, NUVEM.chave);
+      try {
+        const r = await fetch(NUVEM.url + '/auth/v1/settings', { headers: { apikey: NUVEM.chave }, credentials: 'omit' });
+        const j = await r.json();
+        ativos = NUVEM.provedores.filter((p) => j.external && j.external[p]);
+      } catch (e) { ativos = null; }
+      const { data } = await sb.auth.getSession();
+      await entrou(data.session);
+      sb.auth.onAuthStateChange((ev, ses) => {
+        if (ev === 'SIGNED_OUT') { usuario = null; estado = 'fora'; ao.mudou(); }
+        else if (ses && (!usuario || usuario.id !== ses.user.id)) entrou(ses);
+      });
+      limparUrl();
+    } catch (e) {
+      sb = null; estado = 'off'; ao.mudou();
+    }
+  }
+
+  // Tira os parâmetros do retorno do login da barra de endereço.
+  function limparUrl() {
+    if (/[?&](code|error)=|#access_token/.test(location.href)) {
+      history.replaceState(null, '', location.pathname);
+    }
+  }
+
+  async function entrou(ses) {
+    if (!ses) { usuario = null; estado = 'fora'; ao.mudou(); return; }
+    usuario = ses.user;
+    estado = 'dentro';
+    const { data, error } = await sb.from(NUVEM.tabela).select('dados').eq('user_id', usuario.id).maybeSingle();
+    if (error) ao.aviso('offline');
+    ao.juntar(data && data.dados);
+    ao.mudou();
+    salvar();
+  }
+
+  function salvar() {
+    if (!sb || !usuario) return;
+    clearTimeout(envioT);
+    envioT = setTimeout(enviar, 700);
+  }
+
+  async function enviar() {
+    if (!sb || !usuario) return;
+    const dados = ao.progresso();
+    if (!dados) return;
+    const { error } = await sb.from(NUVEM.tabela).upsert({ user_id: usuario.id, dados, atualizado: new Date().toISOString() });
+    if (error) ao.aviso('offline');
+  }
+
+  function entrar(p) {
+    if (!sb || NUVEM.provedores.indexOf(p) < 0) return;
+    sb.auth.signInWithOAuth({
+      provider: p,
+      options: Object.assign({ redirectTo: location.origin + location.pathname }, p === 'azure' ? { scopes: 'email' } : {})
+    });
+  }
+
+  async function sair() {
+    clearTimeout(envioT);
+    if (sb && usuario) await enviar();
+    usuario = null; estado = 'fora';
+    if (sb) await sb.auth.signOut().catch(() => {});
+    ao.mudou();
+  }
+
+  async function apagarConta() {
+    if (!sb || !usuario) return false;
+    const { error } = await sb.rpc('apagar_minha_conta');
+    if (error) return false;
+    clearTimeout(envioT);
+    await sb.auth.signOut().catch(() => {});
+    usuario = null; estado = 'fora';
+    ao.mudou();
+    return true;
+  }
+
+  function nome() {
+    if (!usuario) return '';
+    const m = usuario.user_metadata || {};
+    return m.user_name || m.name || usuario.email || '';
+  }
+
+  function contaParaExportar() {
+    if (!usuario) return null;
+    return {
+      id: usuario.id, email: usuario.email || null, nome: nome() || null,
+      provedor: (usuario.app_metadata && usuario.app_metadata.provider) || null, criada: usuario.created_at || null
+    };
+  }
+
+  // Botões que aparecem: os provedores ligados no Supabase; se não deu para consultar, os três.
+  function provedores() {
+    if (estado === 'off') return [];
+    return ativos && ativos.length ? ativos : NUVEM.provedores.slice();
+  }
+
+  window.HermitNuvem = {
+    iniciar, entrar, sair, salvar, apagarConta, provedores, nome, contaParaExportar,
+    icone: (p) => ICONES[p] || '', nomeProvedor: (p) => NOMES[p] || p,
+    get estado() { return estado; }, get logado() { return !!usuario; }, get pronto() { return !!sb; }
+  };
+})();

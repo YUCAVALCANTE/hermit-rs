@@ -1,0 +1,754 @@
+// Hermit.rs: mapa da estação, setores, missões e progresso.
+// Sem dependências: dados em js/dados.js, textos em js/textos.js, arte em js/arte.js,
+// sons em js/audio.js, compilação em js/motor.js e conta opcional em js/nuvem.js.
+(function () {
+  'use strict';
+  const D = window.HERMIT_DADOS;
+  const TX = window.HERMIT_TEXTOS;
+  const A = window.HermitArte;
+  const SOM = window.HermitAudio;
+  const MOTOR = window.HermitMotor;
+  const NUVEM = window.HermitNuvem;
+  const CHAVE = 'hermit-rs-v1';
+  const REPO = 'https://github.com/YUCAVALCANTE/hermit-rs';
+
+  const MUNDOS = D.mundos;
+  const MISSOES = [];
+  MUNDOS.forEach((m) => m.missoes.forEach((x) => { x.mundo = m.id; MISSOES.push(x); }));
+  const porId = (id) => MISSOES.find((x) => x.id === id);
+  const mundoDe = (id) => MUNDOS.find((m) => m.id === id);
+
+  // ---------- Estado salvo ----------
+  function novoEstado(base) {
+    const b = base || {};
+    return {
+      v: 1, idioma: b.idioma || 'pt',
+      som: b.som !== undefined ? b.som : true, escala: b.escala || 1, movimento: b.movimento || 'normal',
+      livre: false, feitas: {}, codigo: {}, consentiu: false, bemvindo: false, convite: 0
+    };
+  }
+  function carregar() {
+    try {
+      const s = JSON.parse(localStorage.getItem(CHAVE) || 'null');
+      if (s && s.v === 1) return Object.assign(novoEstado(), s);
+    } catch (e) { /* estado corrompido: começa de novo */ }
+    return novoEstado();
+  }
+  let S = carregar();
+  function salvar() {
+    try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* modo privado */ }
+    NUVEM.salvar();
+  }
+  // O que vai para a nuvem: só progresso, nunca preferências do aparelho.
+  function progressoNuvem() { return { v: 1, feitas: S.feitas, codigo: S.codigo, consentiu: S.consentiu }; }
+  // Junta o progresso do navegador com o da conta: nada feito em um dos dois se perde.
+  function juntar(r) {
+    if (!r || typeof r !== 'object') return;
+    const f = Object.assign({}, r.feitas || {});
+    Object.entries(S.feitas).forEach(([k, v]) => {
+      const o = f[k];
+      f[k] = o ? { xp: Math.max(o.xp || 0, v.xp || 0), transf: !!(o.transf || v.transf) } : v;
+    });
+    S.feitas = f;
+    S.codigo = Object.assign({}, r.codigo || {}, S.codigo);
+    S.consentiu = !!(S.consentiu || r.consentiu);
+    try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* ignore */ }
+  }
+
+  const t = (k) => TX[S.idioma][k];
+  const tr = (o) => (o ? (o[S.idioma] || o.pt || '') : '');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- Progresso ----------
+  const feita = (id) => !!S.feitas[id];
+  const xpTotal = () => Object.values(S.feitas).reduce((a, f) => a + (f.xp || 0), 0);
+  const nFeitas = () => MISSOES.filter((x) => feita(x.id)).length;
+  const feitasMundo = (m) => m.missoes.filter((x) => feita(x.id)).length;
+  const mundoCompleto = (m) => feitasMundo(m) === m.missoes.length;
+  const seloMundo = (m) => mundoCompleto(m) && m.missoes.filter((x) => x.tipo !== 'licao').every((x) => S.feitas[x.id].transf);
+  const nSelos = () => MUNDOS.filter(seloMundo).length;
+  function aberto(m) {
+    if (S.livre) return true;
+    const i = MUNDOS.indexOf(m);
+    return i === 0 || mundoCompleto(MUNDOS[i - 1]);
+  }
+  const proximaMissao = () => MISSOES.find((x) => !feita(x.id) && aberto(mundoDe(x.mundo)));
+
+  // ---------- Ícones ----------
+  const IC = {
+    ajustes: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6h-4l-.4 2.6c-.6.3-1.2.6-1.7 1l-2.5-1-2 3.4L4.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>',
+    conta: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg>',
+    contaOk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#A8D5B0" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg>',
+    licao: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zm16 0h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z"/></svg>',
+    reparo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 6.5a5 5 0 0 1-6.6 4.7L6 19.6a2 2 0 0 1-2.8-2.8l8.4-8.4A5 5 0 0 1 17.5 3l-3 3 .8 2.7 2.7.8z"/></svg>',
+    desafio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.5 16.2L5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg>',
+    cadeado: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4z"/></svg>',
+    selo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.4 2.2 3.2-.4.9 3.1 2.8 1.6-1.2 3 1.2 3-2.8 1.6-.9 3.1-3.2-.4L12 22l-2.4-2.2-3.2.4-.9-3.1-2.8-1.6 1.2-3-1.2-3 2.8-1.6.9-3.1 3.2.4z"/></svg>'
+  };
+
+  // ---------- Destaque de sintaxe Rust ----------
+  const KW = 'as|async|await|break|const|continue|crate|dyn|else|enum|extern|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|Self|static|struct|super|trait|true|type|unsafe|use|where|while';
+  const TY = 'u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize|f32|f64|bool|char|str|String|Vec|Option|Result|Some|None|Ok|Err|Box|HashMap';
+  const RE_RS = new RegExp('(//.*$)|("(?:[^"\\\\]|\\\\.)*")|(\'(?:[^\'\\\\]|\\\\.)\')|\\b([a-z_][a-z0-9_]*!)|\\b(' + KW + ')\\b|\\b(' + TY + '|[A-Z][A-Za-z0-9_]*)\\b|\\b(\\d[\\d_]*(?:\\.\\d+)?(?:[iu](?:8|16|32|64|128|size)|f32|f64)?)\\b', 'gm');
+  function destacar(src) {
+    let saida = '';
+    let i = 0;
+    src.replace(RE_RS, (m, cm, st, ch, mac, kw, ty, nu, off) => {
+      saida += esc(src.slice(i, off));
+      const cl = cm ? 'cm' : (st || ch) ? 'st' : mac ? 'mac' : kw ? 'kw' : ty ? 'ty' : 'nu';
+      saida += '<span class="' + cl + '">' + esc(m) + '</span>';
+      i = off + m.length;
+      return m;
+    });
+    return saida + esc(src.slice(i));
+  }
+  const blocoCodigo = (c, rotulo) => c ? '<pre class="codigo" tabindex="0"' + (rotulo ? ' aria-label="' + esc(rotulo) + '"' : '') + '><code>' + destacar(c.replace(/\s+$/, '')) + '</code></pre>' : '';
+  function diag(texto) {
+    return texto.split('\n').map((l) => {
+      if (/^error/.test(l)) return '<span class="e">' + esc(l) + '</span>';
+      if (/^(warning|help|note|\s*= (help|note))/.test(l)) return '<span class="a">' + esc(l) + '</span>';
+      return esc(l);
+    }).join('\n');
+  }
+  function blocoResultado(r) {
+    if (!r) return '';
+    if (r.tipo === 'saida') return '<div class="saida"><p class="rotulo">' + t('saida') + '</p><pre>' + esc(r.texto || ' ') + '</pre></div>';
+    const rot = r.tipo === 'panico' ? t('panico') : t('compiladorDisse');
+    return '<div class="saida erro"><p class="rotulo">' + rot + '</p><pre class="diag">' + diag(r.texto || '') + '</pre></div>';
+  }
+
+  // ---------- Elementos fixos ----------
+  const $ = (s, r) => (r || document).querySelector(s);
+  const main = $('#principal');
+  const menu = $('#menu-ajustes');
+  const bAjustes = $('#b-ajustes');
+  const bConta = $('#b-conta');
+
+  function aplicarPreferencias() {
+    document.documentElement.lang = S.idioma === 'en' ? 'en' : 'pt-BR';
+    document.documentElement.style.setProperty('--escala', String(S.escala));
+    document.body.classList.toggle('sem-movimento', S.movimento === 'reduzido');
+    SOM.definir(S.som);
+    $('#pular').textContent = t('pular');
+    $('#voltar-leitor').textContent = t('voltarLeitor');
+    $('#marca-sub').textContent = t('marcaSub');
+    $('#marca').setAttribute('aria-label', t('marcaRotulo'));
+    $('#rodape-texto').textContent = t('rodape');
+    bAjustes.innerHTML = IC.ajustes;
+    bAjustes.setAttribute('aria-label', t('ajustes'));
+    bConta.innerHTML = NUVEM.logado ? IC.contaOk : IC.conta;
+    bConta.setAttribute('aria-label', NUVEM.logado ? t('conectadoComo')(NUVEM.nome()) : t('entrar'));
+    $('#xp-topo').textContent = xpTotal() + ' XP';
+    renderRodape();
+  }
+
+  function renderRodape() {
+    let h = '<a href="privacidade.html">' + t('privacidade') + '</a><a href="termos.html">' + t('termos') + '</a>' +
+      '<a href="' + REPO + '" rel="noopener">' + t('codigoFonte') + '</a>' +
+      '<button class="b-link" type="button" data-acao="baixar">' + t('baixarDados') + '</button>';
+    if (NUVEM.logado) h += '<button class="b-link" type="button" data-acao="apagar-conta">' + t('apagarConta') + '</button>';
+    $('#rodape-nav').innerHTML = h;
+  }
+
+  function renderMenu() {
+    const grupo = (acao, opcoes, atual) => '<div class="grupo">' + opcoes.map(([v, r]) =>
+      '<button type="button" class="b-sec" data-acao="' + acao + '" data-v="' + v + '" aria-pressed="' + (String(atual) === String(v)) + '">' + r + '</button>').join('') + '</div>';
+    menu.innerHTML = '<h2>' + t('ajustes') + '</h2>' +
+      '<div class="ajuste"><span>' + t('idioma') + '</span>' + grupo('idioma', [['pt', 'PT'], ['en', 'EN']], S.idioma) + '</div>' +
+      '<div class="ajuste"><span>' + t('som') + '</span>' + grupo('som', [['1', t('ligado')], ['0', t('desligado')]], S.som ? 1 : 0) + '</div>' +
+      '<div class="ajuste"><span>' + t('texto') + '</span>' + grupo('escala', [['1', 'A'], ['1.15', 'A+'], ['1.3', 'A++']], S.escala) + '</div>' +
+      '<div class="ajuste"><span>' + t('movimento') + '</span>' + grupo('movimento', [['normal', t('normal')], ['reduzido', t('reduzido')]], S.movimento) + '</div>';
+  }
+  function alternarMenu(abrir) {
+    const vai = abrir !== undefined ? abrir : menu.hidden;
+    if (vai) renderMenu();
+    menu.hidden = !vai;
+    bAjustes.setAttribute('aria-expanded', String(vai));
+    if (vai) { const b = menu.querySelector('button[aria-pressed="true"]'); if (b) b.focus(); }
+  }
+
+  // ---------- Avisos ----------
+  let toastT = null;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(() => { el.hidden = true; }, 4200);
+  }
+  const anunciar = (msg) => { const a = $('#anuncio'); a.textContent = ''; setTimeout(() => { a.textContent = msg; }, 30); };
+
+  // ---------- Modais ----------
+  let modalAtual = null;
+  let focoAntes = null;
+  function abrirModal(tipo, extra) {
+    if (!modalAtual) focoAntes = document.activeElement;
+    modalAtual = { tipo, extra };
+    renderModal();
+  }
+  function fecharModal() {
+    if (modalAtual && modalAtual.tipo === 'bemvindo') { S.bemvindo = true; salvar(); }
+    if (modalAtual && modalAtual.extra && modalAtual.extra.cancelar) modalAtual.extra.cancelar();
+    modalAtual = null;
+    $('#modal-raiz').innerHTML = '';
+    if (focoAntes && document.contains(focoAntes)) focoAntes.focus();
+  }
+  function botoesLogin() {
+    const lista = NUVEM.provedores();
+    if (!lista.length) return '<p>' + t('loginIndisponivel') + '</p>';
+    const esperando = NUVEM.estado === 'carregando' && !NUVEM.pronto;
+    return '<div class="logins">' + lista.map((p) => '<button type="button" class="b-login' + (p === 'github' ? ' gh' : '') + '" data-acao="entrar" data-v="' + p + '"' + (esperando ? ' disabled' : '') + '>' +
+      NUVEM.icone(p) + '<span>' + t('entrarCom')(NUVEM.nomeProvedor(p)) + '</span></button>').join('') + '</div>';
+  }
+  function renderModal() {
+    const raiz = $('#modal-raiz');
+    if (!modalAtual) { raiz.innerHTML = ''; return; }
+    const m = modalAtual;
+    let h = '';
+    if (m.tipo === 'bemvindo' || m.tipo === 'convite') {
+      const titulo = m.tipo === 'bemvindo' ? t('bemVindo') : t('entrar');
+      const texto = m.tipo === 'bemvindo' ? t('bemVindoTexto') : t('convite');
+      h = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="md">' +
+        '<div class="topo-modal">' + A.hermit({ estado: 'falando' }) + '<h2 id="mt">' + titulo + '</h2></div>' +
+        '<p id="md">' + texto + '</p>' + botoesLogin() +
+        '<p class="ou">' + t('semContaNota') + '</p>' +
+        '<div class="linha-botoes"><button type="button" class="b-sec" data-acao="fechar-modal">' + t('jogarSemConta') + '</button></div>' +
+        '<p class="pequeno"><a href="privacidade.html">' + t('privacidade') + '</a> · <a href="termos.html">' + t('termos') + '</a></p></div>';
+    } else if (m.tipo === 'conta') {
+      h = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">' +
+        '<div class="topo-modal">' + A.hermit({}) + '<h2 id="mt">' + t('conta') + '</h2></div>' +
+        '<p>' + esc(t('conectadoComo')(NUVEM.nome())) + '</p>' +
+        '<div class="linha-botoes"><button type="button" class="b-sec" data-acao="sair">' + t('sair') + '</button>' +
+        '<button type="button" class="b-sec" data-acao="baixar">' + t('baixarDados') + '</button></div>' +
+        '<div class="linha-botoes"><button type="button" class="b-link" data-acao="apagar-conta">' + t('apagarConta') + '</button>' +
+        '<button type="button" class="b-sec" data-acao="fechar-modal">' + t('fechar') + '</button></div></div>';
+    } else if (m.tipo === 'apagar') {
+      h = '<div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="mt" aria-describedby="md">' +
+        '<div class="topo-modal">' + A.hermit({ estado: 'erro' }) + '<h2 id="mt">' + t('apagarTitulo') + '</h2></div>' +
+        '<p id="md">' + t('apagarTexto') + '</p>' +
+        '<div class="linha-botoes"><button type="button" class="b-sec" data-acao="fechar-modal">' + t('cancelar') + '</button>' +
+        '<button type="button" class="b-pri" data-acao="apagar-sim">' + t('apagarSim') + '</button></div></div>';
+    } else if (m.tipo === 'consentimento') {
+      h = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="md">' +
+        '<div class="topo-modal">' + A.personagem('torque') + '<h2 id="mt">' + t('consentTitulo') + '</h2></div>' +
+        '<p id="md">' + t('consentTexto') + '</p>' +
+        '<div class="linha-botoes"><button type="button" class="b-pri" data-acao="consentir">' + t('consentOk') + '</button>' +
+        '<button type="button" class="b-sec" data-acao="fechar-modal">' + t('cancelar') + '</button></div>' +
+        '<p class="pequeno"><a href="privacidade.html">' + t('privacidade') + '</a></p></div>';
+    }
+    raiz.innerHTML = '<div class="fundo-modal" data-acao="fundo-modal">' + h + '</div>';
+    const primeiro = raiz.querySelector('.modal button:not(:disabled), .modal a');
+    if (primeiro) primeiro.focus();
+  }
+  // Mantém o foco dentro do modal aberto.
+  document.addEventListener('keydown', (e) => {
+    if (!modalAtual) return;
+    if (e.key === 'Escape') { e.preventDefault(); fecharModal(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...document.querySelectorAll('#modal-raiz .modal button:not(:disabled), #modal-raiz .modal a')];
+    if (!f.length) return;
+    const i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+  });
+
+  // ---------- Rotas ----------
+  function rota() {
+    const h = location.hash.replace(/^#\/?/, '').split('/');
+    if (h[0] === 'setor' && mundoDe(h[1])) return { tela: 'setor', mundo: mundoDe(h[1]) };
+    if (h[0] === 'missao' && porId(h[1])) return { tela: 'missao', missao: porId(h[1]) };
+    return { tela: 'mapa' };
+  }
+  const ir = (h) => { if (location.hash === h) render(); else location.hash = h; };
+
+  let M = null; // estado da missão aberta (não é salvo)
+  function render(manterFoco) {
+    const r = rota();
+    alternarMenu(false);
+    if (r.tela === 'missao') {
+      const mundo = mundoDe(r.missao.mundo);
+      if (!aberto(mundo)) { ir('#/'); return; }
+      if (!M || M.missao !== r.missao) M = novaMissao(r.missao);
+      renderMissao();
+    } else {
+      M = null;
+      if (r.tela === 'setor') {
+        if (!aberto(r.mundo)) { ir('#/'); return; }
+        renderSetor(r.mundo);
+      } else renderMapa();
+    }
+    aplicarPreferencias();
+    pintarBarras();
+    if (!manterFoco) {
+      const h1 = main.querySelector('h1');
+      if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
+      window.scrollTo(0, 0);
+    }
+    document.title = (r.tela === 'mapa' ? '' : (main.querySelector('h1') || {}).textContent + ' · ') + 'Hermit.rs · Code Fauna';
+  }
+  function pintarBarras() {
+    main.querySelectorAll('[data-largura]').forEach((el) => { el.style.width = el.dataset.largura + '%'; });
+  }
+
+  // ---------- Mapa ----------
+  function renderMapa() {
+    const total = MISSOES.length;
+    const n = nFeitas();
+    const prox = proximaMissao();
+    const pct = Math.round((n / total) * 100);
+    let h = '<section class="capa"><div class="capa-texto">' +
+      '<p class="sobre">' + t('capaSobre') + '</p><h1>' + t('capaTitulo') + '</h1><p class="lead">' + t('capaLead') + '</p>' +
+      '<div class="painel-numeros"><div class="numero"><strong>' + xpTotal() + '</strong><span>' + t('nXp') + '</span></div>' +
+      '<div class="numero"><strong>' + n + '/' + total + '</strong><span>' + t('nMissoes') + '</span></div>' +
+      '<div class="numero"><strong>' + nSelos() + '/' + MUNDOS.length + '</strong><span>' + t('nSelos') + '</span></div></div>' +
+      '<div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + esc(t('missoesDe')(n, total)) + '"><i data-largura="' + pct + '"></i></div>' +
+      '<div class="linha-botoes">' + (prox ? '<button type="button" class="b-pri" data-acao="abrir-missao" data-v="' + prox.id + '">' + (n ? t('continuar') : t('comecar')) + '</button>' : '') + '</div>' +
+      '</div><div class="capa-arte">' + A.estacao(t('estacaoTitulo')) + '<div class="hermit-capa">' + A.hermit({ estado: 'falando' }) + '</div></div></section>';
+    [1, 2, 3, 4].forEach((ato) => {
+      const ms = MUNDOS.filter((m) => m.ato === ato);
+      h += '<section class="ato" aria-labelledby="ato' + ato + '"><div class="ato-cab"><h2 id="ato' + ato + '">' + t('atos')[ato - 1] + '</h2><span>' + t('atosSub')[ato - 1] + '</span></div><ul class="mundos">';
+      ms.forEach((m) => {
+        const ab = aberto(m);
+        const f = feitasMundo(m);
+        const selo = seloMundo(m);
+        h += '<li><button type="button" class="mundo-cartao' + (ab ? '' : ' trancado') + '" data-acao="abrir-setor" data-v="' + m.id + '"' + (ab ? '' : ' aria-disabled="true"') + '>' +
+          '<span class="mini">' + A.cena(m.cena, { ativa: mundoCompleto(m), mini: true }) + '</span><span class="info">' +
+          '<span class="num">' + t('setor') + ' ' + String(m.numero).padStart(2, '0') + (ab ? '' : ' · ' + t('trancado')) + '</span>' +
+          '<span class="nome">' + esc(tr(m.nome)) + '</span><span class="tema">' + esc(tr(m.tema)) + '</span>' +
+          '<span class="rodape-c"><span>' + (ab ? t('missoesDe')(f, m.missoes.length) : t('trancadoDica')) + '</span>' +
+          '<span class="selo' + (selo ? ' ganho' : '') + '">' + (ab ? IC.selo : IC.cadeado) + '<span class="so-leitor">' + (selo ? t('seloGanho') : t('seloFalta')) + '</span></span></span>' +
+          '</span></button></li>';
+      });
+      h += '</ul></section>';
+    });
+    h += '<div class="nota-livre"><span>' + t('jaProgramo') + '</span><button type="button" class="b-sec" data-acao="livre" aria-pressed="' + S.livre + '">' + (S.livre ? t('fecharTodos') : t('abrirTodos')) + '</button></div>';
+    main.innerHTML = h;
+  }
+
+  // ---------- Setor ----------
+  function renderSetor(m) {
+    const f = feitasMundo(m);
+    const pct = Math.round((f / m.missoes.length) * 100);
+    let h = '<div class="cab-tela"><button type="button" class="b-link" data-acao="mapa">&lt; ' + t('voltarMapa') + '</button></div>' +
+      '<section class="mundo-topo"><div class="cena' + (mundoCompleto(m) ? ' ativa' : '') + '">' + A.cena(m.cena, { ativa: mundoCompleto(m) }) + '</div><div>' +
+      '<p class="sobre">' + t('setor') + ' ' + String(m.numero).padStart(2, '0') + ' · ' + t('atos')[m.ato - 1] + '</p>' +
+      '<h1>' + esc(tr(m.nome)) + '</h1><p class="lead">' + esc(tr(m.tema)) + '</p>' +
+      '<div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + esc(t('missoesDe')(f, m.missoes.length)) + '"><i data-largura="' + pct + '"></i></div>' +
+      '<p class="sub-barra">' + t('missoesDe')(f, m.missoes.length) + ' · <span class="selo' + (seloMundo(m) ? ' ganho' : '') + '">' + IC.selo + (seloMundo(m) ? t('seloGanho') : t('seloFalta')) + '</span></p>' +
+      '<p class="pequeno">' + t('seloExplica') + '</p></div></section><ol class="missoes">';
+    m.missoes.forEach((x, i) => {
+      const ok = feita(x.id);
+      h += '<li><button type="button" class="missao-item' + (ok ? ' feita' : '') + '" data-acao="abrir-missao" data-v="' + x.id + '">' +
+        '<span class="ic">' + (ok ? IC.ok : IC[x.tipo]) + '</span><span><span class="tipo">' + (i + 1) + ' · ' + t('tipos')[x.tipo] + ' · ' + esc(t('falas')[x.personagem] || 'Hermit') + '</span>' +
+        '<span class="tit">' + esc(tr(x.titulo)) + '</span></span>' +
+        '<span class="lado">' + (ok ? '<span class="ok">' + t('feita') + '</span>' : x.xp + ' XP') + '</span></button></li>';
+    });
+    main.innerHTML = h + '</ol>';
+  }
+
+  // ---------- Missão ----------
+  function etapasDe(x) {
+    if (x.tipo === 'licao') return ['aprender', 'pergunta'];
+    if (x.tipo === 'reparo') return ['contexto', 'previsao', 'reparo', 'transferencia', 'resultado'];
+    return ['contexto', 'reparo', 'transferencia', 'resultado'];
+  }
+  function novaMissao(x) {
+    return {
+      missao: x, etapas: etapasDe(x), etapa: 0, slide: 0,
+      resp: {}, // respostas por pergunta: { escolha, confirmada }
+      pistas: 0, tentativas: 0, verificando: false, ultimo: null, solucao: false, aprovado: feita(x.id), xpGanho: 0, seloNovo: false,
+      humor: ''
+    };
+  }
+  const etapaAtual = () => M.etapas[M.etapa];
+
+  function renderMissao() {
+    const x = M.missao;
+    const mundo = mundoDe(x.mundo);
+    const nomes = x.tipo === 'licao' ? t('etapasLicao') : x.tipo === 'reparo' ? t('etapasReparo') : t('etapasDesafio');
+    const et = etapaAtual();
+    const ativa = M.aprovado || et === 'resultado';
+    let h = '<div class="cab-tela"><button type="button" class="b-link" data-acao="abrir-setor" data-v="' + mundo.id + '">&lt; ' + t('voltarSetor') + ' ' + esc(tr(mundo.nome)) + '</button></div>' +
+      '<div class="missao-grade"><aside class="coluna-cena"><div class="cena' + (ativa ? ' ativa' : '') + '">' + A.cena(mundo.cena, { ativa }) + '</div>';
+    if (x.estado) {
+      h += '<div class="cartao-estado"><p class="rotulo">' + (ativa ? t('estadoDepois') : t('estadoAntes')) + '</p><p>' + esc(tr(ativa ? x.estado.depois : x.estado.antes)) + '</p></div>';
+    }
+    h += '<div class="fala"><div class="personagem">' + (x.personagem === 'hermit' || !x.personagem ? A.hermit({ estado: M.humor || 'falando' }) : A.personagem(x.personagem)) + '</div>' +
+      '<div class="balao" aria-live="polite"><p class="quem">' + esc(t('falas')[x.personagem] || 'Hermit') + '</p>' + falaAtual() + '</div></div></aside>';
+    h += '<section class="painel-missao"><p class="sobre">' + t('tipos')[x.tipo] + ' · ' + x.xp + ' XP</p><h1>' + esc(tr(x.titulo)) + '</h1>' +
+      '<ol class="etapas" aria-label="' + t('etapasRotulo') + '">' + nomes.map((n, i) => '<li' + (i === M.etapa ? ' aria-current="step"' : '') + (i < M.etapa ? ' class="feita"' : '') + '>' + n + '</li>').join('') + '</ol>' +
+      '<div class="painel">' + corpoEtapa() + '</div></section></div>';
+    main.innerHTML = h;
+    ligarOficina();
+  }
+
+  function falaAtual() {
+    const x = M.missao;
+    const et = etapaAtual();
+    const p = (s) => '<p>' + esc(s) + '</p>';
+    if (M.humor === 'feliz') return p(t('falaAprovado'));
+    if (M.humor === 'erro') return p(t('falaErro'));
+    if (et === 'contexto') return (x.briefing || []).map((b) => p(tr(b))).join('');
+    if (et === 'aprender') return p(x.slides[M.slide].codigo ? t('falaSlideCodigo') : t('falaSlide'));
+    if (et === 'pergunta') return p(t('falaPergunta'));
+    if (et === 'reparo' || et === 'previsao') return p(tr(x.objetivo));
+    if (et === 'transferencia') return p(t('transferencia'));
+    if (et === 'resultado') return p(t('falaAprovado'));
+    return p(t('falaCapa'));
+  }
+
+  function pergunta(chave, q, opts) {
+    const r = M.resp[chave] || {};
+    const confirmada = !!r.confirmada;
+    let h = blocoCodigo(q.codigo);
+    h += '<fieldset class="opcoes"><legend>' + esc(tr(q.texto || q.pergunta)) + '</legend>';
+    q.opcoes.forEach((o, i) => {
+      let cl = '';
+      if (confirmada && o.certa) cl = ' certa';
+      else if (confirmada && r.escolha === i) cl = ' errada';
+      h += '<label class="opcao' + cl + '"><input type="radio" name="q-' + chave + '" value="' + i + '" data-acao="escolher" data-chave="' + chave + '"' +
+        (r.escolha === i ? ' checked' : '') + (confirmada ? ' disabled' : '') + '><span>' + esc(tr(o)) + '</span></label>';
+    });
+    h += '</fieldset>';
+    if (!confirmada) {
+      h += '<p class="aviso-escolha" id="aviso-' + chave + '" hidden>' + t('escolhaUma') + '</p>' +
+        '<div class="linha-botoes"><button type="button" class="b-pri" data-acao="confirmar" data-chave="' + chave + '">' + t('confirmar') + '</button></div>';
+    } else {
+      const acertou = q.opcoes[r.escolha] && q.opcoes[r.escolha].certa;
+      h += '<div class="retorno ' + (acertou ? 'ok' : 'alerta') + '" role="status"><h3>' + (acertou ? t('certo') : t('quase')) + '</h3><p>' + esc(tr(q.explicacao)) + '</p></div>';
+      if (q.resultado) h += '<p class="subrotulo">' + t('oQueAconteceu') + '</p>' + blocoResultado(q.resultado);
+      h += '<div class="linha-botoes">' + opts.depois + '</div>';
+    }
+    return h;
+  }
+
+  function corpoEtapa() {
+    const x = M.missao;
+    const et = etapaAtual();
+    if (et === 'aprender') {
+      const s = x.slides[M.slide];
+      const ultimo = M.slide === x.slides.length - 1;
+      return '<h2>' + IC.licao + t('etapasLicao')[0] + '</h2><p class="slide-cont">' + t('slideDe')(M.slide + 1, x.slides.length) + '</p>' +
+        '<p class="texto-slide">' + esc(tr(s.texto)) + '</p>' + blocoCodigo(s.codigo) +
+        (s.saida !== undefined ? blocoResultado({ tipo: 'saida', texto: s.saida }) : '') +
+        '<div class="linha-botoes">' + (M.slide > 0 ? '<button type="button" class="b-sec" data-acao="slide" data-v="-1">' + t('anterior') + '</button>' : '') +
+        '<button type="button" class="b-pri" data-acao="' + (ultimo ? 'avancar' : 'slide') + '" data-v="1">' + (ultimo ? t('irPergunta') : t('proximo')) + '</button></div>';
+    }
+    if (et === 'pergunta') {
+      return '<h2>' + t('etapasLicao')[1] + '</h2>' + pergunta('licao', x.pergunta, { depois: '<button type="button" class="b-pri" data-acao="concluir">' + t('verResultado') + '</button>' }) +
+        (M.concluida ? blocoConclusao() : '');
+    }
+    if (et === 'contexto') {
+      return '<h2>' + t('etapasReparo')[0] + '</h2>' + (x.briefing || []).map((b) => '<p>' + esc(tr(b)) + '</p>').join('') +
+        '<div class="retorno"><h3>' + t('objetivo') + '</h3><p>' + esc(tr(x.objetivo)) + '</p></div>' +
+        '<div class="linha-botoes"><button type="button" class="b-pri" data-acao="avancar">' + (x.tipo === 'reparo' ? t('irPrevisao') : t('irReparo')) + '</button></div>';
+    }
+    if (et === 'previsao') {
+      return '<h2>' + t('etapasReparo')[1] + '</h2>' + pergunta('previsao', x.previsao, { depois: '<button type="button" class="b-pri" data-acao="avancar">' + t('irReparo') + '</button>' });
+    }
+    if (et === 'reparo') return corpoOficina();
+    if (et === 'transferencia') {
+      return '<h2>' + t('transferencia') + '</h2>' + pergunta('transf', x.transferencia, { depois: '<button type="button" class="b-pri" data-acao="concluir">' + t('verResultado') + '</button>' });
+    }
+    if (et === 'resultado') return blocoConclusao();
+    return '';
+  }
+
+  function blocoConclusao() {
+    const x = M.missao;
+    const mundo = mundoDe(x.mundo);
+    const idx = mundo.missoes.indexOf(x);
+    const prox = mundo.missoes[idx + 1];
+    const proxGeral = !prox ? proximaMissao() : null;
+    let h = '<div class="retorno ok conclusao" role="status"><h3>' + t('resultado') + (M.xpGanho ? ' · ' + t('xpGanho')(M.xpGanho) : '') + '</h3>';
+    if (x.solucaoComentario && x.tipo !== 'licao') h += '<p>' + esc(tr(x.solucaoComentario)) + '</p>';
+    if (M.seloNovo) h += '<p class="selo-msg">' + IC.selo + ' ' + t('seloNovo')(tr(mundo.nome)) + '</p>';
+    if (!prox && mundoCompleto(mundo)) h += '<p>' + t('setorCompleto') + '</p>';
+    h += '</div><div class="linha-botoes">';
+    if (prox) h += '<button type="button" class="b-pri" data-acao="abrir-missao" data-v="' + prox.id + '">' + t('proximaMissao') + '</button>';
+    else if (proxGeral) h += '<button type="button" class="b-pri" data-acao="abrir-missao" data-v="' + proxGeral.id + '">' + t('proximaMissao') + '</button>';
+    h += '<button type="button" class="b-sec" data-acao="abrir-setor" data-v="' + mundo.id + '">' + t('voltarAoSetor') + '</button></div>';
+    return h;
+  }
+
+  function codigoAtual() {
+    const x = M.missao;
+    return S.codigo[x.id] !== undefined ? S.codigo[x.id] : x.codigo.inicial;
+  }
+
+  function corpoOficina() {
+    const x = M.missao;
+    const cod = codigoAtual();
+    let h = '<h2>' + IC.reparo + t('oficina') + '</h2>' +
+      '<p class="dica-teclado" id="dica-oficina">' + t('dicaTeclado') + '</p>' +
+      '<div class="oficina"><pre class="numeros-linha" aria-hidden="true"></pre>' +
+      '<textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="' + esc(t('oficina')) + '" aria-describedby="dica-oficina" maxlength="' + MOTOR.LIMITE_CARACTERES + '">' + esc(cod) + '</textarea></div>' +
+      '<div class="linha-botoes"><button type="button" class="b-pri" data-acao="verificar"' + (M.verificando ? ' disabled aria-busy="true"' : '') + '>' +
+      (M.verificando ? '<span class="carregando"></span>' + t('verificando') : t('verificar')) + '</button>' +
+      '<button type="button" class="b-sec" data-acao="pista"' + (M.pistas >= x.pistas.length ? ' disabled' : '') + '>' + t('pedirPista') + '</button>' +
+      '<button type="button" class="b-sec" data-acao="restaurar">' + t('restaurar') + '</button></div>';
+    if (M.pistas) {
+      h += '<ol class="pistas" aria-label="' + t('pedirPista') + '">' + x.pistas.slice(0, M.pistas).map((p, i) => '<li><strong>' + t('pistaN')(i + 1) + ':</strong> ' + esc(tr(p)) + '</li>').join('') + '</ol>';
+    }
+    h += '<div id="resultado-oficina" aria-live="polite">' + blocoUltimo() + '</div>';
+    if (M.tentativas > 0 && !M.aprovado) {
+      h += M.solucao
+        ? '<p class="subrotulo">' + t('solucao') + '</p>' + blocoCodigo(x.codigo.solucao) + '<div class="linha-botoes"><button type="button" class="b-sec" data-acao="usar-solucao">' + t('usarSolucao') + '</button></div>'
+        : '<div class="linha-botoes"><button type="button" class="b-link" data-acao="solucao">' + t('verSolucao') + '</button></div>';
+    } else if (!M.aprovado) {
+      h += '<p class="pequeno">' + t('solucaoAviso') + '</p>';
+    }
+    return h;
+  }
+
+  function blocoUltimo() {
+    const r = M.ultimo;
+    if (!r) return '';
+    if (r.tipo === 'aprovado') {
+      return '<div class="retorno ok" role="status"><h3>' + t('aprovado') + '</h3></div>' +
+        (r.saida ? blocoResultado({ tipo: 'saida', texto: r.saida }) : '') +
+        '<div class="linha-botoes"><button type="button" class="b-pri" data-acao="avancar">' + t('irTransferencia') + '</button></div>';
+    }
+    let h = '<div class="retorno alerta" role="status"><h3>' + esc(t('falhas')[r.tipo] || t('falhas').servico) + '</h3>';
+    if (r.tipo === 'resultado' && r.falha && M.missao.falhas && M.missao.falhas[r.falha]) h += '<p>' + esc(tr(M.missao.falhas[r.falha])) + '</p>';
+    h += '</div>';
+    if (r.diagnostico && r.tipo !== 'servico') h += blocoResultado({ tipo: r.tipo === 'execucao' ? 'panico' : 'compilacao', texto: r.diagnostico });
+    if (r.saida) h += blocoResultado({ tipo: 'saida', texto: r.saida });
+    if (r.tipo === 'servico') h += '<div class="linha-botoes"><button type="button" class="b-sec" data-acao="sem-verificar">' + t('seguirSemVerificar') + '</button></div>';
+    return h;
+  }
+
+  // Editor: números de linha, Tab com 4 espaços e Esc para liberar o Tab.
+  function ligarOficina() {
+    const ed = $('#editor');
+    if (!ed) return;
+    const nums = main.querySelector('.numeros-linha');
+    const atualizar = () => {
+      const n = ed.value.split('\n').length;
+      nums.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
+      nums.scrollTop = ed.scrollTop;
+    };
+    let liberarTab = false;
+    ed.addEventListener('input', () => { S.codigo[M.missao.id] = ed.value; salvarDepois(); atualizar(); });
+    ed.addEventListener('scroll', () => { nums.scrollTop = ed.scrollTop; });
+    ed.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { liberarTab = true; return; }
+      if (e.key === 'Tab' && !e.shiftKey && !liberarTab) {
+        e.preventDefault();
+        const a = ed.selectionStart, b = ed.selectionEnd;
+        ed.setRangeText('    ', a, b, 'end');
+        ed.dispatchEvent(new Event('input'));
+        return;
+      }
+      if (e.key !== 'Tab') liberarTab = false;
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); verificar(); }
+    });
+    atualizar();
+  }
+  let salvarT = null;
+  const salvarDepois = () => { clearTimeout(salvarT); salvarT = setTimeout(salvar, 500); };
+
+  let humorT = null;
+  function humor(estado) {
+    M.humor = estado;
+    clearTimeout(humorT);
+    humorT = setTimeout(() => { if (M) { M.humor = ''; const b = main.querySelector('.fala .hermit'); if (b) b.setAttribute('class', 'hermit falando'); } }, 2600);
+  }
+
+  async function verificar() {
+    if (!M || M.verificando) return;
+    if (!S.consentiu) { abrirModal('consentimento'); return; }
+    const ed = $('#editor');
+    const codigo = ed ? ed.value : codigoAtual();
+    S.codigo[M.missao.id] = codigo;
+    salvar();
+    M.verificando = true;
+    SOM.tocar('enviar');
+    renderMissao();
+    const r = await MOTOR.verificar(codigo, M.missao.codigo.oculto);
+    if (!M) return;
+    M.verificando = false;
+    M.ultimo = r;
+    if (r.tipo !== 'servico' && r.tipo !== 'grande') M.tentativas++;
+    if (r.tipo === 'aprovado') {
+      M.aprovado = true;
+      humor('feliz');
+      SOM.tocar('ligar');
+      anunciar(t('aprovado'));
+    } else {
+      humor('erro');
+      SOM.tocar('erro');
+      anunciar(t('falhas')[r.tipo] || '');
+    }
+    renderMissao();
+    const alvo = $('#resultado-oficina');
+    if (alvo) alvo.scrollIntoView({ block: 'nearest', behavior: S.movimento === 'reduzido' ? 'auto' : 'smooth' });
+    const foco = main.querySelector('#resultado-oficina .b-pri, #editor');
+    if (foco && r.tipo === 'aprovado') foco.focus({ preventScroll: true });
+  }
+
+  function concluirMissao() {
+    const x = M.missao;
+    const mundo = mundoDe(x.mundo);
+    const tinhaSelo = seloMundo(mundo);
+    const chave = x.tipo === 'licao' ? 'licao' : 'transf';
+    const r = M.resp[chave] || {};
+    const q = x.tipo === 'licao' ? x.pergunta : x.transferencia;
+    const acertou = !!(q.opcoes[r.escolha] && q.opcoes[r.escolha].certa);
+    // Sem vidas: errar a pergunta final só reduz o XP pela metade.
+    const xp = acertou ? x.xp : Math.round(x.xp / 2);
+    const antes = S.feitas[x.id];
+    const novo = { xp: Math.max(antes ? antes.xp : 0, xp), transf: !!((antes && antes.transf) || (x.tipo !== 'licao' && acertou)) };
+    M.xpGanho = Math.max(0, novo.xp - (antes ? antes.xp : 0));
+    S.feitas[x.id] = novo;
+    M.seloNovo = !tinhaSelo && seloMundo(mundo);
+    salvar();
+    M.aprovado = true;
+    humor('feliz');
+    SOM.tocar(M.seloNovo ? 'selo' : 'sucesso');
+    if (x.tipo === 'licao') M.concluida = true;
+    else M.etapa = M.etapas.indexOf('resultado');
+    renderMissao();
+    const alvo = main.querySelector('.conclusao');
+    if (alvo) { alvo.setAttribute('tabindex', '-1'); alvo.focus(); }
+    convidarSePreciso();
+  }
+
+  // Convida a entrar depois de 2 missões; se a pessoa recusar, só volta a convidar 5 missões depois.
+  function convidarSePreciso() {
+    if (NUVEM.logado || !NUVEM.pronto || modalAtual) return;
+    const n = nFeitas();
+    if (n >= 2 && (!S.convite || n >= S.convite + 5)) {
+      S.convite = n;
+      salvar();
+      setTimeout(() => { if (!modalAtual) abrirModal('convite'); }, 1600);
+    }
+  }
+
+  function baixarDados() {
+    const dados = { jogo: 'Hermit.rs', exportado: new Date().toISOString(), conta: NUVEM.contaParaExportar(), progresso: S };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' }));
+    a.download = 'hermit-rs-meus-dados.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
+  // ---------- Ações ----------
+  const ACOES = {
+    mapa() { ir('#/'); },
+    'abrir-setor'(el) {
+      const m = mundoDe(el.dataset.v);
+      if (!aberto(m)) { toast(t('trancadoDica')); SOM.tocar('erro'); return; }
+      ir('#/setor/' + m.id);
+    },
+    'abrir-missao'(el) { M = null; ir('#/missao/' + el.dataset.v); },
+    livre() { S.livre = !S.livre; salvar(); render(true); },
+    slide(el) {
+      M.slide = Math.max(0, Math.min(M.missao.slides.length - 1, M.slide + Number(el.dataset.v)));
+      SOM.tocar('deslizar');
+      renderMissao();
+      focarPainel();
+    },
+    avancar() {
+      M.etapa = Math.min(M.etapas.length - 1, M.etapa + 1);
+      M.humor = '';
+      SOM.tocar('deslizar');
+      SOM.tocar('garra');
+      renderMissao();
+      focarPainel();
+    },
+    confirmar(el) {
+      const k = el.dataset.chave;
+      const r = M.resp[k] || {};
+      if (r.escolha === undefined) { const a = $('#aviso-' + k); if (a) a.hidden = false; return; }
+      r.confirmada = true;
+      M.resp[k] = r;
+      const q = k === 'licao' ? M.missao.pergunta : k === 'previsao' ? M.missao.previsao : M.missao.transferencia;
+      const ok = q.opcoes[r.escolha].certa;
+      SOM.tocar(ok ? 'certo' : 'erro');
+      humor(ok ? 'feliz' : 'erro');
+      renderMissao();
+      const ret = main.querySelector('.painel .retorno');
+      if (ret) { ret.setAttribute('tabindex', '-1'); ret.focus(); }
+    },
+    concluir() { concluirMissao(); },
+    verificar() { verificar(); },
+    pista() {
+      if (M.pistas < M.missao.pistas.length) M.pistas++;
+      SOM.tocar('pista');
+      renderMissao();
+      const ult = main.querySelector('.pistas li:last-child');
+      if (ult) { ult.setAttribute('tabindex', '-1'); ult.focus(); }
+    },
+    restaurar() { delete S.codigo[M.missao.id]; salvar(); M.ultimo = null; renderMissao(); $('#editor').focus(); },
+    solucao() { M.solucao = true; SOM.tocar('pista'); renderMissao(); },
+    'usar-solucao'() { S.codigo[M.missao.id] = M.missao.codigo.solucao; salvar(); renderMissao(); $('#editor').focus(); },
+    'sem-verificar'() { M.aprovado = true; M.ultimo = null; ACOES.avancar(); },
+    consentir() { S.consentiu = true; salvar(); modalAtual = null; $('#modal-raiz').innerHTML = ''; verificar(); },
+    idioma(el) { S.idioma = el.dataset.v; salvar(); render(true); alternarMenu(true); },
+    som(el) { S.som = el.dataset.v === '1'; salvar(); SOM.definir(S.som); SOM.tocar('clique'); renderMenu(); menu.querySelector('[data-acao="som"][aria-pressed="true"]').focus(); },
+    escala(el) { S.escala = Number(el.dataset.v); salvar(); aplicarPreferencias(); renderMenu(); menu.querySelector('[data-acao="escala"][aria-pressed="true"]').focus(); },
+    movimento(el) { S.movimento = el.dataset.v; salvar(); aplicarPreferencias(); renderMenu(); menu.querySelector('[data-acao="movimento"][aria-pressed="true"]').focus(); },
+    entrar(el) { NUVEM.entrar(el.dataset.v); },
+    sair() { fecharModal(); NUVEM.sair(); },
+    baixar() { baixarDados(); },
+    'apagar-conta'() { if (NUVEM.logado) abrirModal('apagar'); },
+    async 'apagar-sim'() {
+      const ok = await NUVEM.apagarConta();
+      fecharModal();
+      toast(ok ? t('apagada') : t('apagarErro'));
+    },
+    'fechar-modal'() { fecharModal(); },
+    'fundo-modal'(el, e) { if (e.target === el) fecharModal(); }
+  };
+  function focarPainel() {
+    const p = main.querySelector('.painel h2, .painel legend');
+    if (p) { p.setAttribute('tabindex', '-1'); p.focus({ preventScroll: true }); p.scrollIntoView({ block: 'nearest' }); }
+  }
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-acao]');
+    if (!el || el.tagName === 'INPUT') return;
+    const f = ACOES[el.dataset.acao];
+    if (!f) return;
+    if (el.dataset.acao !== 'fundo-modal') SOM.tocar('clique');
+    f(el, e);
+  });
+  document.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el.dataset && el.dataset.acao === 'escolher') {
+      const k = el.dataset.chave;
+      M.resp[k] = { escolha: Number(el.value) };
+      const a = $('#aviso-' + k);
+      if (a) a.hidden = true;
+      SOM.tocar('escolher');
+    }
+  });
+  $('#marca').addEventListener('click', () => { SOM.tocar('clique'); ir('#/'); });
+  bAjustes.addEventListener('click', () => { SOM.tocar('clique'); alternarMenu(); });
+  bConta.addEventListener('click', () => { SOM.tocar('clique'); abrirModal(NUVEM.logado ? 'conta' : 'bemvindo'); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { alternarMenu(false); bAjustes.focus(); } });
+  document.addEventListener('click', (e) => { if (!menu.hidden && e.target.isConnected && !menu.contains(e.target) && !bAjustes.contains(e.target)) alternarMenu(false); });
+  window.addEventListener('hashchange', () => render());
+
+  // ---------- Início ----------
+  render();
+  // Na primeira visita, o Hermit recebe a pessoa com os botões de login (Google, GitHub, Microsoft) e "Jogar sem conta".
+  if (!S.bemvindo && !nFeitas()) abrirModal('bemvindo');
+  NUVEM.iniciar({
+    mudou() {
+      aplicarPreferencias();
+      if (modalAtual && (modalAtual.tipo === 'bemvindo' || modalAtual.tipo === 'convite')) {
+        if (NUVEM.logado) { fecharModal(); toast(t('sincronizado')); } else renderModal();
+      }
+      if (rota().tela !== 'missao') render(true);
+    },
+    progresso: progressoNuvem,
+    juntar,
+    aviso(k) { toast(t(k)); }
+  });
+  window.HermitJogo = { estado: () => S, rota };
+})();
