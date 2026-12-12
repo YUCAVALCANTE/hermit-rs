@@ -1,0 +1,72 @@
+# Hermit.rs
+
+**Aprenda Rust do zero consertando as máquinas da estação Nacre.**
+Jogo educacional gratuito e open source da [Code Fauna](https://yucavalcante.com/code-fauna/): Rust e engenharia de software, em português e inglês.
+
+Jogar: **https://yucavalcante.com/hermit-rs/**
+
+## Como funciona
+
+O Hermit, um caranguejo-ermitão com uma concha modular, cuida das máquinas da estação. Cada setor ensina uma parte do Rust:
+
+| Ato | Setores |
+| --- | --- |
+| I · Primeiros sistemas | 01 Boot, 02 Control, 03 Machinery |
+| II · Posse e memória | 04 Ownership, 05 Borrowing, 06 Lifetimes |
+| III · Montagem e protocolos | 07 Assembly, 08 Protocols, 09 Recovery |
+| IV · Engenharia | 10 Parallel, 11 Cargo, 12 Engineer |
+
+São 49 missões de três tipos:
+
+- **Lição**: explica um conceito com programas curtos e a saída real de cada um, e termina com uma pergunta.
+- **Reparo**: contexto, previsão (o que o compilador vai dizer?), conserto na oficina, transferência (o mesmo conceito numa situação nova) e resultado.
+- **Desafio**: o reparo sem a etapa de previsão.
+
+Não há vidas nem cronômetro. As pistas têm três níveis e uma solução aparece depois da primeira tentativa. O selo de um setor vem quando todas as missões estão feitas e as transferências certas. Quem já programa pode abrir todos os setores de uma vez.
+
+## Compilação de verdade
+
+O código da oficina é compilado no [Rust Playground](https://play.rust-lang.org/), o serviço público do projeto Rust (decisão 0006 do hub da Code Fauna). Só o código vai, sem cookies nem dados da pessoa, e o jogo pede confirmação antes do primeiro envio. Os testes de cada missão são acrescentados ao código com um token aleatório, e o resultado é classificado em erro de compilação, resultado incorreto, pânico ou aprovado. Toda a camada de execução fica em `js/motor.js`.
+
+## Conta opcional
+
+Dá para jogar sem conta (o progresso fica no navegador). Quem quiser entra com Google, GitHub ou Microsoft e o progresso vai para o Supabase, na mesma conta Code Fauna do Coral.py e do Silk.web. A tabela e as regras de acesso estão em `supabase/esquema.sql`.
+
+## Estrutura
+
+```
+index.html            página do jogo (CSP sem scripts nem estilos inline)
+css/hermit.css        identidade visual (grafite, ferrugem, cobre, petróleo, areia)
+js/arte.js            Hermit, Torque, Echo, Rivet e as cenas isométricas, em SVG gerado por código
+js/audio.js           efeitos sonoros sintetizados (sem som ambiente)
+js/motor.js           envio ao Rust Playground e classificação do resultado
+js/nuvem.js           login opcional e progresso na nuvem
+js/jogo.js            mapa, setores, missões e progresso
+js/textos.js          textos da interface em PT e EN
+js/dados.js           GERADO a partir de conteudo/ (não edite à mão)
+conteudo/mundos/      os 12 setores em JSON
+conteudo/codigo/      o código Rust de cada missão (inicial, oculto, solução, exemplos)
+ferramentas/gerar.py  confere cada missão com o rustc e gera js/dados.js
+testes/e2e.js         joga o jogo no Chromium com o Playground simulado pelo rustc local
+```
+
+## Rodar localmente
+
+```
+python3 -m http.server 8000      # abra http://localhost:8000/
+python3 ferramentas/gerar.py     # depois de mudar algo em conteudo/ (precisa do rustc 1.97.0)
+node testes/e2e.js http://localhost:8000/   # precisa do Playwright e do rustc
+```
+
+## Licenças
+
+- Código: [AGPL-3.0](LICENSE).
+- Conteúdo das missões e arte original: [CC BY-NC-SA 4.0](LICENSE-CONTEUDO).
+- Nomes e logos: [política de marca da Code Fauna](https://github.com/YUCAVALCANTE/code-fauna/blob/main/MARCA.md).
+- Fontes Space Grotesk e JetBrains Mono: SIL Open Font License (`fontes/`).
+
+Rust é marca da Rust Foundation. O Hermit.rs não é um projeto oficial do Rust.
+
+---
+
+**English.** Hermit.rs teaches Rust from zero: you repair the machines of the Nacre station by reading real programs, predicting what the compiler will say and fixing the code. 12 sectors, 49 missions, PT/EN, no lives, optional sign-in. Code is compiled on the public Rust Playground. Code under AGPL-3.0, content under CC BY-NC-SA 4.0.
