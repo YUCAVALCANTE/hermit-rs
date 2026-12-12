@@ -154,6 +154,38 @@ window.supabase = { createClient() {
   await page.waitForSelector('.missoes');
   await shot('08-setor');
 
+  // 4b. Treino guiado: lacunas e montar linhas, conferidos no navegador
+  await page.goto(URL_BASE + '#/missao/ownership-treino');
+  await page.waitForSelector('.painel');
+  await page.click('.painel [data-acao="avancar"]');
+  const ex = (n) => page.evaluate((i) => window.HERMIT_DADOS.mundos.find((m) => m.id === 'ownership').missoes.find((x) => x.id === 'ownership-treino').exercicios[i], n);
+  const e0 = await ex(0);
+  await page.selectOption('select.lacuna[data-k="0"]', String(1 - e0.lacunas[0].certa));
+  await page.click('[data-acao="conferir-ex"]');
+  ok(await page.$('select.lacuna.errada'), 'lacuna errada fica marcada');
+  await page.selectOption('select.lacuna[data-k="0"]', String(e0.lacunas[0].certa));
+  await page.click('[data-acao="conferir-ex"]');
+  ok(await page.$('#retorno-ex .retorno.ok'), 'lacuna certa aprovada na hora, sem Playground');
+  await shot('10-lacunas');
+  await page.click('[data-acao="proximo-ex"]');
+  const e1 = await ex(1);
+  for (let k = 0; k < e1.lacunas.length; k++) await page.selectOption('select.lacuna[data-k="' + k + '"]', String(e1.lacunas[k].certa));
+  await page.click('[data-acao="conferir-ex"]');
+  await page.click('[data-acao="proximo-ex"]');
+  const e2 = await ex(2);
+  // Ordena com os botões de subir, como uma pessoa faria pelo teclado.
+  for (let alvo = 0; alvo < e2.linhas.length; alvo++) {
+    const atuais = await page.$$eval('.linha-montar code', (l) => l.map((c) => c.textContent));
+    let pos = atuais.indexOf(e2.linhas[alvo], alvo);
+    while (pos > alvo) { await page.click('.montar li:nth-child(' + (pos + 1) + ') [data-v="-1"]'); pos--; }
+  }
+  await shot('11-montar');
+  await page.click('[data-acao="conferir-ex"]');
+  ok(await page.$('#retorno-ex .retorno.ok'), 'linhas montadas na ordem certa');
+  await page.click('[data-acao="concluir"]');
+  await page.waitForSelector('.conclusao');
+  ok(await page.evaluate(() => (window.HermitJogo.estado().feitas['ownership-treino'] || {}).xp === 30), 'treino guiado concluído com XP cheio');
+
   // 5. Celular
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(URL_BASE + '#/missao/boot-tipos');

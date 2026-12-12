@@ -8,6 +8,11 @@ Para cada missão de reparo:
   - a previsão mostra o diagnóstico ou a saída reais;
   - o trecho da transferência precisa se comportar como a opção correta diz ("esperado").
 Para cada lição, os exemplos rodam de verdade e a saída aparece na tela.
+Para cada exercício guiado (roda no navegador, sem Playground):
+  - lacunas: o código com as respostas certas roda, e trocar qualquer lacuna por uma opção
+    errada muda o resultado (não compila, trava ou escreve outra coisa);
+  - montar: as linhas entre //>> e //<< na ordem certa rodam, e trocar duas linhas vizinhas
+    muda o resultado (assim não existe outra ordem "também certa" que o jogo recusaria).
 
 Uso:
   python3 ferramentas/gerar.py              # gera js/dados.js
@@ -27,7 +32,7 @@ CONTEUDO = os.path.join(RAIZ, 'conteudo')
 SAIDA = os.path.join(RAIZ, 'js', 'dados.js')
 RUST_VERSAO = '1.97.0'
 TOKEN = '__TOKEN__'
-TIPOS = {'licao', 'reparo', 'desafio'}
+TIPOS = {'licao', 'reparo', 'desafio', 'guiado'}
 erros = []
 
 
@@ -185,6 +190,96 @@ def gerar_reparo(m, pasta):
             falha(f'{onde}: a transferência esperava "{esperado}" e o programa deu "{t["resultado"]["tipo"]}"')
 
 
+def assinatura(r):
+    """O que conta como 'mesmo resultado' ao comparar variações de um programa."""
+    if not r['compilou']:
+        return ('compilacao',)
+    return ('ok' if r['ok'] else 'panico', r['stdout'])
+
+
+def embaralhar(n, semente):
+    """Ordem embaralhada reproduzível (nunca a ordem certa)."""
+    ordem = list(range(n))
+    x = semente or 1
+    for _ in range(20):
+        for i in range(n - 1, 0, -1):
+            x = (x * 1103515245 + 12345) % 2147483648
+            j = x % (i + 1)
+            ordem[i], ordem[j] = ordem[j], ordem[i]
+        if ordem != list(range(n)):
+            return ordem
+    return list(reversed(range(n)))
+
+
+def gerar_guiado(m, pasta):
+    onde = m['id']
+    for i, l in enumerate(m.get('briefing', [])):
+        texto_bilingue(l, f'{onde}.briefing[{i}]')
+    exs = m.get('exercicios', [])
+    if len(exs) < 2:
+        falha(f'{onde}: um exercício guiado precisa de pelo menos 2 exercícios')
+    for n, e in enumerate(exs):
+        o = f'{onde}.exercicios[{n}]'
+        texto_bilingue(e.get('texto'), o + '.texto')
+        texto_bilingue(e.get('explicacao'), o + '.explicacao')
+        codigo = ler(os.path.join(pasta, e['arquivo'])).rstrip() + '\n'
+        del e['arquivo']
+        if e.get('tipo') == 'lacunas':
+            lac = e.get('lacunas', [])
+            marcas = re.findall(r'__(\d+)__', codigo)
+            if sorted(set(int(k) for k in marcas)) != list(range(len(lac))) or len(marcas) != len(lac):
+                falha(f'{o}: cada lacuna __N__ precisa aparecer uma vez no código, de 0 a {len(lac) - 1}')
+                continue
+            certas = [l['opcoes'][l['certa']] for l in lac]
+
+            def preencher(trocas):
+                return re.sub(r'__(\d+)__', lambda mt: trocas.get(int(mt.group(1)), certas[int(mt.group(1))]), codigo)
+            r = rodar(preencher({}))
+            if not r['ok']:
+                falha(f'{o}: o código com as respostas certas precisa rodar\n{r["stderr"]}')
+                continue
+            base = assinatura(r)
+            for k, l in enumerate(lac):
+                if len(l['opcoes']) < 2 or not 0 <= l['certa'] < len(l['opcoes']):
+                    falha(f'{o}.lacunas[{k}]: precisa de 2 ou mais opções e uma certa válida')
+                for j, op in enumerate(l['opcoes']):
+                    if j != l['certa'] and assinatura(rodar(preencher({k: op}))) == base:
+                        falha(f'{o}.lacunas[{k}]: a opção errada "{op}" também funciona')
+            e['codigo'] = codigo.rstrip()
+            e['saida'] = r['stdout'].rstrip()
+        elif e.get('tipo') == 'montar':
+            linhas = codigo.split('\n')
+            try:
+                a = [l.strip() for l in linhas].index('//>>')
+                b = [l.strip() for l in linhas].index('//<<')
+            except ValueError:
+                falha(f'{o}: marque as linhas a montar entre //>> e //<<')
+                continue
+            pre, meio, pos = linhas[:a], linhas[a + 1:b], linhas[b + 1:]
+            if len(meio) < 3:
+                falha(f'{o}: monte pelo menos 3 linhas')
+            junta = lambda ls: '\n'.join(pre + ls + pos)
+            r = rodar(junta(meio))
+            if not r['ok']:
+                falha(f'{o}: as linhas na ordem certa precisam rodar\n{r["stderr"]}')
+                continue
+            base = assinatura(r)
+            for i in range(len(meio) - 1):
+                if meio[i] == meio[i + 1]:
+                    continue
+                troca = meio[:i] + [meio[i + 1], meio[i]] + meio[i + 2:]
+                if assinatura(rodar(junta(troca))) == base:
+                    falha(f'{o}: trocar as linhas {i + 1} e {i + 2} dá o mesmo resultado; deixe a ordem inequívoca')
+            semente = sum(ord(c) for c in onde) * 31 + n
+            e['prefixo'] = '\n'.join(pre).rstrip()
+            e['linhas'] = meio
+            e['ordem'] = embaralhar(len(meio), semente)
+            e['sufixo'] = '\n'.join(pos).rstrip()
+            e['saida'] = r['stdout'].rstrip()
+        else:
+            falha(f'{o}: tipo deve ser lacunas ou montar')
+
+
 def main():
     verificar = '--verificar' in sys.argv
     versao = subprocess.run(['rustc', '--version'], capture_output=True, text=True).stdout.strip()
@@ -210,6 +305,8 @@ def main():
             pasta = os.path.join(CONTEUDO, 'codigo', m['id'])
             if m['tipo'] == 'licao':
                 gerar_licao(m, pasta)
+            elif m['tipo'] == 'guiado':
+                gerar_guiado(m, pasta)
             else:
                 gerar_reparo(m, pasta)
         mundos.append(mundo)

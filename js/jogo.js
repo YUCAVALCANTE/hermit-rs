@@ -78,6 +78,7 @@
   // Tempo estimado (GDD: missões de 5 a 12 minutos), para a pessoa saber o tamanho do passo.
   function minutos(x) {
     if (x.tipo === 'licao') return Math.min(8, 2 + x.slides.length);
+    if (x.tipo === 'guiado') return Math.min(8, 2 + 2 * x.exercicios.length);
     return x.tipo === 'desafio' ? 12 : 8;
   }
   const tempo = (x) => t('cercaDe')(minutos(x));
@@ -89,6 +90,7 @@
     contaOk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#A8D5B0" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg>',
     licao: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zm16 0h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z"/></svg>',
     reparo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 6.5a5 5 0 0 1-6.6 4.7L6 19.6a2 2 0 0 1-2.8-2.8l8.4-8.4A5 5 0 0 1 17.5 3l-3 3 .8 2.7 2.7.8z"/></svg>',
+    guiado: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h12v2H3zm0 4h12v2H3zm0 4h8v2H3zm13.5-1.5L22 17l-5.5 5.5L15 21l4-4-4-4z"/></svg>',
     desafio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>',
     ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.5 16.2L5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z"/></svg>',
     cadeado: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4z"/></svg>',
@@ -385,6 +387,7 @@
   function etapasDe(x) {
     if (x.tipo === 'licao') return ['aprender', 'pergunta'];
     if (x.tipo === 'reparo') return ['contexto', 'previsao', 'reparo', 'transferencia', 'resultado'];
+    if (x.tipo === 'guiado') return ['contexto', 'exercicio', 'resultado'];
     return ['contexto', 'reparo', 'transferencia', 'resultado'];
   }
   function novaMissao(x) {
@@ -392,7 +395,8 @@
       missao: x, etapas: etapasDe(x), etapa: 0, slide: 0,
       resp: {}, // respostas por pergunta: { escolha, confirmada }
       pistas: 0, tentativas: 0, verificando: false, ultimo: null, solucao: false, aprovado: feita(x.id), xpGanho: 0, seloNovo: false,
-      humor: ''
+      humor: '',
+      ex: 0, lac: {}, ordem: {}, exOk: {}, exErros: {}, revelou: 0 // exercícios guiados
     };
   }
   const etapaAtual = () => M.etapas[M.etapa];
@@ -400,7 +404,7 @@
   function renderMissao() {
     const x = M.missao;
     const mundo = mundoDe(x.mundo);
-    const nomes = x.tipo === 'licao' ? t('etapasLicao') : x.tipo === 'reparo' ? t('etapasReparo') : t('etapasDesafio');
+    const nomes = x.tipo === 'licao' ? t('etapasLicao') : x.tipo === 'reparo' ? t('etapasReparo') : x.tipo === 'guiado' ? t('etapasGuiado') : t('etapasDesafio');
     const et = etapaAtual();
     const ativa = M.aprovado || et === 'resultado';
     let h = '<div class="cab-tela"><button type="button" class="b-link" data-acao="abrir-setor" data-v="' + mundo.id + '">&lt; ' + t('voltarSetor') + ' ' + esc(tr(mundo.nome)) + '</button></div>' +
@@ -426,6 +430,7 @@
     if (et === 'contexto') return (x.briefing || []).map((b) => p(tr(b))).join('');
     if (et === 'aprender') return p(x.slides[M.slide].codigo ? t('falaSlideCodigo') : t('falaSlide'));
     if (et === 'pergunta') return p(t('falaPergunta'));
+    if (et === 'exercicio') return p(M.exOk[M.ex] ? t('falaAprovado') : t(x.exercicios[M.ex].tipo === 'montar' ? 'falaMontar' : 'falaLacunas'));
     if (et === 'reparo' || et === 'previsao') return p(tr(x.objetivo));
     if (et === 'transferencia') return p(t('transferencia'));
     if (et === 'resultado') return p(t('falaAprovado'));
@@ -475,9 +480,10 @@
     }
     if (et === 'contexto') {
       return '<h2>' + t('etapasReparo')[0] + '</h2>' + (x.briefing || []).map((b) => '<p>' + esc(tr(b)) + '</p>').join('') +
-        '<div class="retorno"><h3>' + t('objetivo') + '</h3><p>' + esc(tr(x.objetivo)) + '</p></div>' +
-        '<div class="linha-botoes"><button type="button" class="b-pri" data-acao="avancar">' + (x.tipo === 'reparo' ? t('irPrevisao') : t('irReparo')) + '</button></div>';
+        (x.objetivo ? '<div class="retorno"><h3>' + t('objetivo') + '</h3><p>' + esc(tr(x.objetivo)) + '</p></div>' : '') +
+        '<div class="linha-botoes"><button type="button" class="b-pri" data-acao="avancar">' + (x.tipo === 'reparo' ? t('irPrevisao') : x.tipo === 'guiado' ? t('irExercicios') : t('irReparo')) + '</button></div>';
     }
+    if (et === 'exercicio') return corpoExercicio();
     if (et === 'previsao') {
       return '<h2>' + t('etapasReparo')[1] + '</h2>' + pergunta('previsao', x.previsao, { depois: '<button type="button" class="b-pri" data-acao="avancar">' + t('irReparo') + '</button>' });
     }
@@ -487,6 +493,94 @@
     }
     if (et === 'resultado') return blocoConclusao();
     return '';
+  }
+
+  // ---------- Exercício guiado (lacunas e montar linhas) ----------
+  // Roda só no navegador: o gerador já conferiu com o rustc que a resposta certa funciona
+  // e que as erradas não, então o retorno é imediato e não depende do Playground.
+  function ordemAtual(e) {
+    if (!M.ordem[M.ex]) M.ordem[M.ex] = e.ordem.slice();
+    return M.ordem[M.ex];
+  }
+  function corpoExercicio() {
+    const x = M.missao;
+    const e = x.exercicios[M.ex];
+    const ok = !!M.exOk[M.ex];
+    const erros = M.exErros[M.ex] || 0;
+    const ultimo = M.ex === x.exercicios.length - 1;
+    let h = '<h2>' + IC.guiado + (e.tipo === 'montar' ? t('montarTitulo') : t('lacunasTitulo')) + '</h2>' +
+      '<p class="slide-cont">' + t('exercicioDe')(M.ex + 1, x.exercicios.length) + '</p><p class="texto-slide" id="enunciado">' + esc(tr(e.texto)) + '</p>';
+    if (e.tipo === 'lacunas') {
+      const resp = M.lac[M.ex] || [];
+      const marcadas = M.marcadas || {};
+      const sel = (k) => {
+        const l = e.lacunas[k];
+        const v = resp[k];
+        const errada = !ok && marcadas[M.ex] && marcadas[M.ex][k] === false;
+        return '<select class="lacuna' + (errada ? ' errada' : '') + (ok ? ' certa' : '') + '" data-acao="lacuna" data-k="' + k + '" aria-label="' + esc(t('lacunaN')(k + 1)) + '"' +
+          (errada ? ' aria-invalid="true"' : '') + (ok ? ' disabled' : '') + '><option value="">' + t('escolher') + '</option>' +
+          l.opcoes.map((o, j) => '<option value="' + j + '"' + (v === j ? ' selected' : '') + '>' + (o === '' ? t('nada') : esc(o)) + '</option>').join('') + '</select>';
+      };
+      const html = destacar(e.codigo).replace(/__(\d+)__/g, (m0, k) => sel(Number(k)));
+      h += '<pre class="codigo com-lacunas" aria-describedby="enunciado"><code>' + html + '</code></pre>';
+      h += '<p class="pequeno">' + t('lacunasDica') + '</p>';
+    } else {
+      const ordem = ordemAtual(e);
+      const certo = !ok && M.marcadas && M.marcadas[M.ex];
+      if (e.prefixo) h += '<pre class="codigo fixo" aria-label="' + esc(t('codigoAntes')) + '"><code>' + destacar(e.prefixo) + '</code></pre>';
+      h += '<ol class="montar" aria-label="' + esc(t('montarRotulo')) + '">' + ordem.map((i, pos) => {
+        const lin = e.linhas[i];
+        const marca = certo ? (certo[pos] ? ' no-lugar' : ' fora') : '';
+        const rot = lin.trim();
+        return '<li class="linha-montar' + marca + (ok ? ' no-lugar' : '') + '"><code>' + destacar(lin) + '</code>' +
+          (ok ? '' : '<span class="setas"><button type="button" class="b-seta" data-acao="mover" data-v="-1" data-pos="' + pos + '"' + (pos === 0 ? ' disabled' : '') + ' aria-label="' + esc(t('subir')(rot)) + '">\u2191</button>' +
+          '<button type="button" class="b-seta" data-acao="mover" data-v="1" data-pos="' + pos + '"' + (pos === ordem.length - 1 ? ' disabled' : '') + ' aria-label="' + esc(t('descer')(rot)) + '">\u2193</button></span>') + '</li>';
+      }).join('') + '</ol>';
+      if (e.sufixo) h += '<pre class="codigo fixo" aria-label="' + esc(t('codigoDepois')) + '"><code>' + destacar(e.sufixo) + '</code></pre>';
+    }
+    h += '<div id="retorno-ex" aria-live="polite">';
+    if (ok) {
+      h += '<div class="retorno ok" role="status"><h3>' + t('certo') + '</h3><p>' + esc(tr(e.explicacao)) + '</p></div>' +
+        (e.saida ? blocoResultado({ tipo: 'saida', texto: e.saida }) : '') +
+        '<div class="linha-botoes"><button type="button" class="b-pri" data-acao="' + (ultimo ? 'concluir' : 'proximo-ex') + '">' + (ultimo ? t('verResultado') : t('proximoExercicio')) + '</button></div>';
+    } else {
+      if (M.retornoEx) h += '<div class="retorno alerta" role="status"><h3>' + esc(M.retornoEx) + '</h3></div>';
+      h += '<div class="linha-botoes"><button type="button" class="b-pri" data-acao="conferir-ex">' + t('conferir') + '</button>' +
+        (erros >= 2 ? '<button type="button" class="b-sec" data-acao="revelar-ex">' + t('mostrarResposta') + '</button>' : '') + '</div>';
+      if (erros >= 2) h += '<p class="pequeno">' + t('revelarAviso') + '</p>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function conferirExercicio() {
+    const e = M.missao.exercicios[M.ex];
+    M.marcadas = M.marcadas || {};
+    let ok;
+    if (e.tipo === 'lacunas') {
+      const resp = M.lac[M.ex] || [];
+      if (resp.length < e.lacunas.length || resp.some((v) => v === undefined || v === null)) { M.retornoEx = t('preenchaTodas'); renderMissao(); focarRetornoEx(); return; }
+      const marca = e.lacunas.map((l, k) => resp[k] === l.certa);
+      const n = marca.filter(Boolean).length;
+      ok = n === marca.length;
+      M.marcadas[M.ex] = marca;
+      M.retornoEx = ok ? '' : t('lacunasCertas')(n, marca.length);
+    } else {
+      const ordem = ordemAtual(e);
+      const marca = ordem.map((i, pos) => e.linhas[i] === e.linhas[pos]);
+      const n = marca.filter(Boolean).length;
+      ok = n === marca.length;
+      M.marcadas[M.ex] = marca;
+      M.retornoEx = ok ? '' : t('linhasNoLugar')(n, marca.length);
+    }
+    METRICAS.ev('resposta', { licao: M.missao.id, exercicio: 'ex' + M.ex, acertou: ok });
+    if (ok) { M.exOk[M.ex] = true; humor('feliz'); SOM.tocar('certo'); anunciar(t('certo')); }
+    else { M.exErros[M.ex] = (M.exErros[M.ex] || 0) + 1; humor('erro'); SOM.tocar('erro'); }
+    renderMissao();
+    focarRetornoEx();
+  }
+  function focarRetornoEx() {
+    const r = main.querySelector('#retorno-ex .retorno, #retorno-ex .b-pri');
+    if (r) { r.setAttribute('tabindex', '-1'); r.focus(); }
   }
 
   function blocoConclusao() {
@@ -517,7 +611,7 @@
     let h = '<h2>' + IC.reparo + t('oficina') + '</h2>' +
       '<p class="dica-teclado" id="dica-oficina">' + t('dicaTeclado') + '</p>' +
       '<div class="oficina"><pre class="numeros-linha" aria-hidden="true"></pre>' +
-      '<textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="' + esc(t('oficina')) + '" aria-describedby="dica-oficina" maxlength="' + MOTOR.LIMITE_CARACTERES + '">' + esc(cod) + '</textarea></div>' +
+      '<div class="editor-area"><pre class="realce" aria-hidden="true"><code></code></pre><textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="' + esc(t('oficina')) + '" aria-describedby="dica-oficina" maxlength="' + MOTOR.LIMITE_CARACTERES + '">' + esc(cod) + '</textarea></div></div>' +
       '<div class="linha-botoes"><button type="button" class="b-pri" data-acao="verificar"' + (M.verificando ? ' disabled aria-busy="true"' : '') + '>' +
       (M.verificando ? '<span class="carregando"></span>' + t('verificando') : t('verificar')) + '</button>' +
       '<button type="button" class="b-sec" data-acao="pista"' + (M.pistas >= x.pistas.length ? ' disabled' : '') + '>' + t('pedirPista') + '</button>' +
@@ -566,10 +660,14 @@
     const ed = $('#editor');
     if (!ed) return;
     const nums = main.querySelector('.numeros-linha');
+    const realce = main.querySelector('.realce');
+    const rolar = () => { nums.scrollTop = ed.scrollTop; realce.scrollTop = ed.scrollTop; realce.scrollLeft = ed.scrollLeft; };
     const atualizar = () => {
       const n = ed.value.split('\n').length;
       nums.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
-      nums.scrollTop = ed.scrollTop;
+      // O espaço final garante que a última linha vazia tenha altura igual à da textarea.
+      realce.firstChild.innerHTML = destacar(ed.value).replace(/\n$/, '\n ') + ' ';
+      rolar();
     };
     let liberarTab = false;
     clearTimeout(paradoT);
@@ -581,7 +679,7 @@
       SOM.tocar('garra');
     }, 180000);
     ed.addEventListener('input', () => { S.codigo[M.missao.id] = ed.value; salvarDepois(); atualizar(); });
-    ed.addEventListener('scroll', () => { nums.scrollTop = ed.scrollTop; });
+    ed.addEventListener('scroll', rolar);
     ed.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { liberarTab = true; return; }
       if (e.key === 'Tab' && !e.shiftKey && !liberarTab) {
@@ -651,11 +749,12 @@
     const chave = x.tipo === 'licao' ? 'licao' : 'transf';
     const r = M.resp[chave] || {};
     const q = x.tipo === 'licao' ? x.pergunta : x.transferencia;
-    const acertou = !!(q.opcoes[r.escolha] && q.opcoes[r.escolha].certa);
+    // No guiado, ver a resposta pronta conta como "errar" a pergunta final: metade do XP.
+    const acertou = x.tipo === 'guiado' ? !M.revelou : !!(q.opcoes[r.escolha] && q.opcoes[r.escolha].certa);
     // Sem vidas: errar a pergunta final só reduz o XP pela metade.
     const xp = acertou ? x.xp : Math.round(x.xp / 2);
     const antes = S.feitas[x.id];
-    const novo = { xp: Math.max(antes ? antes.xp : 0, xp), transf: !!((antes && antes.transf) || (x.tipo !== 'licao' && acertou)) };
+    const novo = { xp: Math.max(antes ? antes.xp : 0, xp), transf: !!((antes && antes.transf) || x.tipo === 'guiado' || (x.tipo !== 'licao' && acertou)) };
     M.xpGanho = Math.max(0, novo.xp - (antes ? antes.xp : 0));
     S.feitas[x.id] = novo;
     M.seloNovo = !tinhaSelo && seloMundo(mundo);
@@ -734,6 +833,34 @@
       if (ret) { ret.setAttribute('tabindex', '-1'); ret.focus(); }
     },
     concluir() { concluirMissao(); },
+    'conferir-ex'() { conferirExercicio(); },
+    'proximo-ex'() { M.ex++; M.retornoEx = ''; SOM.tocar('deslizar'); renderMissao(); focarPainel(); },
+    'revelar-ex'() {
+      const e = M.missao.exercicios[M.ex];
+      if (e.tipo === 'lacunas') M.lac[M.ex] = e.lacunas.map((l) => l.certa);
+      else M.ordem[M.ex] = e.linhas.map((_, i) => i);
+      M.revelou++;
+      M.exOk[M.ex] = true;
+      M.retornoEx = '';
+      SOM.tocar('pista');
+      renderMissao();
+      focarRetornoEx();
+    },
+    mover(el) {
+      const e = M.missao.exercicios[M.ex];
+      const ordem = ordemAtual(e);
+      const pos = Number(el.dataset.pos);
+      const alvo = pos + Number(el.dataset.v);
+      if (alvo < 0 || alvo >= ordem.length) return;
+      [ordem[pos], ordem[alvo]] = [ordem[alvo], ordem[pos]];
+      if (M.marcadas) delete M.marcadas[M.ex];
+      M.retornoEx = '';
+      SOM.tocar('deslizar');
+      renderMissao(true);
+      anunciar(t('linhaMovida')(e.linhas[ordem[alvo]].trim(), alvo + 1));
+      const b = main.querySelector('.montar li:nth-child(' + (alvo + 1) + ') [data-v="' + el.dataset.v + '"]') || main.querySelector('.montar li:nth-child(' + (alvo + 1) + ') .b-seta:not(:disabled)');
+      if (b) b.focus();
+    },
     verificar() { verificar(); },
     pista() {
       if (M.pistas < M.missao.pistas.length) M.pistas++;
@@ -780,6 +907,16 @@
   });
   document.addEventListener('change', (e) => {
     const el = e.target;
+    if (el.dataset && el.dataset.acao === 'lacuna') {
+      const r = M.lac[M.ex] || [];
+      r[Number(el.dataset.k)] = el.value === '' ? undefined : Number(el.value);
+      M.lac[M.ex] = r;
+      if (M.marcadas) delete M.marcadas[M.ex];
+      el.classList.remove('errada');
+      el.removeAttribute('aria-invalid');
+      SOM.tocar('escolher');
+      return;
+    }
     if (el.dataset && el.dataset.acao === 'escolher') {
       const k = el.dataset.chave;
       M.resp[k] = { escolha: Number(el.value) };

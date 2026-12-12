@@ -73,6 +73,154 @@
       }
     },
     {
+      "id": "protocols-closures",
+      "tipo": "licao",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Closures e iteradores com calma",
+        "en": "Closures and iterators, slowly"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "Uma closure é uma função pequena, sem nome, escrita na hora. |x: i32| x * 2 recebe x e devolve o dobro. Dá para guardar numa variável e chamar como uma função.",
+            "en": "A closure is a small function without a name, written on the spot. |x: i32| x * 2 takes x and returns double. You can store it in a variable and call it like a function."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": ".iter() começa a percorrer uma lista. Nada é calculado até uma etapa final, como sum (soma) ou count (conta quantos).",
+            "en": ".iter() starts walking through a list. Nothing is computed until a final step, such as sum or count."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "filter deixa passar só os itens que atendem à condição, e map transforma cada item. collect junta o resultado numa lista nova. Dentro do filter, *x lê o valor do item que está passando.",
+            "en": "filter lets through only the items that meet the condition, and map transforms each item. collect gathers the result into a new list. Inside filter, *x reads the value of the item passing by."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "O que este programa escreve?",
+          "en": "What does this program print?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "2",
+            "en": "2"
+          },
+          {
+            "pt": "3",
+            "en": "3",
+            "certa": true
+          },
+          {
+            "pt": "4",
+            "en": "4"
+          }
+        ],
+        "explicacao": {
+          "pt": "map dobra tudo: 6, 16, 4 e 10. filter deixa passar os maiores que 5: 6, 16 e 10. count conta 3.",
+          "en": "map doubles everything: 6, 16, 4 and 10. filter lets through those greater than 5: 6, 16 and 10. count counts 3."
+        }
+      }
+    },
+    {
+      "id": "protocols-treino",
+      "tipo": "guiado",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "Treino: protocolos e filtros",
+        "en": "Practice: protocols and filters"
+      },
+      "xp": 30,
+      "briefing": [
+        {
+          "pt": "Vamos ligar um sensor ao protocolo e filtrar leituras, em passos curtos.",
+          "en": "Let us connect a sensor to the protocol and filter readings, in short steps."
+        }
+      ],
+      "exercicios": [
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para o termômetro seguir o protocolo Sensor e escrever \"termômetro: 21\".",
+            "en": "Fill in so the thermometer follows the Sensor protocol and prints \"termômetro: 21\"."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "Sensor",
+                "Termometro",
+                "trait"
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "self.graus",
+                "graus",
+                "self.graus + 1"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "impl Sensor for Termometro quer dizer: o termômetro cumpre o protocolo Sensor. Dentro do método, os campos são lidos com self.",
+            "en": "impl Sensor for Termometro means: the thermometer fulfills the Sensor protocol. Inside the method, fields are read with self."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para somar só as leituras acima de 50: \"soma das altas: 125\".",
+            "en": "Fill in to add only the readings above 50: \"soma das altas: 125\"."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "filter",
+                "map"
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "sum",
+                "count"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "filter escolhe quais itens passam (55 e 70) e sum soma o que passou. count só diria quantos passaram.",
+            "en": "filter picks which items pass (55 and 70) and sum adds what passed. count would only say how many passed."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "tipo": "montar",
+          "texto": {
+            "pt": "Ponha em ordem para dobrar as leituras e depois somar: \"[8, 18, 30] somam 56\".",
+            "en": "Put in order to double the readings and then add them: \"[8, 18, 30] somam 56\"."
+          },
+          "explicacao": {
+            "pt": "Cada linha usa o resultado da anterior: a lista, a lista dobrada, a soma e por fim a mensagem.",
+            "en": "Each line uses the result of the previous one: the list, the doubled list, the sum and finally the message."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ]
+    },
+    {
       "id": "protocols-sensor",
       "tipo": "reparo",
       "personagem": "echo",

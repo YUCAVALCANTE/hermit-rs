@@ -68,6 +68,155 @@
       }
     },
     {
+      "id": "cargo-hashmap",
+      "tipo": "licao",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "Catálogo com HashMap",
+        "en": "A catalog with HashMap"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "HashMap guarda pares chave e valor, como um catálogo. insert coloca um par, ou troca o valor se a chave já existe. len diz quantos pares há.",
+            "en": "HashMap stores key and value pairs, like a catalog. insert adds a pair, or replaces the value if the key already exists. len says how many pairs there are."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "get devolve um Option: Some(valor) se a chave existe, None se não existe. Assim procurar algo fora do catálogo não trava.",
+            "en": "get returns an Option: Some(value) if the key exists, None if it does not. That way looking for something outside the catalog does not crash."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "entry(chave).or_insert(0) pega o valor da chave, criando com 0 se ela ainda não existe. É o jeito clássico de contar coisas.",
+            "en": "entry(key).or_insert(0) gets the value for the key, creating it with 0 if it does not exist yet. It is the classic way to count things."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "O que este programa escreve?",
+          "en": "What does this program print?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "3 1",
+            "en": "3 1"
+          },
+          {
+            "pt": "3 5",
+            "en": "3 5"
+          },
+          {
+            "pt": "2 5",
+            "en": "2 5",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "A segunda vez que \"A\" entra, ele troca o valor em vez de criar outro par. Ficam 2 pares, e \"A\" vale 5.",
+          "en": "The second time \"A\" goes in, it replaces the value instead of creating another pair. There are 2 pairs, and \"A\" is 5."
+        }
+      }
+    },
+    {
+      "id": "cargo-treino",
+      "tipo": "guiado",
+      "personagem": "hermit",
+      "titulo": {
+        "pt": "Treino: organizar a oficina",
+        "en": "Practice: organizing the workshop"
+      },
+      "xp": 30,
+      "briefing": [
+        {
+          "pt": "Último treino antes da engenharia: módulos, pub, use e catálogos.",
+          "en": "Last practice before engineering: modules, pub, use and catalogs."
+        }
+      ],
+      "exercicios": [
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para o painel ler o nível guardado no módulo: \"nível 80\".",
+            "en": "Fill in so the panel reads the level kept in the module: \"nível 80\"."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "pub",
+                ""
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "oficina::nivel",
+                "nivel",
+                "oficina.nivel"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "Tudo num módulo é privado por padrão: pub abre a gaveta. De fora, o caminho usa :: entre o módulo e o nome.",
+            "en": "Everything in a module is private by default: pub opens the drawer. From outside, the path uses :: between module and name."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para montar um catálogo com 2 códigos.",
+            "en": "Fill in to build a catalog with 2 codes."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "use",
+                "mod",
+                "pub"
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "insert",
+                "push",
+                "get"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "use traz HashMap da biblioteca padrão para perto. Em HashMap, quem coloca pares é insert; push é de Vec.",
+            "en": "use brings HashMap from the standard library close by. In a HashMap, insert adds pairs; push belongs to Vec."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "tipo": "montar",
+          "texto": {
+            "pt": "Ponha em ordem para contar as porcas pedidas: \"porcas: 2\".",
+            "en": "Put in order to count the nuts ordered: \"porcas: 2\"."
+          },
+          "explicacao": {
+            "pt": "O catálogo nasce vazio, o for passa por cada pedido somando 1, a chave } fecha o laço, e só no fim a contagem é mostrada uma vez.",
+            "en": "The catalog starts empty, the for goes through each order adding 1, the } closes the loop, and only at the end the count is shown once."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ]
+    },
+    {
       "id": "cargo-pub",
       "tipo": "reparo",
       "personagem": "torque",
