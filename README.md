@@ -32,6 +32,10 @@ O código da oficina é compilado no [Rust Playground](https://play.rust-lang.or
 
 Dá para jogar sem conta (o progresso fica no navegador). Quem quiser entra com Google, GitHub ou Microsoft e o progresso vai para o Supabase, na mesma conta Code Fauna do Coral.py e do Silk.web. A tabela e as regras de acesso estão em `supabase/esquema.sql`.
 
+## Estatísticas anônimas
+
+Para saber onde as pessoas travam, o jogo envia eventos anônimos (missão aberta ou concluída, acerto ou erro, tentativas, pistas, idioma) para a tabela `eventos`, a mesma do Coral.py, com `jogo = 'rs'`. Não vai código, nome, e-mail nem identificador. Respeita Do Not Track e Global Privacy Control, não roda em localhost e pode ser desligado no rodapé. Veja `js/metricas.js` e `privacidade.html`.
+
 ## Estrutura
 
 ```
@@ -41,6 +45,8 @@ js/arte.js            Hermit, Torque, Echo, Rivet e as cenas isométricas, em SV
 js/audio.js           efeitos sonoros sintetizados (sem som ambiente)
 js/motor.js           envio ao Rust Playground e classificação do resultado
 js/nuvem.js           login opcional e progresso na nuvem
+js/erros.js           explicação em PT e EN dos erros mais comuns do compilador
+js/metricas.js        estatísticas anônimas (desligáveis)
 js/jogo.js            mapa, setores, missões e progresso
 js/textos.js          textos da interface em PT e EN
 js/dados.js           GERADO a partir de conteudo/ (não edite à mão)
