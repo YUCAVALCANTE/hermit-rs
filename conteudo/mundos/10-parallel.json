@@ -67,6 +67,152 @@
       }
     },
     {
+      "id": "parallel-canais",
+      "tipo": "licao",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "Mensagens entre trabalhadores",
+        "en": "Messages between workers"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "thread::spawn devolve uma alça (handle). join() espera o trabalhador terminar e entrega o valor que a closure devolveu.",
+            "en": "thread::spawn returns a handle. join() waits for the worker to finish and hands over the value the closure returned."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "move faz a closure levar consigo o que ela usa. Sem move, a thread tentaria só emprestar algo que pode sumir antes de ela terminar, e o compilador recusa.",
+            "en": "move makes the closure take along what it uses. Without move, the thread would only borrow something that might vanish before it finishes, and the compiler refuses."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "Num canal, vários transmissores podem mandar para um receptor: tx.clone() cria mais um. drop(tx) descarta o original, para o receptor saber quando todos acabaram. A ordem de chegada muda a cada execução, então ordene se precisar.",
+            "en": "In a channel, several transmitters can send to one receiver: tx.clone() makes another one. drop(tx) discards the original, so the receiver knows when everyone is done. Arrival order changes on every run, so sort if you need to."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "O que o compilador diz sobre este código?",
+          "en": "What does the compiler say about this code?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Escreve \"trabalhando no setor B\".",
+            "en": "It prints \"trabalhando no setor B\"."
+          },
+          {
+            "pt": "Erro: a closure pode viver mais que nome; falta move.",
+            "en": "Error: the closure may outlive nome; move is missing.",
+            "certa": true
+          },
+          {
+            "pt": "Compila, mas trava ao rodar.",
+            "en": "It compiles, but crashes when run."
+          }
+        ],
+        "explicacao": {
+          "pt": "A thread pode durar mais que main, então não pode só emprestar nome. O diagnóstico E0373 sugere exatamente: use move.",
+          "en": "The thread may last longer than main, so it cannot just borrow nome. Diagnostic E0373 suggests exactly that: use move."
+        }
+      }
+    },
+    {
+      "id": "parallel-treino",
+      "tipo": "guiado",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Treino: trabalho em paralelo",
+        "en": "Practice: parallel work"
+      },
+      "xp": 30,
+      "briefing": [
+        {
+          "pt": "Threads parecem difíceis, mas seguem as mesmas regras de posse. Vamos treinar com mensagens e um contador.",
+          "en": "Threads look hard, but they follow the same ownership rules. Let us practice with messages and a counter."
+        }
+      ],
+      "exercicios": [
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para a thread mandar uma leitura e o console escrever \"recebido: leitura 42\".",
+            "en": "Fill in so the thread sends a reading and the console prints \"recebido: leitura 42\"."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "move",
+                ""
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "recv",
+                "send"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "move entrega o transmissor tx para a thread. Do outro lado, recv espera a mensagem chegar.",
+            "en": "move hands the transmitter tx over to the thread. On the other side, recv waits for the message to arrive."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para três threads somarem no mesmo contador: \"contador: 3\".",
+            "en": "Fill in so three threads add to the same counter: \"contador: 3\"."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "Arc::clone(&contador)",
+                "contador"
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "lock",
+                "get_mut"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "Arc::clone dá a cada thread uma parte da posse do mesmo contador. lock() espera a vez e libera a alteração para uma thread por vez.",
+            "en": "Arc::clone gives each thread a share of ownership of the same counter. lock() waits its turn and allows changes for one thread at a time."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "tipo": "montar",
+          "texto": {
+            "pt": "Ponha em ordem para uma thread contar os itens e devolver o resultado.",
+            "en": "Put in order so a thread counts the items and returns the result."
+          },
+          "explicacao": {
+            "pt": "Os dados existem, a thread leva os dados com move, join espera o resultado e só então dá para mostrar.",
+            "en": "The data exists, the thread takes it with move, join waits for the result and only then can you show it."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ]
+    },
+    {
       "id": "parallel-entrega",
       "tipo": "reparo",
       "personagem": "echo",

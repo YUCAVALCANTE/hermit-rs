@@ -75,6 +75,157 @@
       }
     },
     {
+      "id": "borrowing-str",
+      "tipo": "licao",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Texto emprestado: &str",
+        "en": "Borrowed text: &str"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "String é a dona de um texto. &str é uma vista emprestada de um texto, sem ser dona. Textos entre aspas, como \"Nacre\", já são &str.",
+            "en": "String owns its text. &str is a borrowed view of some text, without owning it. Text in quotes, like \"Nacre\", is already a &str."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "Uma função que só lê texto deve receber &str. Assim ela aceita uma String emprestada (&aviso) e também texto entre aspas. Quem emprestou continua dono.",
+            "en": "A function that only reads text should take &str. That way it accepts a borrowed String (&aviso) and also quoted text. The lender stays the owner."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "Fatias de texto funcionam como fatias de lista: &codigo[0..3] pega do começo até antes da posição 3. Em texto sem acento, cada letra ocupa uma posição.",
+            "en": "Text slices work like list slices: &codigo[0..3] takes from the start up to before position 3. In text without accents, each letter takes one position."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "O que este programa escreve?",
+          "en": "What does this program print?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "Erro: rotulo foi movido para tamanho.",
+            "en": "Error: rotulo was moved into tamanho."
+          },
+          {
+            "pt": "\"CAIXA tem 5 letras\".",
+            "en": "\"CAIXA tem 5 letras\".",
+            "certa": true
+          },
+          {
+            "pt": "Erro: uma &String não serve onde se espera &str.",
+            "en": "Error: a &String does not fit where a &str is expected."
+          }
+        ],
+        "explicacao": {
+          "pt": "tamanho só pegou o texto emprestado (&rotulo), então rotulo continua valendo. E o Rust converte &String em &str sozinho.",
+          "en": "tamanho only borrowed the text (&rotulo), so rotulo stays valid. And Rust turns &String into &str on its own."
+        }
+      }
+    },
+    {
+      "id": "borrowing-treino",
+      "tipo": "guiado",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "Treino: emprestar sem perder",
+        "en": "Practice: lend without losing"
+      },
+      "xp": 30,
+      "briefing": [
+        {
+          "pt": "Rivet aqui. Vamos treinar & e &mut antes dos consoles de verdade.",
+          "en": "Rivet here. Let us practice & and &mut before the real consoles."
+        },
+        {
+          "pt": "Cada exercício confere na hora. Leia o código inteiro antes de escolher.",
+          "en": "Each exercise checks instantly. Read the whole code before choosing."
+        }
+      ],
+      "exercicios": [
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para somar as caixas e ainda mostrar a lista no fim.",
+            "en": "Fill in to add up the boxes and still show the list at the end."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "&Vec<i32>",
+                "Vec<i32>"
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "&caixas",
+                "caixas"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "somar só precisa ler, então recebe &Vec<i32> e a chamada empresta com &caixas. Sem o &, a lista mudaria de dono e não daria para mostrá-la depois.",
+            "en": "somar only needs to read, so it takes &Vec<i32> and the call lends with &caixas. Without &, the list would change owner and could not be shown afterwards."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para a função conseguir alterar o nível: o programa deve escrever \"nível 15\".",
+            "en": "Fill in so the function can change the level: the program should print \"nível 15\"."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "&mut i32",
+                "&i32",
+                "i32"
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "&mut nivel",
+                "&nivel"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "Para alterar algo emprestado, o empréstimo é &mut dos dois lados: no tipo do parâmetro e na chamada. O * diz \"o valor para onde a referência aponta\".",
+            "en": "To change something borrowed, the loan is &mut on both sides: in the parameter type and in the call. The * means \"the value the reference points to\"."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "tipo": "montar",
+          "texto": {
+            "pt": "Ponha em ordem: primeiro uma leitura, depois uma alteração, sem quebrar a regra de ouro.",
+            "en": "Put in order: first a read, then a change, without breaking the golden rule."
+          },
+          "explicacao": {
+            "pt": "O empréstimo de leitura termina na última vez em que é usado. Só depois disso pode começar o empréstimo de alteração, e o dono volta a ler quando o console terminou.",
+            "en": "The read loan ends the last time it is used. Only after that can the change loan start, and the owner reads again once the console is done."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ]
+    },
+    {
       "id": "borrowing-emprestar",
       "tipo": "reparo",
       "personagem": "rivet",

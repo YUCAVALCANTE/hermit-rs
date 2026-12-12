@@ -68,6 +68,154 @@
       }
     },
     {
+      "id": "lifetimes-elisao",
+      "tipo": "licao",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "Quando o 'a não aparece",
+        "en": "When 'a does not show up"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "Na maioria das funções você não escreve tempo de vida. Se a função recebe uma só referência e devolve uma referência, o Rust entende que a saída vem dessa entrada.",
+            "en": "In most functions you do not write lifetimes. If the function takes a single reference and returns a reference, Rust understands the output comes from that input."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "Com duas referências de entrada, o Rust não adivinha de qual delas a saída depende. Aí você escreve: <'a> dá um nome ao tempo de vida, e cada &'a liga entradas e saída.",
+            "en": "With two input references, Rust does not guess which one the output depends on. Then you write it: <'a> names the lifetime, and each &'a ties inputs and output together."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "Se o resultado é um texto novo, criado dentro da função, devolva uma String, que é dona. Uma referência para algo criado ali dentro venceria no fim da função.",
+            "en": "If the result is new text created inside the function, return a String, which is an owner. A reference to something created in there would expire at the end of the function."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "O que o compilador diz sobre este código?",
+          "en": "What does the compiler say about this code?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Escreve \"válvula\".",
+            "en": "It prints \"válvula\"."
+          },
+          {
+            "pt": "Escreve \"cano\".",
+            "en": "It prints \"cano\"."
+          },
+          {
+            "pt": "Erro: falta dizer se a saída vem de a ou de b (anotação 'a).",
+            "en": "Error: it must say whether the output comes from a or from b ('a annotation).",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Com duas referências de entrada, a regra automática não decide. O diagnóstico E0106 até sugere escrever <'a> e usar &'a nas três posições.",
+          "en": "With two input references, the automatic rule cannot decide. Diagnostic E0106 even suggests writing <'a> and using &'a in all three places."
+        }
+      }
+    },
+    {
+      "id": "lifetimes-treino",
+      "tipo": "guiado",
+      "personagem": "hermit",
+      "titulo": {
+        "pt": "Treino: referências com validade",
+        "en": "Practice: references with expiry"
+      },
+      "xp": 30,
+      "briefing": [
+        {
+          "pt": "Tempo de vida assusta no começo, mas o compilador só quer saber de onde vem cada referência. Vamos treinar isso.",
+          "en": "Lifetimes look scary at first, but the compiler only wants to know where each reference comes from. Let us practice that."
+        }
+      ],
+      "exercicios": [
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para o programa escrever \"maior: escotilha\".",
+            "en": "Fill in so the program prints \"maior: escotilha\"."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "'a",
+                "a",
+                "T"
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "&'a str",
+                "&str",
+                "String"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "<'a> declara o nome do tempo de vida, com apóstrofo. A saída &'a str diz: o resultado vale enquanto a e b valerem.",
+            "en": "<'a> declares the lifetime name, with an apostrophe. The output &'a str says: the result is valid while a and b are valid."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para entregar o relatório criado dentro da função.",
+            "en": "Fill in to hand over the report created inside the function."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "String",
+                "&str"
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "texto",
+                "&texto"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "texto nasce dentro da função e seria descartado no fim dela. Devolver a própria String passa a posse para quem chamou, e nada vence.",
+            "en": "texto is born inside the function and would be dropped at its end. Returning the String itself hands ownership to the caller, and nothing expires."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "tipo": "montar",
+          "texto": {
+            "pt": "Ponha em ordem para mostrar o prefixo e depois o nome inteiro.",
+            "en": "Put in order to show the prefix and then the whole name."
+          },
+          "explicacao": {
+            "pt": "A referência r vem de nome, então nome precisa existir antes. Como a função tem uma só entrada, o Rust liga a saída a ela sem nenhum 'a escrito.",
+            "en": "The reference r comes from nome, so nome must exist first. Since the function has a single input, Rust ties the output to it without any written 'a."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ]
+    },
+    {
       "id": "lifetimes-pendente",
       "tipo": "reparo",
       "personagem": "echo",

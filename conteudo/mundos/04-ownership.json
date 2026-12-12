@@ -69,6 +69,150 @@
       }
     },
     {
+      "id": "ownership-funcoes",
+      "tipo": "licao",
+      "personagem": "hermit",
+      "titulo": {
+        "pt": "Posse entra e sai de funções",
+        "en": "Ownership in and out of functions"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "Passar uma String para uma função também é um movimento: a função vira a dona da peça. Depois da chamada, quem chamou não pode mais usar aquela variável.",
+            "en": "Passing a String to a function is also a move: the function becomes the owner. After the call, the caller can no longer use that variable."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "Para ter a peça de volta, a função devolve o valor. Quem chama guarda o retorno numa variável, que pode até ter o mesmo nome.",
+            "en": "To get the part back, the function returns the value. The caller stores the result in a variable, which can even have the same name."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "Números, bool e char são pequenos e copiáveis (Copy). Passar um deles para uma função faz uma cópia, e o original continua valendo.",
+            "en": "Numbers, bool and char are small and copyable (Copy). Passing one to a function makes a copy, and the original stays valid."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "O que acontece com este programa?",
+          "en": "What happens with this program?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Escreve \"guardada: LOTE-9\" e depois \"LOTE-9\".",
+            "en": "It prints \"guardada: LOTE-9\" and then \"LOTE-9\"."
+          },
+          {
+            "pt": "Erro de compilação: etiqueta foi movida para guardar e não pode mais ser usada.",
+            "en": "Compile error: etiqueta was moved into guardar and cannot be used anymore.",
+            "certa": true
+          },
+          {
+            "pt": "Escreve só \"LOTE-9\".",
+            "en": "It prints only \"LOTE-9\"."
+          }
+        ],
+        "explicacao": {
+          "pt": "guardar recebeu a posse da String. A última linha tenta usar algo que já mudou de dono, e o compilador avisa: \"borrow of moved value\".",
+          "en": "guardar took ownership of the String. The last line tries to use something that already changed owner, and the compiler says: \"borrow of moved value\"."
+        }
+      }
+    },
+    {
+      "id": "ownership-treino",
+      "tipo": "guiado",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "Treino: quem é o dono?",
+        "en": "Practice: who is the owner?"
+      },
+      "xp": 30,
+      "briefing": [
+        {
+          "pt": "Antes de consertar máquinas, vamos treinar posse com exercícios curtos. Eles conferem na hora, sem enviar nada para o Playground.",
+          "en": "Before fixing machines, let us practice ownership with short exercises. They check instantly, without sending anything to the Playground."
+        },
+        {
+          "pt": "Errar aqui não tira pontos. Se travar, depois de duas tentativas aparece a resposta.",
+          "en": "Mistakes here cost no points. If you get stuck, the answer shows up after two tries."
+        }
+      ],
+      "exercicios": [
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para o programa escrever \"válvula e válvula\", usando as duas variáveis.",
+            "en": "Fill in so the program prints \"válvula e válvula\", using both variables."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "a.clone()",
+                "a"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "Com let b = a, a String mudaria de dono e a deixaria de valer. clone() faz uma cópia independente, e as duas variáveis continuam donas do próprio texto.",
+            "en": "With let b = a, the String would change owner and a would stop being valid. clone() makes an independent copy, and both variables keep owning their own text."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para a função devolver a peça com \"-OK\" no fim.",
+            "en": "Fill in so the function returns the part with \"-OK\" at the end."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "String",
+                "()",
+                "i32"
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "p",
+                "p;"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "A função promete devolver String e termina com p, sem ponto e vírgula: esse é o valor devolvido. Com p; a última linha vira uma instrução e a função devolveria nada.",
+            "en": "The function promises to return String and ends with p, without a semicolon: that is the returned value. With p; the last line becomes a statement and the function would return nothing."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "tipo": "montar",
+          "texto": {
+            "pt": "Ponha as linhas em ordem para o motor ir à revisão e voltar.",
+            "en": "Put the lines in order so the motor goes to service and comes back."
+          },
+          "explicacao": {
+            "pt": "Primeiro a peça precisa existir, depois vai para revisar, que devolve a posse, e só então dá para mostrar a peça revisada.",
+            "en": "First the part must exist, then it goes to revisar, which gives ownership back, and only then can you show the serviced part."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ]
+    },
+    {
       "id": "ownership-mover",
       "tipo": "reparo",
       "personagem": "hermit",

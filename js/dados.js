@@ -1542,6 +1542,171 @@ window.HERMIT_DADOS = {
      }
     },
     {
+     "id": "ownership-funcoes",
+     "tipo": "licao",
+     "personagem": "hermit",
+     "titulo": {
+      "pt": "Posse entra e sai de funções",
+      "en": "Ownership in and out of functions"
+     },
+     "xp": 20,
+     "slides": [
+      {
+       "texto": {
+        "pt": "Passar uma String para uma função também é um movimento: a função vira a dona da peça. Depois da chamada, quem chamou não pode mais usar aquela variável.",
+        "en": "Passing a String to a function is also a move: the function becomes the owner. After the call, the caller can no longer use that variable."
+       },
+       "codigo": "fn instalar(peca: String) {\n    println!(\"instalada: {peca}\");\n}\n\nfn main() {\n    let engrenagem = String::from(\"engrenagem A\");\n    instalar(engrenagem);\n    println!(\"a função cuidou da peça\");\n}",
+       "saida": "instalada: engrenagem A\na função cuidou da peça"
+      },
+      {
+       "texto": {
+        "pt": "Para ter a peça de volta, a função devolve o valor. Quem chama guarda o retorno numa variável, que pode até ter o mesmo nome.",
+        "en": "To get the part back, the function returns the value. The caller stores the result in a variable, which can even have the same name."
+       },
+       "codigo": "fn polir(peca: String) -> String {\n    let mut p = peca;\n    p.push_str(\" (polida)\");\n    p\n}\n\nfn main() {\n    let engrenagem = String::from(\"engrenagem A\");\n    let engrenagem = polir(engrenagem);\n    println!(\"{engrenagem}\");\n}",
+       "saida": "engrenagem A (polida)"
+      },
+      {
+       "texto": {
+        "pt": "Números, bool e char são pequenos e copiáveis (Copy). Passar um deles para uma função faz uma cópia, e o original continua valendo.",
+        "en": "Numbers, bool and char are small and copyable (Copy). Passing one to a function makes a copy, and the original stays valid."
+       },
+       "codigo": "fn dobrar(n: i32) -> i32 {\n    n * 2\n}\n\nfn main() {\n    let carga = 21;\n    let dobro = dobrar(carga);\n    println!(\"carga {carga}, dobro {dobro}\");\n}",
+       "saida": "carga 21, dobro 42"
+      }
+     ],
+     "pergunta": {
+      "texto": {
+       "pt": "O que acontece com este programa?",
+       "en": "What happens with this program?"
+      },
+      "esperado": "compilacao",
+      "opcoes": [
+       {
+        "pt": "Escreve \"guardada: LOTE-9\" e depois \"LOTE-9\".",
+        "en": "It prints \"guardada: LOTE-9\" and then \"LOTE-9\"."
+       },
+       {
+        "pt": "Erro de compilação: etiqueta foi movida para guardar e não pode mais ser usada.",
+        "en": "Compile error: etiqueta was moved into guardar and cannot be used anymore.",
+        "certa": true
+       },
+       {
+        "pt": "Escreve só \"LOTE-9\".",
+        "en": "It prints only \"LOTE-9\"."
+       }
+      ],
+      "explicacao": {
+       "pt": "guardar recebeu a posse da String. A última linha tenta usar algo que já mudou de dono, e o compilador avisa: \"borrow of moved value\".",
+       "en": "guardar took ownership of the String. The last line tries to use something that already changed owner, and the compiler says: \"borrow of moved value\"."
+      },
+      "codigo": "fn guardar(etiqueta: String) {\n    println!(\"guardada: {etiqueta}\");\n}\n\nfn main() {\n    let etiqueta = String::from(\"LOTE-9\");\n    guardar(etiqueta);\n    println!(\"{etiqueta}\");\n}",
+      "resultado": {
+       "tipo": "compilacao",
+       "texto": "error[E0382]: borrow of moved value: `etiqueta`\n --> src/main.rs:8:16\n  |\n6 |     let etiqueta = String::from(\"LOTE-9\");\n  |         -------- move occurs because `etiqueta` has type `String`, which does not implement the `Copy` trait\n7 |     guardar(etiqueta);\n  |             -------- value moved here\n8 |     println!(\"{etiqueta}\");\n  |                ^^^^^^^^ value borrowed here after move\n  |\nnote: consider changing this parameter type in function `guardar` to borrow instead if owning the value isn't necessary\n --> src/main.rs:1:22\n  |\n1 | fn guardar(etiqueta: String) {\n  |    -------           ^^^^^^ this parameter takes ownership of the value\n  |    |\n  |    in this function\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n7 |     guardar(etiqueta.clone());\n  |                     ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`."
+      }
+     }
+    },
+    {
+     "id": "ownership-treino",
+     "tipo": "guiado",
+     "personagem": "torque",
+     "titulo": {
+      "pt": "Treino: quem é o dono?",
+      "en": "Practice: who is the owner?"
+     },
+     "xp": 30,
+     "briefing": [
+      {
+       "pt": "Antes de consertar máquinas, vamos treinar posse com exercícios curtos. Eles conferem na hora, sem enviar nada para o Playground.",
+       "en": "Before fixing machines, let us practice ownership with short exercises. They check instantly, without sending anything to the Playground."
+      },
+      {
+       "pt": "Errar aqui não tira pontos. Se travar, depois de duas tentativas aparece a resposta.",
+       "en": "Mistakes here cost no points. If you get stuck, the answer shows up after two tries."
+      }
+     ],
+     "exercicios": [
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para o programa escrever \"válvula e válvula\", usando as duas variáveis.",
+        "en": "Fill in so the program prints \"válvula e válvula\", using both variables."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "a.clone()",
+          "a"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "Com let b = a, a String mudaria de dono e a deixaria de valer. clone() faz uma cópia independente, e as duas variáveis continuam donas do próprio texto.",
+        "en": "With let b = a, the String would change owner and a would stop being valid. clone() makes an independent copy, and both variables keep owning their own text."
+       },
+       "codigo": "fn main() {\n    let a = String::from(\"válvula\");\n    let b = __0__;\n    println!(\"{a} e {b}\");\n}",
+       "saida": "válvula e válvula"
+      },
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para a função devolver a peça com \"-OK\" no fim.",
+        "en": "Fill in so the function returns the part with \"-OK\" at the end."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "String",
+          "()",
+          "i32"
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "p",
+          "p;"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "A função promete devolver String e termina com p, sem ponto e vírgula: esse é o valor devolvido. Com p; a última linha vira uma instrução e a função devolveria nada.",
+        "en": "The function promises to return String and ends with p, without a semicolon: that is the returned value. With p; the last line becomes a statement and the function would return nothing."
+       },
+       "codigo": "fn etiquetar(peca: String) -> __0__ {\n    let mut p = peca;\n    p.push_str(\"-OK\");\n    __1__\n}\n\nfn main() {\n    let peca = String::from(\"P7\");\n    let peca = etiquetar(peca);\n    println!(\"{peca}\");\n}",
+       "saida": "P7-OK"
+      },
+      {
+       "tipo": "montar",
+       "texto": {
+        "pt": "Ponha as linhas em ordem para o motor ir à revisão e voltar.",
+        "en": "Put the lines in order so the motor goes to service and comes back."
+       },
+       "explicacao": {
+        "pt": "Primeiro a peça precisa existir, depois vai para revisar, que devolve a posse, e só então dá para mostrar a peça revisada.",
+        "en": "First the part must exist, then it goes to revisar, which gives ownership back, and only then can you show the serviced part."
+       },
+       "prefixo": "fn revisar(peca: String) -> String {\n    println!(\"recebida: {peca}\");\n    let mut p = peca;\n    p.push_str(\" (revisado)\");\n    p\n}\n\nfn main() {",
+       "linhas": [
+        "    let motor = String::from(\"motor\");",
+        "    let motor = revisar(motor);",
+        "    println!(\"devolvida: {motor}\");"
+       ],
+       "ordem": [
+        2,
+        1,
+        0
+       ],
+       "sufixo": "}",
+       "saida": "recebida: motor\ndevolvida: motor (revisado)"
+      }
+     ]
+    },
+    {
      "id": "ownership-mover",
      "tipo": "reparo",
      "personagem": "hermit",
@@ -2010,6 +2175,182 @@ window.HERMIT_DADOS = {
      }
     },
     {
+     "id": "borrowing-str",
+     "tipo": "licao",
+     "personagem": "echo",
+     "titulo": {
+      "pt": "Texto emprestado: &str",
+      "en": "Borrowed text: &str"
+     },
+     "xp": 20,
+     "slides": [
+      {
+       "texto": {
+        "pt": "String é a dona de um texto. &str é uma vista emprestada de um texto, sem ser dona. Textos entre aspas, como \"Nacre\", já são &str.",
+        "en": "String owns its text. &str is a borrowed view of some text, without owning it. Text in quotes, like \"Nacre\", is already a &str."
+       },
+       "codigo": "fn main() {\n    let nome: &str = \"Nacre\";\n    let dono: String = String::from(\"estação\");\n    println!(\"{nome} e {dono}\");\n}",
+       "saida": "Nacre e estação"
+      },
+      {
+       "texto": {
+        "pt": "Uma função que só lê texto deve receber &str. Assim ela aceita uma String emprestada (&aviso) e também texto entre aspas. Quem emprestou continua dono.",
+        "en": "A function that only reads text should take &str. That way it accepts a borrowed String (&aviso) and also quoted text. The lender stays the owner."
+       },
+       "codigo": "fn anunciar(msg: &str) {\n    println!(\"[alto-falante] {msg}\");\n}\n\nfn main() {\n    let aviso = String::from(\"turno trocado\");\n    anunciar(&aviso);\n    anunciar(\"porta 3 aberta\");\n    println!(\"o aviso continua aqui: {aviso}\");\n}",
+       "saida": "[alto-falante] turno trocado\n[alto-falante] porta 3 aberta\no aviso continua aqui: turno trocado"
+      },
+      {
+       "texto": {
+        "pt": "Fatias de texto funcionam como fatias de lista: &codigo[0..3] pega do começo até antes da posição 3. Em texto sem acento, cada letra ocupa uma posição.",
+        "en": "Text slices work like list slices: &codigo[0..3] takes from the start up to before position 3. In text without accents, each letter takes one position."
+       },
+       "codigo": "fn main() {\n    let codigo = String::from(\"ENG-42\");\n    let setor = &codigo[0..3];\n    let numero = &codigo[4..6];\n    println!(\"setor {setor}, número {numero}\");\n}",
+       "saida": "setor ENG, número 42"
+      }
+     ],
+     "pergunta": {
+      "texto": {
+       "pt": "O que este programa escreve?",
+       "en": "What does this program print?"
+      },
+      "esperado": "saida",
+      "opcoes": [
+       {
+        "pt": "Erro: rotulo foi movido para tamanho.",
+        "en": "Error: rotulo was moved into tamanho."
+       },
+       {
+        "pt": "\"CAIXA tem 5 letras\".",
+        "en": "\"CAIXA tem 5 letras\".",
+        "certa": true
+       },
+       {
+        "pt": "Erro: uma &String não serve onde se espera &str.",
+        "en": "Error: a &String does not fit where a &str is expected."
+       }
+      ],
+      "explicacao": {
+       "pt": "tamanho só pegou o texto emprestado (&rotulo), então rotulo continua valendo. E o Rust converte &String em &str sozinho.",
+       "en": "tamanho only borrowed the text (&rotulo), so rotulo stays valid. And Rust turns &String into &str on its own."
+      },
+      "codigo": "fn tamanho(t: &str) -> usize {\n    t.len()\n}\n\nfn main() {\n    let rotulo = String::from(\"CAIXA\");\n    let n = tamanho(&rotulo);\n    println!(\"{rotulo} tem {n} letras\");\n}",
+      "resultado": {
+       "tipo": "saida",
+       "texto": "CAIXA tem 5 letras"
+      }
+     }
+    },
+    {
+     "id": "borrowing-treino",
+     "tipo": "guiado",
+     "personagem": "rivet",
+     "titulo": {
+      "pt": "Treino: emprestar sem perder",
+      "en": "Practice: lend without losing"
+     },
+     "xp": 30,
+     "briefing": [
+      {
+       "pt": "Rivet aqui. Vamos treinar & e &mut antes dos consoles de verdade.",
+       "en": "Rivet here. Let us practice & and &mut before the real consoles."
+      },
+      {
+       "pt": "Cada exercício confere na hora. Leia o código inteiro antes de escolher.",
+       "en": "Each exercise checks instantly. Read the whole code before choosing."
+      }
+     ],
+     "exercicios": [
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para somar as caixas e ainda mostrar a lista no fim.",
+        "en": "Fill in to add up the boxes and still show the list at the end."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "&Vec<i32>",
+          "Vec<i32>"
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "&caixas",
+          "caixas"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "somar só precisa ler, então recebe &Vec<i32> e a chamada empresta com &caixas. Sem o &, a lista mudaria de dono e não daria para mostrá-la depois.",
+        "en": "somar only needs to read, so it takes &Vec<i32> and the call lends with &caixas. Without &, the list would change owner and could not be shown afterwards."
+       },
+       "codigo": "fn somar(lista: __0__) -> i32 {\n    let mut total = 0;\n    for n in lista {\n        total += n;\n    }\n    total\n}\n\nfn main() {\n    let caixas = vec![3, 8, 2];\n    let total = somar(__1__);\n    println!(\"total {total}, lista {caixas:?}\");\n}",
+       "saida": "total 13, lista [3, 8, 2]"
+      },
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para a função conseguir alterar o nível: o programa deve escrever \"nível 15\".",
+        "en": "Fill in so the function can change the level: the program should print \"nível 15\"."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "&mut i32",
+          "&i32",
+          "i32"
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "&mut nivel",
+          "&nivel"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "Para alterar algo emprestado, o empréstimo é &mut dos dois lados: no tipo do parâmetro e na chamada. O * diz \"o valor para onde a referência aponta\".",
+        "en": "To change something borrowed, the loan is &mut on both sides: in the parameter type and in the call. The * means \"the value the reference points to\"."
+       },
+       "codigo": "fn reabastecer(nivel: __0__) {\n    *nivel += 5;\n}\n\nfn main() {\n    let mut nivel = 10;\n    reabastecer(__1__);\n    println!(\"nível {nivel}\");\n}",
+       "saida": "nível 15"
+      },
+      {
+       "tipo": "montar",
+       "texto": {
+        "pt": "Ponha em ordem: primeiro uma leitura, depois uma alteração, sem quebrar a regra de ouro.",
+        "en": "Put in order: first a read, then a change, without breaking the golden rule."
+       },
+       "explicacao": {
+        "pt": "O empréstimo de leitura termina na última vez em que é usado. Só depois disso pode começar o empréstimo de alteração, e o dono volta a ler quando o console terminou.",
+        "en": "The read loan ends the last time it is used. Only after that can the change loan start, and the owner reads again once the console is done."
+       },
+       "prefixo": "fn main() {\n    let mut inventario = vec![3, 8, 2];",
+       "linhas": [
+        "    let leitura = &inventario;",
+        "    println!(\"leitura {leitura:?}\");",
+        "    let console = &mut inventario;",
+        "    console.push(5);",
+        "    println!(\"agora {inventario:?}\");"
+       ],
+       "ordem": [
+        0,
+        2,
+        4,
+        1,
+        3
+       ],
+       "sufixo": "}",
+       "saida": "leitura [3, 8, 2]\nagora [3, 8, 2, 5]"
+      }
+     ]
+    },
+    {
      "id": "borrowing-emprestar",
      "tipo": "reparo",
      "personagem": "rivet",
@@ -2466,6 +2807,177 @@ window.HERMIT_DADOS = {
      }
     },
     {
+     "id": "lifetimes-elisao",
+     "tipo": "licao",
+     "personagem": "torque",
+     "titulo": {
+      "pt": "Quando o 'a não aparece",
+      "en": "When 'a does not show up"
+     },
+     "xp": 20,
+     "slides": [
+      {
+       "texto": {
+        "pt": "Na maioria das funções você não escreve tempo de vida. Se a função recebe uma só referência e devolve uma referência, o Rust entende que a saída vem dessa entrada.",
+        "en": "In most functions you do not write lifetimes. If the function takes a single reference and returns a reference, Rust understands the output comes from that input."
+       },
+       "codigo": "fn prefixo(codigo: &str) -> &str {\n    &codigo[0..3]\n}\n\nfn main() {\n    let c = String::from(\"ENG-7\");\n    let p = prefixo(&c);\n    println!(\"prefixo {p}\");\n}",
+       "saida": "prefixo ENG"
+      },
+      {
+       "texto": {
+        "pt": "Com duas referências de entrada, o Rust não adivinha de qual delas a saída depende. Aí você escreve: <'a> dá um nome ao tempo de vida, e cada &'a liga entradas e saída.",
+        "en": "With two input references, Rust does not guess which one the output depends on. Then you write it: <'a> names the lifetime, and each &'a ties inputs and output together."
+       },
+       "codigo": "fn mais_curto<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() <= b.len() { a } else { b }\n}\n\nfn main() {\n    let x = String::from(\"porta\");\n    let y = String::from(\"escotilha\");\n    let r = mais_curto(&x, &y);\n    println!(\"mais curto: {r}\");\n}",
+       "saida": "mais curto: porta"
+      },
+      {
+       "texto": {
+        "pt": "Se o resultado é um texto novo, criado dentro da função, devolva uma String, que é dona. Uma referência para algo criado ali dentro venceria no fim da função.",
+        "en": "If the result is new text created inside the function, return a String, which is an owner. A reference to something created in there would expire at the end of the function."
+       },
+       "codigo": "fn etiqueta(setor: &str) -> String {\n    let mut e = String::from(setor);\n    e.push_str(\"-OK\");\n    e\n}\n\nfn main() {\n    let t = etiqueta(\"B2\");\n    println!(\"{t}\");\n}",
+       "saida": "B2-OK"
+      }
+     ],
+     "pergunta": {
+      "texto": {
+       "pt": "O que o compilador diz sobre este código?",
+       "en": "What does the compiler say about this code?"
+      },
+      "esperado": "compilacao",
+      "opcoes": [
+       {
+        "pt": "Escreve \"válvula\".",
+        "en": "It prints \"válvula\"."
+       },
+       {
+        "pt": "Escreve \"cano\".",
+        "en": "It prints \"cano\"."
+       },
+       {
+        "pt": "Erro: falta dizer se a saída vem de a ou de b (anotação 'a).",
+        "en": "Error: it must say whether the output comes from a or from b ('a annotation).",
+        "certa": true
+       }
+      ],
+      "explicacao": {
+       "pt": "Com duas referências de entrada, a regra automática não decide. O diagnóstico E0106 até sugere escrever <'a> e usar &'a nas três posições.",
+       "en": "With two input references, the automatic rule cannot decide. Diagnostic E0106 even suggests writing <'a> and using &'a in all three places."
+      },
+      "codigo": "fn escolher(a: &str, b: &str) -> &str {\n    if a.len() > b.len() { a } else { b }\n}\n\nfn main() {\n    let r = escolher(\"válvula\", \"cano\");\n    println!(\"{r}\");\n}",
+      "resultado": {
+       "tipo": "compilacao",
+       "texto": "error[E0106]: missing lifetime specifier\n --> src/main.rs:1:34\n  |\n1 | fn escolher(a: &str, b: &str) -> &str {\n  |                ----     ----     ^ expected named lifetime parameter\n  |\n  = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `a` or `b`\nhelp: consider introducing a named lifetime parameter\n  |\n1 | fn escolher<'a>(a: &'a str, b: &'a str) -> &'a str {\n  |            ++++     ++          ++          ++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0106`."
+      }
+     }
+    },
+    {
+     "id": "lifetimes-treino",
+     "tipo": "guiado",
+     "personagem": "hermit",
+     "titulo": {
+      "pt": "Treino: referências com validade",
+      "en": "Practice: references with expiry"
+     },
+     "xp": 30,
+     "briefing": [
+      {
+       "pt": "Tempo de vida assusta no começo, mas o compilador só quer saber de onde vem cada referência. Vamos treinar isso.",
+       "en": "Lifetimes look scary at first, but the compiler only wants to know where each reference comes from. Let us practice that."
+      }
+     ],
+     "exercicios": [
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para o programa escrever \"maior: escotilha\".",
+        "en": "Fill in so the program prints \"maior: escotilha\"."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "'a",
+          "a",
+          "T"
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "&'a str",
+          "&str",
+          "String"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "<'a> declara o nome do tempo de vida, com apóstrofo. A saída &'a str diz: o resultado vale enquanto a e b valerem.",
+        "en": "<'a> declares the lifetime name, with an apostrophe. The output &'a str says: the result is valid while a and b are valid."
+       },
+       "codigo": "fn maior<__0__>(a: &'a str, b: &'a str) -> __1__ {\n    if a.len() >= b.len() { a } else { b }\n}\n\nfn main() {\n    let r = maior(\"porta\", \"escotilha\");\n    println!(\"maior: {r}\");\n}",
+       "saida": "maior: escotilha"
+      },
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para entregar o relatório criado dentro da função.",
+        "en": "Fill in to hand over the report created inside the function."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "String",
+          "&str"
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "texto",
+          "&texto"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "texto nasce dentro da função e seria descartado no fim dela. Devolver a própria String passa a posse para quem chamou, e nada vence.",
+        "en": "texto is born inside the function and would be dropped at its end. Returning the String itself hands ownership to the caller, and nothing expires."
+       },
+       "codigo": "fn relatorio() -> __0__ {\n    let texto = String::from(\"setor ok\");\n    __1__\n}\n\nfn main() {\n    let r = relatorio();\n    println!(\"{r}\");\n}",
+       "saida": "setor ok"
+      },
+      {
+       "tipo": "montar",
+       "texto": {
+        "pt": "Ponha em ordem para mostrar o prefixo e depois o nome inteiro.",
+        "en": "Put in order to show the prefix and then the whole name."
+       },
+       "explicacao": {
+        "pt": "A referência r vem de nome, então nome precisa existir antes. Como a função tem uma só entrada, o Rust liga a saída a ela sem nenhum 'a escrito.",
+        "en": "The reference r comes from nome, so nome must exist first. Since the function has a single input, Rust ties the output to it without any written 'a."
+       },
+       "prefixo": "fn curto(t: &str) -> &str {\n    &t[0..3]\n}\n\nfn main() {",
+       "linhas": [
+        "    let nome = String::from(\"ENG-7\");",
+        "    let r = curto(&nome);",
+        "    println!(\"prefixo {r}\");",
+        "    println!(\"nome inteiro {nome}\");"
+       ],
+       "ordem": [
+        0,
+        2,
+        1,
+        3
+       ],
+       "sufixo": "}",
+       "saida": "prefixo ENG\nnome inteiro ENG-7"
+      }
+     ]
+    },
+    {
      "id": "lifetimes-pendente",
      "tipo": "reparo",
      "personagem": "echo",
@@ -2876,6 +3388,178 @@ window.HERMIT_DADOS = {
        "texto": "error[E0004]: non-exhaustive patterns: `Sinal::Amarelo` not covered\n  --> src/main.rs:8:11\n   |\n 8 |     match s {\n   |           ^ pattern `Sinal::Amarelo` not covered\n   |\nnote: `Sinal` defined here\n  --> src/main.rs:1:6\n   |\n 1 | enum Sinal {\n   |      ^^^^^\n 2 |     Verde,\n 3 |     Amarelo,\n   |     ------- not covered\n   = note: the matched value is of type `Sinal`\nhelp: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown\n   |\n10 ~         Sinal::Vermelho => \"parar\",\n11 ~         Sinal::Amarelo => todo!(),\n   |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0004`."
       }
      }
+    },
+    {
+     "id": "assembly-match",
+     "tipo": "licao",
+     "personagem": "rivet",
+     "titulo": {
+      "pt": "match passo a passo",
+      "en": "match step by step"
+     },
+     "xp": 20,
+     "slides": [
+      {
+       "texto": {
+        "pt": "match compara um valor com vários padrões, de cima para baixo, e usa o primeiro que combinar. O _ combina com qualquer coisa: é o \"senão\".",
+        "en": "match compares a value against several patterns, top to bottom, and uses the first one that fits. The _ fits anything: it is the \"otherwise\"."
+       },
+       "codigo": "fn main() {\n    let codigo = 2;\n    let nome = match codigo {\n        1 => \"bomba\",\n        2 => \"válvula\",\n        _ => \"desconhecido\",\n    };\n    println!(\"peça: {nome}\");\n}",
+       "saida": "peça: válvula"
+      },
+      {
+       "texto": {
+        "pt": "Uma variante de enum pode carregar dados, como Temperatura(31). No match, você dá um nome a esse dado, g por exemplo, e usa do lado direito da seta.",
+        "en": "An enum variant can carry data, like Temperatura(31). In the match, you give that data a name, g for example, and use it on the right of the arrow."
+       },
+       "codigo": "enum Leitura {\n    Temperatura(i32),\n    Pressao(i32),\n    Desligado,\n}\n\nfn mostrar(l: Leitura) {\n    match l {\n        Leitura::Temperatura(g) => println!(\"temperatura: {g} graus\"),\n        Leitura::Pressao(p) => println!(\"pressão: {p} bar\"),\n        Leitura::Desligado => println!(\"sensor desligado\"),\n    }\n}\n\nfn main() {\n    mostrar(Leitura::Temperatura(31));\n    mostrar(Leitura::Pressao(2));\n    mostrar(Leitura::Desligado);\n}",
+       "saida": "temperatura: 31 graus\npressão: 2 bar\nsensor desligado"
+      },
+      {
+       "texto": {
+        "pt": "Padrões aceitam intervalos, como 0..=20 (de 0 até 20), e condições extras com if depois do padrão, chamadas de guarda.",
+        "en": "Patterns accept ranges, like 0..=20 (from 0 up to 20), and extra conditions with if after the pattern, called guards."
+       },
+       "codigo": "fn main() {\n    for carga in [5, 50, 95] {\n        match carga {\n            0..=20 => println!(\"{carga}: baixa\"),\n            c if c > 90 => println!(\"{c}: perigo!\"),\n            _ => println!(\"{carga}: normal\"),\n        }\n    }\n}",
+       "saida": "5: baixa\n50: normal\n95: perigo!"
+      }
+     ],
+     "pergunta": {
+      "texto": {
+       "pt": "O que acontece com este programa?",
+       "en": "What happens with this program?"
+      },
+      "esperado": "compilacao",
+      "opcoes": [
+       {
+        "pt": "Não escreve nada, porque nenhum caso combina.",
+        "en": "It prints nothing, because no case fits."
+       },
+       {
+        "pt": "Escreve \"abra primeiro\".",
+        "en": "It prints \"abra primeiro\"."
+       },
+       {
+        "pt": "Erro de compilação: o match não trata Porta::Travada.",
+        "en": "Compile error: the match does not handle Porta::Travada.",
+        "certa": true
+       }
+      ],
+      "explicacao": {
+       "pt": "O match do Rust precisa cobrir todos os casos. Esquecer uma variante é erro de compilação (E0004), não um caso silencioso em produção.",
+       "en": "A Rust match must cover every case. Forgetting a variant is a compile error (E0004), not a silent case in production."
+      },
+      "codigo": "enum Porta {\n    Aberta,\n    Fechada,\n    Travada,\n}\n\nfn main() {\n    let p = Porta::Travada;\n    match p {\n        Porta::Aberta => println!(\"pode passar\"),\n        Porta::Fechada => println!(\"abra primeiro\"),\n    }\n}",
+      "resultado": {
+       "tipo": "compilacao",
+       "texto": "error[E0004]: non-exhaustive patterns: `Porta::Travada` not covered\n  --> src/main.rs:9:11\n   |\n 9 |     match p {\n   |           ^ pattern `Porta::Travada` not covered\n   |\nnote: `Porta` defined here\n  --> src/main.rs:1:6\n   |\n 1 | enum Porta {\n   |      ^^^^^\n...\n 4 |     Travada,\n   |     ------- not covered\n   = note: the matched value is of type `Porta`\nhelp: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown\n   |\n11 ~         Porta::Fechada => println!(\"abra primeiro\"),\n12 ~         Porta::Travada => todo!(),\n   |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0004`."
+      }
+     }
+    },
+    {
+     "id": "assembly-treino",
+     "tipo": "guiado",
+     "personagem": "torque",
+     "titulo": {
+      "pt": "Treino: montar tipos",
+      "en": "Practice: assembling types"
+     },
+     "xp": 30,
+     "briefing": [
+      {
+       "pt": "Torque aqui. Structs, métodos e enums são as peças de montagem da estação. Vamos encaixar algumas.",
+       "en": "Torque here. Structs, methods and enums are the station's assembly parts. Let us fit a few."
+      }
+     ],
+     "exercicios": [
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para o módulo se apresentar: \"Bomba: carga 70\".",
+        "en": "Fill in so the module introduces itself: \"Bomba: carga 70\"."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "&self",
+          "",
+          "self: i32"
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "resumo()",
+          "resumo",
+          "nome()"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "&self deixa o método olhar o próprio módulo sem tomar a posse. Para chamar um método, use ponto, nome e parênteses: m.resumo().",
+        "en": "&self lets the method look at its own module without taking ownership. To call a method, use dot, name and parentheses: m.resumo()."
+       },
+       "codigo": "struct Modulo {\n    nome: String,\n    carga: i32,\n}\n\nimpl Modulo {\n    fn resumo(__0__) {\n        println!(\"{}: carga {}\", self.nome, self.carga);\n    }\n}\n\nfn main() {\n    let m = Modulo { nome: String::from(\"Bomba\"), carga: 70 };\n    m.__1__;\n}",
+       "saida": "Bomba: carga 70"
+      },
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para o painel escrever \"luz vermelha, código 7\".",
+        "en": "Fill in so the panel prints \"luz vermelha, código 7\"."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "Estado::Falha(c)",
+          "Falha(c)",
+          "Estado::Falha"
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "Estado::Falha(7)",
+          "Estado::Ligado"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "Variantes vêm com o nome do enum na frente (Estado::). O padrão Estado::Falha(c) tira o número de dentro e dá a ele o nome c.",
+        "en": "Variants come with the enum name in front (Estado::). The pattern Estado::Falha(c) takes the number out and names it c."
+       },
+       "codigo": "enum Estado {\n    Ligado,\n    Falha(i32),\n}\n\nfn main() {\n    let e = __1__;\n    match e {\n        Estado::Ligado => println!(\"luz verde\"),\n        __0__ => println!(\"luz vermelha, código {c}\"),\n    }\n}",
+       "saida": "luz vermelha, código 7"
+      },
+      {
+       "tipo": "montar",
+       "texto": {
+        "pt": "Ponha em ordem para a fila ter caixa A primeiro e mostrar \"2 caixas, primeira: caixa A\".",
+        "en": "Put in order so the queue has caixa A first and shows \"2 caixas, primeira: caixa A\"."
+       },
+       "explicacao": {
+        "pt": "O Vec precisa existir antes de receber itens, push coloca no fim da fila, e a posição 0 é a primeira caixa que entrou.",
+        "en": "The Vec must exist before it gets items, push adds to the end of the queue, and position 0 is the first box that went in."
+       },
+       "prefixo": "fn main() {",
+       "linhas": [
+        "    let mut fila = Vec::new();",
+        "    fila.push(String::from(\"caixa A\"));",
+        "    fila.push(String::from(\"caixa B\"));",
+        "    println!(\"{} caixas, primeira: {}\", fila.len(), fila[0]);"
+       ],
+       "ordem": [
+        0,
+        3,
+        2,
+        1
+       ],
+       "sufixo": "}",
+       "saida": "2 caixas, primeira: caixa A"
+      }
+     ]
     },
     {
      "id": "assembly-enum",
@@ -3328,6 +4012,177 @@ window.HERMIT_DADOS = {
      }
     },
     {
+     "id": "protocols-closures",
+     "tipo": "licao",
+     "personagem": "echo",
+     "titulo": {
+      "pt": "Closures e iteradores com calma",
+      "en": "Closures and iterators, slowly"
+     },
+     "xp": 20,
+     "slides": [
+      {
+       "texto": {
+        "pt": "Uma closure é uma função pequena, sem nome, escrita na hora. |x: i32| x * 2 recebe x e devolve o dobro. Dá para guardar numa variável e chamar como uma função.",
+        "en": "A closure is a small function without a name, written on the spot. |x: i32| x * 2 takes x and returns double. You can store it in a variable and call it like a function."
+       },
+       "codigo": "fn main() {\n    let dobro = |x: i32| x * 2;\n    let calibrar = |leitura: i32| leitura + 5;\n    println!(\"{} e {}\", dobro(21), calibrar(40));\n}",
+       "saida": "42 e 45"
+      },
+      {
+       "texto": {
+        "pt": ".iter() começa a percorrer uma lista. Nada é calculado até uma etapa final, como sum (soma) ou count (conta quantos).",
+        "en": ".iter() starts walking through a list. Nothing is computed until a final step, such as sum or count."
+       },
+       "codigo": "fn main() {\n    let leituras = vec![12, 55, 70, 31];\n    let total: i32 = leituras.iter().sum();\n    let quantas = leituras.iter().count();\n    println!(\"{quantas} leituras, total {total}\");\n}",
+       "saida": "4 leituras, total 168"
+      },
+      {
+       "texto": {
+        "pt": "filter deixa passar só os itens que atendem à condição, e map transforma cada item. collect junta o resultado numa lista nova. Dentro do filter, *x lê o valor do item que está passando.",
+        "en": "filter lets through only the items that meet the condition, and map transforms each item. collect gathers the result into a new list. Inside filter, *x reads the value of the item passing by."
+       },
+       "codigo": "fn main() {\n    let leituras = vec![12, 55, 70, 31];\n    let altas: Vec<i32> = leituras.into_iter().filter(|x| *x > 50).map(|x| x * 10).collect();\n    println!(\"{altas:?}\");\n}",
+       "saida": "[550, 700]"
+      }
+     ],
+     "pergunta": {
+      "texto": {
+       "pt": "O que este programa escreve?",
+       "en": "What does this program print?"
+      },
+      "esperado": "saida",
+      "opcoes": [
+       {
+        "pt": "2",
+        "en": "2"
+       },
+       {
+        "pt": "3",
+        "en": "3",
+        "certa": true
+       },
+       {
+        "pt": "4",
+        "en": "4"
+       }
+      ],
+      "explicacao": {
+       "pt": "map dobra tudo: 6, 16, 4 e 10. filter deixa passar os maiores que 5: 6, 16 e 10. count conta 3.",
+       "en": "map doubles everything: 6, 16, 4 and 10. filter lets through those greater than 5: 6, 16 and 10. count counts 3."
+      },
+      "codigo": "fn main() {\n    let pecas = vec![3, 8, 2, 5];\n    let n = pecas.iter().map(|x| x * 2).filter(|x| *x > 5).count();\n    println!(\"{n}\");\n}",
+      "resultado": {
+       "tipo": "saida",
+       "texto": "3"
+      }
+     }
+    },
+    {
+     "id": "protocols-treino",
+     "tipo": "guiado",
+     "personagem": "rivet",
+     "titulo": {
+      "pt": "Treino: protocolos e filtros",
+      "en": "Practice: protocols and filters"
+     },
+     "xp": 30,
+     "briefing": [
+      {
+       "pt": "Vamos ligar um sensor ao protocolo e filtrar leituras, em passos curtos.",
+       "en": "Let us connect a sensor to the protocol and filter readings, in short steps."
+      }
+     ],
+     "exercicios": [
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para o termômetro seguir o protocolo Sensor e escrever \"termômetro: 21\".",
+        "en": "Fill in so the thermometer follows the Sensor protocol and prints \"termômetro: 21\"."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "Sensor",
+          "Termometro",
+          "trait"
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "self.graus",
+          "graus",
+          "self.graus + 1"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "impl Sensor for Termometro quer dizer: o termômetro cumpre o protocolo Sensor. Dentro do método, os campos são lidos com self.",
+        "en": "impl Sensor for Termometro means: the thermometer fulfills the Sensor protocol. Inside the method, fields are read with self."
+       },
+       "codigo": "trait Sensor {\n    fn ler(&self) -> i32;\n}\n\nstruct Termometro {\n    graus: i32,\n}\n\nimpl __0__ for Termometro {\n    fn ler(&self) -> i32 {\n        __1__\n    }\n}\n\nfn main() {\n    let t = Termometro { graus: 21 };\n    println!(\"termômetro: {}\", t.ler());\n}",
+       "saida": "termômetro: 21"
+      },
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para somar só as leituras acima de 50: \"soma das altas: 125\".",
+        "en": "Fill in to add only the readings above 50: \"soma das altas: 125\"."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "filter",
+          "map"
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "sum",
+          "count"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "filter escolhe quais itens passam (55 e 70) e sum soma o que passou. count só diria quantos passaram.",
+        "en": "filter picks which items pass (55 and 70) and sum adds what passed. count would only say how many passed."
+       },
+       "codigo": "fn main() {\n    let leituras = vec![12, 55, 70, 31];\n    let soma: i32 = leituras.into_iter().__0__(|x| *x > 50).__1__();\n    println!(\"soma das altas: {soma}\");\n}",
+       "saida": "soma das altas: 125"
+      },
+      {
+       "tipo": "montar",
+       "texto": {
+        "pt": "Ponha em ordem para dobrar as leituras e depois somar: \"[8, 18, 30] somam 56\".",
+        "en": "Put in order to double the readings and then add them: \"[8, 18, 30] somam 56\"."
+       },
+       "explicacao": {
+        "pt": "Cada linha usa o resultado da anterior: a lista, a lista dobrada, a soma e por fim a mensagem.",
+        "en": "Each line uses the result of the previous one: the list, the doubled list, the sum and finally the message."
+       },
+       "prefixo": "fn main() {",
+       "linhas": [
+        "    let leituras = vec![4, 9, 15];",
+        "    let dobradas: Vec<i32> = leituras.iter().map(|x| x * 2).collect();",
+        "    let total: i32 = dobradas.iter().sum();",
+        "    println!(\"{dobradas:?} somam {total}\");"
+       ],
+       "ordem": [
+        2,
+        3,
+        1,
+        0
+       ],
+       "sufixo": "}",
+       "saida": "[8, 18, 30] somam 56"
+      }
+     ]
+    },
+    {
      "id": "protocols-sensor",
      "tipo": "reparo",
      "personagem": "echo",
@@ -3778,6 +4633,177 @@ window.HERMIT_DADOS = {
      }
     },
     {
+     "id": "recovery-pratica",
+     "tipo": "licao",
+     "personagem": "hermit",
+     "titulo": {
+      "pt": "Tratar falhas sem drama",
+      "en": "Handling failures calmly"
+     },
+     "xp": 20,
+     "slides": [
+      {
+       "texto": {
+        "pt": "unwrap_or(padrão) tira o valor de um Option ou usa o padrão quando vem None. Nada trava.",
+        "en": "unwrap_or(default) takes the value out of an Option or uses the default when it is None. Nothing crashes."
+       },
+       "codigo": "fn buscar(codigo: i32) -> Option<i32> {\n    if codigo == 7 { Some(120) } else { None }\n}\n\nfn main() {\n    let a = buscar(7).unwrap_or(0);\n    let b = buscar(3).unwrap_or(0);\n    println!(\"carga a {a}, carga b {b}\");\n}",
+       "saida": "carga a 120, carga b 0"
+      },
+      {
+       "texto": {
+        "pt": "if let trata só o caso que interessa: se combinar com Some(v), roda o bloco com v; senão, vai para o else.",
+        "en": "if let handles only the case you care about: if it matches Some(v), it runs the block with v; otherwise it goes to else."
+       },
+       "codigo": "fn main() {\n    let sinal: Option<i32> = Some(88);\n    if let Some(v) = sinal {\n        println!(\"sinal recebido: {v}\");\n    } else {\n        println!(\"sem sinal\");\n    }\n}",
+       "saida": "sinal recebido: 88"
+      },
+      {
+       "texto": {
+        "pt": "Texto que vem de fora pode estar errado. parse tenta transformar texto em número e devolve um Result: Ok com o número ou Err com o motivo.",
+        "en": "Text from outside may be wrong. parse tries to turn text into a number and returns a Result: Ok with the number or Err with the reason."
+       },
+       "codigo": "fn main() {\n    for entrada in [\"42\", \"4x2\"] {\n        match entrada.parse::<i32>() {\n            Ok(n) => println!(\"{entrada}: número {n}\"),\n            Err(e) => println!(\"{entrada}: inválido ({e})\"),\n        }\n    }\n}",
+       "saida": "42: número 42\n4x2: inválido (invalid digit found in string)"
+      }
+     ],
+     "pergunta": {
+      "texto": {
+       "pt": "O que acontece com este programa?",
+       "en": "What happens with this program?"
+      },
+      "esperado": "panico",
+      "opcoes": [
+       {
+        "pt": "Escreve \"carga 0\".",
+        "en": "It prints \"carga 0\"."
+       },
+       {
+        "pt": "Erro de compilação.",
+        "en": "Compile error."
+       },
+       {
+        "pt": "O programa trava (pânico): unwrap encontrou None.",
+        "en": "The program crashes (panic): unwrap found None.",
+        "certa": true
+       }
+      ],
+      "explicacao": {
+       "pt": "buscar(3) devolve None, e unwrap em None trava o programa. Com unwrap_or(0) ou um match, a falha seria tratada.",
+       "en": "buscar(3) returns None, and unwrap on None crashes the program. With unwrap_or(0) or a match, the failure would be handled."
+      },
+      "codigo": "fn buscar(codigo: i32) -> Option<i32> {\n    if codigo == 7 { Some(120) } else { None }\n}\n\nfn main() {\n    let carga = buscar(3).unwrap();\n    println!(\"carga {carga}\");\n}",
+      "resultado": {
+       "tipo": "panico",
+       "texto": "thread 'main' panicked at src/main.rs:6:27:\ncalled `Option::unwrap()` on a `None` value"
+      }
+     }
+    },
+    {
+     "id": "recovery-treino",
+     "tipo": "guiado",
+     "personagem": "echo",
+     "titulo": {
+      "pt": "Treino: ausência e falha",
+      "en": "Practice: absence and failure"
+     },
+     "xp": 30,
+     "briefing": [
+      {
+       "pt": "Echo aqui. Sinais somem e textos chegam errados. Vamos treinar como tratar isso sem travar.",
+       "en": "Echo here. Signals vanish and text arrives wrong. Let us practice handling that without crashing."
+      }
+     ],
+     "exercicios": [
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para o painel escrever \"valor: 30\" e depois \"sem leitura\".",
+        "en": "Fill in so the panel prints \"valor: 30\" and then \"sem leitura\"."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "Some(v)",
+          "Ok(v)",
+          "v"
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "None",
+          "Err(_)"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "Option tem dois casos: Some(valor) e None. Ok e Err são do Result, outro tipo.",
+        "en": "Option has two cases: Some(value) and None. Ok and Err belong to Result, a different type."
+       },
+       "codigo": "fn mostrar(l: Option<i32>) {\n    match l {\n        __0__ => println!(\"valor: {v}\"),\n        __1__ => println!(\"sem leitura\"),\n    }\n}\n\nfn main() {\n    mostrar(Some(30));\n    mostrar(None);\n}",
+       "saida": "valor: 30\nsem leitura"
+      },
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para dobrar um número vindo de texto, devolvendo o erro sem travar quando o texto for inválido.",
+        "en": "Fill in to double a number that comes as text, returning the error without crashing when the text is invalid."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "?",
+          ".unwrap()",
+          ""
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "Ok(n * 2)",
+          "n * 2"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "O ? tira o número do Ok ou devolve o Err na hora para quem chamou. Como a função devolve Result, o sucesso precisa vir embrulhado em Ok.",
+        "en": "The ? takes the number out of Ok or returns the Err right away to the caller. Since the function returns Result, success must come wrapped in Ok."
+       },
+       "codigo": "fn dobrar(texto: &str) -> Result<i32, std::num::ParseIntError> {\n    let n = texto.parse::<i32>()__0__;\n    __1__\n}\n\nfn main() {\n    println!(\"{:?}\", dobrar(\"21\"));\n    println!(\"{:?}\", dobrar(\"x\"));\n}",
+       "saida": "Ok(42)\nErr(ParseIntError { kind: InvalidDigit })"
+      },
+      {
+       "tipo": "montar",
+       "texto": {
+        "pt": "Ponha em ordem para ler, calibrar, avisar e devolver o valor.",
+        "en": "Put in order to read, calibrate, report and return the value."
+       },
+       "explicacao": {
+        "pt": "trim tira os espaços, parse com ? lê o número, e Ok(calibrado), sem ponto e vírgula, precisa ser a última linha: é o valor que a função devolve.",
+        "en": "trim removes spaces, parse with ? reads the number, and Ok(calibrado), without a semicolon, must be the last line: it is the value the function returns."
+       },
+       "prefixo": "fn ler(texto: &str) -> Result<i32, std::num::ParseIntError> {",
+       "linhas": [
+        "    let n = texto.trim().parse::<i32>()?;",
+        "    let calibrado = n + 5;",
+        "    println!(\"lido {n}, calibrado {calibrado}\");",
+        "    Ok(calibrado)"
+       ],
+       "ordem": [
+        3,
+        0,
+        1,
+        2
+       ],
+       "sufixo": "}\n\nfn main() {\n    let r = ler(\" 10 \");\n    println!(\"{r:?}\");\n}",
+       "saida": "lido 10, calibrado 15\nOk(15)"
+      }
+     ]
+    },
+    {
      "id": "recovery-sinal",
      "tipo": "reparo",
      "personagem": "echo",
@@ -4190,6 +5216,175 @@ window.HERMIT_DADOS = {
      }
     },
     {
+     "id": "parallel-canais",
+     "tipo": "licao",
+     "personagem": "rivet",
+     "titulo": {
+      "pt": "Mensagens entre trabalhadores",
+      "en": "Messages between workers"
+     },
+     "xp": 20,
+     "slides": [
+      {
+       "texto": {
+        "pt": "thread::spawn devolve uma alça (handle). join() espera o trabalhador terminar e entrega o valor que a closure devolveu.",
+        "en": "thread::spawn returns a handle. join() waits for the worker to finish and hands over the value the closure returned."
+       },
+       "codigo": "use std::thread;\n\nfn main() {\n    let h = thread::spawn(|| {\n        let mut soma = 0;\n        for i in 1..=4 {\n            soma += i;\n        }\n        soma\n    });\n    let resultado = h.join().unwrap();\n    println!(\"o trabalhador somou {resultado}\");\n}",
+       "saida": "o trabalhador somou 10"
+      },
+      {
+       "texto": {
+        "pt": "move faz a closure levar consigo o que ela usa. Sem move, a thread tentaria só emprestar algo que pode sumir antes de ela terminar, e o compilador recusa.",
+        "en": "move makes the closure take along what it uses. Without move, the thread would only borrow something that might vanish before it finishes, and the compiler refuses."
+       },
+       "codigo": "use std::thread;\n\nfn main() {\n    let lote = vec![3, 8, 2];\n    let h = thread::spawn(move || {\n        let total: i32 = lote.iter().sum();\n        total\n    });\n    println!(\"total do lote: {}\", h.join().unwrap());\n}",
+       "saida": "total do lote: 13"
+      },
+      {
+       "texto": {
+        "pt": "Num canal, vários transmissores podem mandar para um receptor: tx.clone() cria mais um. drop(tx) descarta o original, para o receptor saber quando todos acabaram. A ordem de chegada muda a cada execução, então ordene se precisar.",
+        "en": "In a channel, several transmitters can send to one receiver: tx.clone() makes another one. drop(tx) discards the original, so the receiver knows when everyone is done. Arrival order changes on every run, so sort if you need to."
+       },
+       "codigo": "use std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    for setor in [\"A\", \"B\", \"C\"] {\n        let tx = tx.clone();\n        thread::spawn(move || {\n            tx.send(format!(\"setor {setor} ok\")).unwrap();\n        });\n    }\n    drop(tx);\n    let mut relatorios: Vec<String> = rx.iter().collect();\n    relatorios.sort();\n    println!(\"{relatorios:?}\");\n}",
+       "saida": "[\"setor A ok\", \"setor B ok\", \"setor C ok\"]"
+      }
+     ],
+     "pergunta": {
+      "texto": {
+       "pt": "O que o compilador diz sobre este código?",
+       "en": "What does the compiler say about this code?"
+      },
+      "esperado": "compilacao",
+      "opcoes": [
+       {
+        "pt": "Escreve \"trabalhando no setor B\".",
+        "en": "It prints \"trabalhando no setor B\"."
+       },
+       {
+        "pt": "Erro: a closure pode viver mais que nome; falta move.",
+        "en": "Error: the closure may outlive nome; move is missing.",
+        "certa": true
+       },
+       {
+        "pt": "Compila, mas trava ao rodar.",
+        "en": "It compiles, but crashes when run."
+       }
+      ],
+      "explicacao": {
+       "pt": "A thread pode durar mais que main, então não pode só emprestar nome. O diagnóstico E0373 sugere exatamente: use move.",
+       "en": "The thread may last longer than main, so it cannot just borrow nome. Diagnostic E0373 suggests exactly that: use move."
+      },
+      "codigo": "use std::thread;\n\nfn main() {\n    let nome = String::from(\"setor B\");\n    let h = thread::spawn(|| {\n        println!(\"trabalhando no {nome}\");\n    });\n    h.join().unwrap();\n}",
+      "resultado": {
+       "tipo": "compilacao",
+       "texto": "error[E0373]: closure may outlive the current function, but it borrows `nome`, which is owned by the current function\n --> src/main.rs:5:27\n  |\n5 |     let h = thread::spawn(|| {\n  |                           ^^ may outlive borrowed value `nome`\n6 |         println!(\"trabalhando no {nome}\");\n  |                                   ---- `nome` is borrowed here\n  |\nnote: function requires argument type to outlive `'static`\n --> src/main.rs:5:13\n  |\n5 |       let h = thread::spawn(|| {\n  |  _____________^\n6 | |         println!(\"trabalhando no {nome}\");\n7 | |     });\n  | |______^\nhelp: to force the closure to take ownership of `nome` (and any other referenced variables), use the `move` keyword\n  |\n5 |     let h = thread::spawn(move || {\n  |                           ++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0373`."
+      }
+     }
+    },
+    {
+     "id": "parallel-treino",
+     "tipo": "guiado",
+     "personagem": "echo",
+     "titulo": {
+      "pt": "Treino: trabalho em paralelo",
+      "en": "Practice: parallel work"
+     },
+     "xp": 30,
+     "briefing": [
+      {
+       "pt": "Threads parecem difíceis, mas seguem as mesmas regras de posse. Vamos treinar com mensagens e um contador.",
+       "en": "Threads look hard, but they follow the same ownership rules. Let us practice with messages and a counter."
+      }
+     ],
+     "exercicios": [
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para a thread mandar uma leitura e o console escrever \"recebido: leitura 42\".",
+        "en": "Fill in so the thread sends a reading and the console prints \"recebido: leitura 42\"."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "move",
+          ""
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "recv",
+          "send"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "move entrega o transmissor tx para a thread. Do outro lado, recv espera a mensagem chegar.",
+        "en": "move hands the transmitter tx over to the thread. On the other side, recv waits for the message to arrive."
+       },
+       "codigo": "use std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    thread::spawn(__0__ || {\n        tx.send(42).unwrap();\n    });\n    let v = rx.__1__().unwrap();\n    println!(\"recebido: leitura {v}\");\n}",
+       "saida": "recebido: leitura 42"
+      },
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para três threads somarem no mesmo contador: \"contador: 3\".",
+        "en": "Fill in so three threads add to the same counter: \"contador: 3\"."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "Arc::clone(&contador)",
+          "contador"
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "lock",
+          "get_mut"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "Arc::clone dá a cada thread uma parte da posse do mesmo contador. lock() espera a vez e libera a alteração para uma thread por vez.",
+        "en": "Arc::clone gives each thread a share of ownership of the same counter. lock() waits its turn and allows changes for one thread at a time."
+       },
+       "codigo": "use std::sync::{Arc, Mutex};\nuse std::thread;\n\nfn main() {\n    let contador = Arc::new(Mutex::new(0));\n    let mut alcas = Vec::new();\n    for _ in 0..3 {\n        let c = __0__;\n        alcas.push(thread::spawn(move || {\n            *c.__1__().unwrap() += 1;\n        }));\n    }\n    for a in alcas {\n        a.join().unwrap();\n    }\n    println!(\"contador: {}\", *contador.lock().unwrap());\n}",
+       "saida": "contador: 3"
+      },
+      {
+       "tipo": "montar",
+       "texto": {
+        "pt": "Ponha em ordem para uma thread contar os itens e devolver o resultado.",
+        "en": "Put in order so a thread counts the items and returns the result."
+       },
+       "explicacao": {
+        "pt": "Os dados existem, a thread leva os dados com move, join espera o resultado e só então dá para mostrar.",
+        "en": "The data exists, the thread takes it with move, join waits for the result and only then can you show it."
+       },
+       "prefixo": "use std::thread;\n\nfn main() {",
+       "linhas": [
+        "    let dados = vec![1, 2, 3];",
+        "    let h = thread::spawn(move || dados.len());",
+        "    let n = h.join().unwrap();",
+        "    println!(\"a thread contou {n} itens\");"
+       ],
+       "ordem": [
+        1,
+        2,
+        3,
+        0
+       ],
+       "sufixo": "}",
+       "saida": "a thread contou 3 itens"
+      }
+     ]
+    },
+    {
      "id": "parallel-entrega",
      "tipo": "reparo",
      "personagem": "echo",
@@ -4503,6 +5698,180 @@ window.HERMIT_DADOS = {
        "texto": "error[E0603]: function `nivel` is private\n --> src/main.rs:8:29\n  |\n8 |     println!(\"{}\", energia::nivel());\n  |                             ^^^^^ private function\n  |\nnote: the function `nivel` is defined here\n --> src/main.rs:2:5\n  |\n2 |     fn nivel() -> u32 {\n  |     ^^^^^^^^^^^^^^^^^\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0603`."
       }
      }
+    },
+    {
+     "id": "cargo-hashmap",
+     "tipo": "licao",
+     "personagem": "torque",
+     "titulo": {
+      "pt": "Catálogo com HashMap",
+      "en": "A catalog with HashMap"
+     },
+     "xp": 20,
+     "slides": [
+      {
+       "texto": {
+        "pt": "HashMap guarda pares chave e valor, como um catálogo. insert coloca um par, ou troca o valor se a chave já existe. len diz quantos pares há.",
+        "en": "HashMap stores key and value pairs, like a catalog. insert adds a pair, or replaces the value if the key already exists. len says how many pairs there are."
+       },
+       "codigo": "use std::collections::HashMap;\n\nfn main() {\n    let mut estoque = HashMap::new();\n    estoque.insert(\"parafuso\", 120);\n    estoque.insert(\"porca\", 80);\n    estoque.insert(\"parafuso\", 150);\n    println!(\"{} itens, parafusos: {}\", estoque.len(), estoque[\"parafuso\"]);\n}",
+       "saida": "2 itens, parafusos: 150"
+      },
+      {
+       "texto": {
+        "pt": "get devolve um Option: Some(valor) se a chave existe, None se não existe. Assim procurar algo fora do catálogo não trava.",
+        "en": "get returns an Option: Some(value) if the key exists, None if it does not. That way looking for something outside the catalog does not crash."
+       },
+       "codigo": "use std::collections::HashMap;\n\nfn main() {\n    let mut estoque = HashMap::new();\n    estoque.insert(\"porca\", 80);\n    match estoque.get(\"arruela\") {\n        Some(q) => println!(\"arruelas: {q}\"),\n        None => println!(\"arruela não cadastrada\"),\n    }\n}",
+       "saida": "arruela não cadastrada"
+      },
+      {
+       "texto": {
+        "pt": "entry(chave).or_insert(0) pega o valor da chave, criando com 0 se ela ainda não existe. É o jeito clássico de contar coisas.",
+        "en": "entry(key).or_insert(0) gets the value for the key, creating it with 0 if it does not exist yet. It is the classic way to count things."
+       },
+       "codigo": "use std::collections::HashMap;\n\nfn main() {\n    let pedidos = [\"porca\", \"parafuso\", \"porca\", \"porca\"];\n    let mut contagem = HashMap::new();\n    for p in pedidos {\n        *contagem.entry(p).or_insert(0) += 1;\n    }\n    println!(\"porcas: {}, parafusos: {}\", contagem[\"porca\"], contagem[\"parafuso\"]);\n}",
+       "saida": "porcas: 3, parafusos: 1"
+      }
+     ],
+     "pergunta": {
+      "texto": {
+       "pt": "O que este programa escreve?",
+       "en": "What does this program print?"
+      },
+      "esperado": "saida",
+      "opcoes": [
+       {
+        "pt": "3 1",
+        "en": "3 1"
+       },
+       {
+        "pt": "3 5",
+        "en": "3 5"
+       },
+       {
+        "pt": "2 5",
+        "en": "2 5",
+        "certa": true
+       }
+      ],
+      "explicacao": {
+       "pt": "A segunda vez que \"A\" entra, ele troca o valor em vez de criar outro par. Ficam 2 pares, e \"A\" vale 5.",
+       "en": "The second time \"A\" goes in, it replaces the value instead of creating another pair. There are 2 pairs, and \"A\" is 5."
+      },
+      "codigo": "use std::collections::HashMap;\n\nfn main() {\n    let mut m = HashMap::new();\n    m.insert(\"A\", 1);\n    m.insert(\"B\", 2);\n    m.insert(\"A\", 5);\n    println!(\"{} {}\", m.len(), m[\"A\"]);\n}",
+      "resultado": {
+       "tipo": "saida",
+       "texto": "2 5"
+      }
+     }
+    },
+    {
+     "id": "cargo-treino",
+     "tipo": "guiado",
+     "personagem": "hermit",
+     "titulo": {
+      "pt": "Treino: organizar a oficina",
+      "en": "Practice: organizing the workshop"
+     },
+     "xp": 30,
+     "briefing": [
+      {
+       "pt": "Último treino antes da engenharia: módulos, pub, use e catálogos.",
+       "en": "Last practice before engineering: modules, pub, use and catalogs."
+      }
+     ],
+     "exercicios": [
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para o painel ler o nível guardado no módulo: \"nível 80\".",
+        "en": "Fill in so the panel reads the level kept in the module: \"nível 80\"."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "pub",
+          ""
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "oficina::nivel",
+          "nivel",
+          "oficina.nivel"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "Tudo num módulo é privado por padrão: pub abre a gaveta. De fora, o caminho usa :: entre o módulo e o nome.",
+        "en": "Everything in a module is private by default: pub opens the drawer. From outside, the path uses :: between module and name."
+       },
+       "codigo": "mod oficina {\n    __0__ fn nivel() -> i32 {\n        80\n    }\n}\n\nfn main() {\n    println!(\"nível {}\", __1__());\n}",
+       "saida": "nível 80"
+      },
+      {
+       "tipo": "lacunas",
+       "texto": {
+        "pt": "Complete para montar um catálogo com 2 códigos.",
+        "en": "Fill in to build a catalog with 2 codes."
+       },
+       "lacunas": [
+        {
+         "opcoes": [
+          "use",
+          "mod",
+          "pub"
+         ],
+         "certa": 0
+        },
+        {
+         "opcoes": [
+          "insert",
+          "push",
+          "get"
+         ],
+         "certa": 0
+        }
+       ],
+       "explicacao": {
+        "pt": "use traz HashMap da biblioteca padrão para perto. Em HashMap, quem coloca pares é insert; push é de Vec.",
+        "en": "use brings HashMap from the standard library close by. In a HashMap, insert adds pairs; push belongs to Vec."
+       },
+       "codigo": "__0__ std::collections::HashMap;\n\nfn main() {\n    let mut catalogo = HashMap::new();\n    catalogo.__1__(\"ENG-7\", \"motor\");\n    catalogo.insert(\"VAL-2\", \"válvula\");\n    println!(\"{} códigos\", catalogo.len());\n}",
+       "saida": "2 códigos"
+      },
+      {
+       "tipo": "montar",
+       "texto": {
+        "pt": "Ponha em ordem para contar as porcas pedidas: \"porcas: 2\".",
+        "en": "Put in order to count the nuts ordered: \"porcas: 2\"."
+       },
+       "explicacao": {
+        "pt": "O catálogo nasce vazio, o for passa por cada pedido somando 1, a chave } fecha o laço, e só no fim a contagem é mostrada uma vez.",
+        "en": "The catalog starts empty, the for goes through each order adding 1, the } closes the loop, and only at the end the count is shown once."
+       },
+       "prefixo": "use std::collections::HashMap;\n\nfn main() {\n    let pedidos = [\"porca\", \"porca\", \"parafuso\"];",
+       "linhas": [
+        "    let mut contagem = HashMap::new();",
+        "    for p in pedidos {",
+        "        *contagem.entry(p).or_insert(0) += 1;",
+        "    }",
+        "    println!(\"porcas: {}\", contagem[\"porca\"]);"
+       ],
+       "ordem": [
+        1,
+        3,
+        4,
+        2,
+        0
+       ],
+       "sufixo": "}",
+       "saida": "porcas: 2"
+      }
+     ]
     },
     {
      "id": "cargo-pub",

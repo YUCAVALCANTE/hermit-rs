@@ -73,6 +73,154 @@
       }
     },
     {
+      "id": "recovery-pratica",
+      "tipo": "licao",
+      "personagem": "hermit",
+      "titulo": {
+        "pt": "Tratar falhas sem drama",
+        "en": "Handling failures calmly"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "unwrap_or(padrão) tira o valor de um Option ou usa o padrão quando vem None. Nada trava.",
+            "en": "unwrap_or(default) takes the value out of an Option or uses the default when it is None. Nothing crashes."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "if let trata só o caso que interessa: se combinar com Some(v), roda o bloco com v; senão, vai para o else.",
+            "en": "if let handles only the case you care about: if it matches Some(v), it runs the block with v; otherwise it goes to else."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "Texto que vem de fora pode estar errado. parse tenta transformar texto em número e devolve um Result: Ok com o número ou Err com o motivo.",
+            "en": "Text from outside may be wrong. parse tries to turn text into a number and returns a Result: Ok with the number or Err with the reason."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "O que acontece com este programa?",
+          "en": "What happens with this program?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "panico",
+        "opcoes": [
+          {
+            "pt": "Escreve \"carga 0\".",
+            "en": "It prints \"carga 0\"."
+          },
+          {
+            "pt": "Erro de compilação.",
+            "en": "Compile error."
+          },
+          {
+            "pt": "O programa trava (pânico): unwrap encontrou None.",
+            "en": "The program crashes (panic): unwrap found None.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "buscar(3) devolve None, e unwrap em None trava o programa. Com unwrap_or(0) ou um match, a falha seria tratada.",
+          "en": "buscar(3) returns None, and unwrap on None crashes the program. With unwrap_or(0) or a match, the failure would be handled."
+        }
+      }
+    },
+    {
+      "id": "recovery-treino",
+      "tipo": "guiado",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Treino: ausência e falha",
+        "en": "Practice: absence and failure"
+      },
+      "xp": 30,
+      "briefing": [
+        {
+          "pt": "Echo aqui. Sinais somem e textos chegam errados. Vamos treinar como tratar isso sem travar.",
+          "en": "Echo here. Signals vanish and text arrives wrong. Let us practice handling that without crashing."
+        }
+      ],
+      "exercicios": [
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para o painel escrever \"valor: 30\" e depois \"sem leitura\".",
+            "en": "Fill in so the panel prints \"valor: 30\" and then \"sem leitura\"."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "Some(v)",
+                "Ok(v)",
+                "v"
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "None",
+                "Err(_)"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "Option tem dois casos: Some(valor) e None. Ok e Err são do Result, outro tipo.",
+            "en": "Option has two cases: Some(value) and None. Ok and Err belong to Result, a different type."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para dobrar um número vindo de texto, devolvendo o erro sem travar quando o texto for inválido.",
+            "en": "Fill in to double a number that comes as text, returning the error without crashing when the text is invalid."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "?",
+                ".unwrap()",
+                ""
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "Ok(n * 2)",
+                "n * 2"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "O ? tira o número do Ok ou devolve o Err na hora para quem chamou. Como a função devolve Result, o sucesso precisa vir embrulhado em Ok.",
+            "en": "The ? takes the number out of Ok or returns the Err right away to the caller. Since the function returns Result, success must come wrapped in Ok."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "tipo": "montar",
+          "texto": {
+            "pt": "Ponha em ordem para ler, calibrar, avisar e devolver o valor.",
+            "en": "Put in order to read, calibrate, report and return the value."
+          },
+          "explicacao": {
+            "pt": "trim tira os espaços, parse com ? lê o número, e Ok(calibrado), sem ponto e vírgula, precisa ser a última linha: é o valor que a função devolve.",
+            "en": "trim removes spaces, parse with ? reads the number, and Ok(calibrado), without a semicolon, must be the last line: it is the value the function returns."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ]
+    },
+    {
       "id": "recovery-sinal",
       "tipo": "reparo",
       "personagem": "echo",

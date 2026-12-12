@@ -177,12 +177,13 @@ pre.codigo {
   background: var(--grafite-0); border: 1px solid var(--grafite-3); border-radius: var(--raio); padding: .85rem 1rem; margin: 0 0 .9rem;
   overflow-x: auto; font-size: .9rem; line-height: 1.55; white-space: pre; tab-size: 4;
 }
-pre.codigo .kw { color: #E9A672; }
-pre.codigo .ty { color: #A3C7C9; }
-pre.codigo .st { color: #C9D89A; }
-pre.codigo .nu { color: #F2C38B; }
-pre.codigo .cm { color: #8696a5; font-style: italic; }
-pre.codigo .mac { color: #E7B3E0; }
+pre.codigo .kw, .realce .kw { color: #E9A672; }
+pre.codigo .ty, .realce .ty { color: #A3C7C9; }
+pre.codigo .st, .realce .st { color: #C9D89A; }
+pre.codigo .nu, .realce .nu { color: #F2C38B; }
+pre.codigo .cm, .realce .cm { color: #8696a5; font-style: italic; }
+.realce .cm { font-style: normal; } /* itálico mudaria a largura e desalinharia o cursor */
+pre.codigo .mac, .realce .mac { color: #E7B3E0; }
 .saida { border: 1px solid var(--grafite-3); border-left: 4px solid var(--petroleo); background: #19242a; border-radius: var(--raio); margin: -.4rem 0 .9rem; }
 .saida .rotulo { padding: .45rem .9rem 0; }
 .saida pre { margin: 0; padding: .3rem .9rem .7rem; font-size: .88rem; white-space: pre-wrap; }
@@ -210,7 +211,12 @@ pre.diag .a { color: var(--petroleo-claro); }
 .oficina { display: flex; border: 1px solid var(--grafite-3); border-radius: var(--raio); background: var(--grafite-0); overflow: hidden; margin-bottom: .5rem; }
 .oficina:focus-within { outline: 3px solid var(--cobre-claro); outline-offset: 2px; }
 .numeros-linha { margin: 0; padding: .85rem .55rem; text-align: right; color: #66727e; user-select: none; font-size: .9rem; line-height: 1.55; background: #12171d; min-width: 2.7rem; overflow: hidden; white-space: pre; font-family: var(--mono); }
-.oficina textarea { flex: 1; border: 0; resize: vertical; min-height: 20rem; padding: .85rem 1rem; background: transparent; color: var(--areia); font-size: .9rem; line-height: 1.55; white-space: pre; overflow: auto; tab-size: 4; }
+.editor-area { flex: 1; position: relative; min-width: 0; display: flex; }
+/* Cores no editor: o texto é desenhado pelo <pre> de trás; a textarea fica por cima, com o texto transparente e o cursor visível. */
+.realce { position: absolute; inset: 0; margin: 0; padding: .85rem 1rem; overflow: hidden; pointer-events: none; color: var(--areia); font-size: .9rem; line-height: 1.55; white-space: pre; tab-size: 4; font-family: var(--mono); }
+.oficina textarea { flex: 1; position: relative; border: 0; resize: vertical; min-height: 20rem; padding: .85rem 1rem; background: transparent; color: transparent; caret-color: var(--cobre-claro); font-size: .9rem; line-height: 1.55; white-space: pre; overflow: auto; tab-size: 4; width: 100%; }
+.oficina textarea::selection { background: rgba(115, 154, 158, .45); color: transparent; }
+@media (forced-colors: active) { .realce { display: none; } .oficina textarea { color: CanvasText; } }
 .oficina textarea:focus { outline: none; }
 .dica-teclado { font-size: .82rem; color: var(--areia-3); margin: 0 0 .4rem; }
 .pistas { margin: .4rem 0 .9rem; padding-left: 1.2rem; }
@@ -322,3 +328,23 @@ body.sem-movimento *, body.sem-movimento *::before, body.sem-movimento *::after 
 .ajuda-hermit p { margin: 0 0 .5rem; }
 .lista-volta { margin: .4rem 0 1rem; padding-left: 1.2rem; color: var(--areia-2); }
 .lista-volta li + li { margin-top: .2rem; }
+
+/* Etapa 2: treino guiado (lacunas e montar linhas) */
+pre.com-lacunas { line-height: 2.3; }
+select.lacuna { font: inherit; font-size: .88rem; color: var(--areia); background: var(--grafite-2); border: 1px dashed var(--cobre); border-radius: 6px; padding: .1rem .35rem; min-height: 32px; margin: 0 .1rem; }
+select.lacuna:hover { border-style: solid; }
+select.lacuna.errada { border: 2px solid var(--erro); background: #2e2326; }
+select.lacuna.certa, select.lacuna.certa:disabled { border: 2px solid var(--ok); background: #203029; color: var(--areia); opacity: 1; }
+pre.codigo.fixo { opacity: .8; margin-bottom: .4rem; }
+.montar { list-style: none; padding: 0; margin: 0 0 .4rem; display: flex; flex-direction: column; gap: .35rem; counter-reset: lm; }
+.linha-montar { display: flex; align-items: center; gap: .6rem; background: var(--grafite-0); border: 1px solid var(--grafite-4); border-radius: var(--raio); padding: .3rem .4rem .3rem .7rem; counter-increment: lm; }
+.linha-montar::before { content: counter(lm); color: var(--areia-3); font-size: .78rem; min-width: 1.1rem; font-family: var(--mono); }
+.linha-montar code { flex: 1; white-space: pre; overflow-x: auto; font-size: .9rem; }
+.linha-montar code .kw { color: #E9A672; } .linha-montar code .ty { color: #A3C7C9; } .linha-montar code .st { color: #C9D89A; }
+.linha-montar code .nu { color: #F2C38B; } .linha-montar code .cm { color: #8696a5; } .linha-montar code .mac { color: #E7B3E0; }
+.linha-montar.no-lugar { border-color: var(--ok); }
+.linha-montar.fora { border-color: var(--erro); border-style: dashed; }
+.setas { display: flex; gap: .3rem; }
+.b-seta { width: 40px; height: 40px; background: var(--grafite-2); border: 1px solid var(--grafite-4); font-size: 1.1rem; line-height: 1; padding: 0; }
+.b-seta:hover:not(:disabled) { border-color: var(--petroleo); }
+.b-seta:disabled { opacity: .35; cursor: default; }

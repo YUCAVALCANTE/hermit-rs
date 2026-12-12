@@ -16,11 +16,12 @@ O Hermit, um caranguejo-ermitão com uma concha modular, cuida das máquinas da 
 | III · Montagem e protocolos | 07 Assembly, 08 Protocols, 09 Recovery |
 | IV · Engenharia | 10 Parallel, 11 Cargo, 12 Engineer |
 
-São 49 missões de três tipos:
+São 65 missões de quatro tipos:
 
 - **Lição**: explica um conceito com programas curtos e a saída real de cada um, e termina com uma pergunta.
 - **Reparo**: contexto, previsão (o que o compilador vai dizer?), conserto na oficina, transferência (o mesmo conceito numa situação nova) e resultado.
 - **Desafio**: o reparo sem a etapa de previsão.
+- **Treino guiado**: exercícios curtos de completar lacunas e de montar linhas na ordem, conferidos na hora no navegador (sem Playground). Fica entre as lições e os reparos dos setores 04 a 11, para o salto até a oficina não ser grande demais.
 
 Não há vidas nem cronômetro. As pistas têm três níveis e uma solução aparece depois da primeira tentativa. O selo de um setor vem quando todas as missões estão feitas e as transferências certas. Quem já programa pode abrir todos os setores de uma vez.
 
@@ -75,4 +76,4 @@ Rust é marca da Rust Foundation. O Hermit.rs não é um projeto oficial do Rust
 
 ---
 
-**English.** Hermit.rs teaches Rust from zero: you repair the machines of the Nacre station by reading real programs, predicting what the compiler will say and fixing the code. 12 sectors, 49 missions, PT/EN, no lives, optional sign-in. Code is compiled on the public Rust Playground. Code under AGPL-3.0, content under CC BY-NC-SA 4.0.
+**English.** Hermit.rs teaches Rust from zero: you repair the machines of the Nacre station by reading real programs, predicting what the compiler will say and fixing the code. 12 sectors, 65 missions, PT/EN, no lives, optional sign-in. Code is compiled on the public Rust Playground. Code under AGPL-3.0, content under CC BY-NC-SA 4.0.

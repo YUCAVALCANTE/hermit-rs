@@ -69,6 +69,155 @@
       }
     },
     {
+      "id": "assembly-match",
+      "tipo": "licao",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "match passo a passo",
+        "en": "match step by step"
+      },
+      "xp": 20,
+      "slides": [
+        {
+          "texto": {
+            "pt": "match compara um valor com vários padrões, de cima para baixo, e usa o primeiro que combinar. O _ combina com qualquer coisa: é o \"senão\".",
+            "en": "match compares a value against several patterns, top to bottom, and uses the first one that fits. The _ fits anything: it is the \"otherwise\"."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "texto": {
+            "pt": "Uma variante de enum pode carregar dados, como Temperatura(31). No match, você dá um nome a esse dado, g por exemplo, e usa do lado direito da seta.",
+            "en": "An enum variant can carry data, like Temperatura(31). In the match, you give that data a name, g for example, and use it on the right of the arrow."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "texto": {
+            "pt": "Padrões aceitam intervalos, como 0..=20 (de 0 até 20), e condições extras com if depois do padrão, chamadas de guarda.",
+            "en": "Patterns accept ranges, like 0..=20 (from 0 up to 20), and extra conditions with if after the pattern, called guards."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ],
+      "pergunta": {
+        "texto": {
+          "pt": "O que acontece com este programa?",
+          "en": "What happens with this program?"
+        },
+        "arquivo": "pergunta.rs",
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Não escreve nada, porque nenhum caso combina.",
+            "en": "It prints nothing, because no case fits."
+          },
+          {
+            "pt": "Escreve \"abra primeiro\".",
+            "en": "It prints \"abra primeiro\"."
+          },
+          {
+            "pt": "Erro de compilação: o match não trata Porta::Travada.",
+            "en": "Compile error: the match does not handle Porta::Travada.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "O match do Rust precisa cobrir todos os casos. Esquecer uma variante é erro de compilação (E0004), não um caso silencioso em produção.",
+          "en": "A Rust match must cover every case. Forgetting a variant is a compile error (E0004), not a silent case in production."
+        }
+      }
+    },
+    {
+      "id": "assembly-treino",
+      "tipo": "guiado",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "Treino: montar tipos",
+        "en": "Practice: assembling types"
+      },
+      "xp": 30,
+      "briefing": [
+        {
+          "pt": "Torque aqui. Structs, métodos e enums são as peças de montagem da estação. Vamos encaixar algumas.",
+          "en": "Torque here. Structs, methods and enums are the station's assembly parts. Let us fit a few."
+        }
+      ],
+      "exercicios": [
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para o módulo se apresentar: \"Bomba: carga 70\".",
+            "en": "Fill in so the module introduces itself: \"Bomba: carga 70\"."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "&self",
+                "",
+                "self: i32"
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "resumo()",
+                "resumo",
+                "nome()"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "&self deixa o método olhar o próprio módulo sem tomar a posse. Para chamar um método, use ponto, nome e parênteses: m.resumo().",
+            "en": "&self lets the method look at its own module without taking ownership. To call a method, use dot, name and parentheses: m.resumo()."
+          },
+          "arquivo": "ex1.rs"
+        },
+        {
+          "tipo": "lacunas",
+          "texto": {
+            "pt": "Complete para o painel escrever \"luz vermelha, código 7\".",
+            "en": "Fill in so the panel prints \"luz vermelha, código 7\"."
+          },
+          "lacunas": [
+            {
+              "opcoes": [
+                "Estado::Falha(c)",
+                "Falha(c)",
+                "Estado::Falha"
+              ],
+              "certa": 0
+            },
+            {
+              "opcoes": [
+                "Estado::Falha(7)",
+                "Estado::Ligado"
+              ],
+              "certa": 0
+            }
+          ],
+          "explicacao": {
+            "pt": "Variantes vêm com o nome do enum na frente (Estado::). O padrão Estado::Falha(c) tira o número de dentro e dá a ele o nome c.",
+            "en": "Variants come with the enum name in front (Estado::). The pattern Estado::Falha(c) takes the number out and names it c."
+          },
+          "arquivo": "ex2.rs"
+        },
+        {
+          "tipo": "montar",
+          "texto": {
+            "pt": "Ponha em ordem para a fila ter caixa A primeiro e mostrar \"2 caixas, primeira: caixa A\".",
+            "en": "Put in order so the queue has caixa A first and shows \"2 caixas, primeira: caixa A\"."
+          },
+          "explicacao": {
+            "pt": "O Vec precisa existir antes de receber itens, push coloca no fim da fila, e a posição 0 é a primeira caixa que entrou.",
+            "en": "The Vec must exist before it gets items, push adds to the end of the queue, and position 0 is the first box that went in."
+          },
+          "arquivo": "ex3.rs"
+        }
+      ]
+    },
+    {
       "id": "assembly-enum",
       "tipo": "reparo",
       "personagem": "rivet",
