@@ -36,7 +36,7 @@
     <section>
       <h2>Funções: rotinas reutilizáveis</h2>
       <p>Uma função é uma rotina com nome. Ela recebe valores (parâmetros, entre parênteses, cada um com seu tipo) e pode devolver um resultado, cujo tipo vem depois da seta -&gt;. A última expressão, sem ponto e vírgula, é o que ela devolve.</p>
-      <pre class="codigo"><code>fn dobro(valor: u32) -&gt; u32 {
+      <pre class="codigo" tabindex="0"><code>fn dobro(valor: u32) -&gt; u32 {
     valor * 2
 }
 
@@ -46,7 +46,7 @@ fn main() {
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>Dobro de 21: 42</pre></div>
       <p>Escopo é onde uma variável existe. Uma variável criada dentro de um bloco { } some quando o bloco termina. A de fora continua valendo.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let externo = 10;
     {
         let interno = 5;
@@ -60,7 +60,7 @@ Fora do bloco: 10</pre></div>
     <section>
       <h2>Testes: provar que funciona</h2>
       <p>Um teste confere se o código faz o que deveria. assert_eq!(a, b) compara dois valores: se forem iguais, segue; se forem diferentes, o programa para na hora e mostra os dois. É assim que verifico cada reparo da estação, com testes escondidos.</p>
-      <pre class="codigo"><code>fn dobro(valor: u32) -&gt; u32 {
+      <pre class="codigo" tabindex="0"><code>fn dobro(valor: u32) -&gt; u32 {
     valor * 2
 }
 

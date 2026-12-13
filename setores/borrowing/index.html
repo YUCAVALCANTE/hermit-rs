@@ -36,7 +36,7 @@
     <section>
       <h2>Emprestar com &amp; e &amp;mut</h2>
       <p>Nem sempre faz sentido entregar a posse. Com &amp; você empresta o valor só para leitura: a função olha e devolve, e o dono continua sendo o dono.</p>
-      <pre class="codigo"><code>fn contar(texto: &amp;String) -&gt; usize {
+      <pre class="codigo" tabindex="0"><code>fn contar(texto: &amp;String) -&gt; usize {
     texto.len()
 }
 
@@ -47,7 +47,7 @@ fn main() {
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>ENG-7 tem 5 letras</pre></div>
       <p>Com &amp;mut você empresta para alteração. A variável precisa ter mut, e a chamada também diz &amp;mut, para ficar claro quem pode mudar o quê.</p>
-      <pre class="codigo"><code>fn acrescentar(texto: &amp;mut String) {
+      <pre class="codigo" tabindex="0"><code>fn acrescentar(texto: &amp;mut String) {
     texto.push_str(&quot; revisado&quot;);
 }
 
@@ -59,7 +59,7 @@ fn main() {
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>ENG-7 revisado</pre></div>
       <p>A regra de ouro: a qualquer momento, OU muitos empréstimos de leitura (&amp;), OU um único empréstimo de alteração (&amp;mut). Nunca os dois ao mesmo tempo. E um empréstimo dura só até o último uso.</p>
       <p>Uma fatia (slice) empresta só um pedaço: &amp;lotes[0..2] olha os itens das posições 0 e 1, sem copiar nada.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let lotes = [3, 8, 2, 5];
     let primeiros = &amp;lotes[0..2];
     println!(&quot;{:?}&quot;, primeiros);
@@ -69,14 +69,14 @@ fn main() {
     <section>
       <h2>Texto emprestado: &amp;str</h2>
       <p>String é a dona de um texto. &amp;str é uma vista emprestada de um texto, sem ser dona. Textos entre aspas, como &quot;Nacre&quot;, já são &amp;str.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let nome: &amp;str = &quot;Nacre&quot;;
     let dono: String = String::from(&quot;estação&quot;);
     println!(&quot;{nome} e {dono}&quot;);
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>Nacre e estação</pre></div>
       <p>Uma função que só lê texto deve receber &amp;str. Assim ela aceita uma String emprestada (&amp;aviso) e também texto entre aspas. Quem emprestou continua dono.</p>
-      <pre class="codigo"><code>fn anunciar(msg: &amp;str) {
+      <pre class="codigo" tabindex="0"><code>fn anunciar(msg: &amp;str) {
     println!(&quot;[alto-falante] {msg}&quot;);
 }
 
@@ -90,7 +90,7 @@ fn main() {
 [alto-falante] porta 3 aberta
 o aviso continua aqui: turno trocado</pre></div>
       <p>Fatias de texto funcionam como fatias de lista: &amp;codigo[0..3] pega do começo até antes da posição 3. Em texto sem acento, cada letra ocupa uma posição.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let codigo = String::from(&quot;ENG-42&quot;);
     let setor = &amp;codigo[0..3];
     let numero = &amp;codigo[4..6];

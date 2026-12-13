@@ -36,7 +36,7 @@
     <section>
       <h2>Decidir com if e else</h2>
       <p>As máquinas precisam escolher. if testa uma condição: se for verdadeira, roda o primeiro bloco; senão (else), roda o segundo. Comparações: &gt; maior, &lt; menor, &gt;= maior ou igual, &lt;= menor ou igual, == igual, != diferente.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let temperatura = 85;
     if temperatura &gt; 80 {
         println!(&quot;Alerta: superaquecimento!&quot;);
@@ -46,7 +46,7 @@
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>Alerta: superaquecimento!</pre></div>
       <p>Em Rust, if também pode produzir um valor. Aqui, velocidade recebe 2 ou 5 dependendo da carga. Repare que os dois lados precisam ser do mesmo tipo.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let carga = 30;
     let velocidade = if carga &gt; 50 { 2 } else { 5 };
     println!(&quot;Velocidade: {velocidade}&quot;);
@@ -56,7 +56,7 @@
     <section>
       <h2>Repetir com for</h2>
       <p>for repete um bloco para cada item de uma sequência. 1..4 é a faixa que começa em 1 e para ANTES do 4: 1, 2, 3.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     for caixa in 1..4 {
         println!(&quot;Conferindo caixa {caixa}&quot;);
     }
@@ -65,7 +65,7 @@
 Conferindo caixa 2
 Conferindo caixa 3</pre></div>
       <p>Com ..= o último número entra: 1..=4 vai de 1 a 4.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     for caixa in 1..=4 {
         println!(&quot;Conferindo caixa {caixa}&quot;);
     }
@@ -75,7 +75,7 @@ Conferindo caixa 2
 Conferindo caixa 3
 Conferindo caixa 4</pre></div>
       <p>Também dá para percorrer uma lista de valores entre colchetes (um array). Aqui o laço soma cada leitura num total, que precisa de mut porque muda a cada volta.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let mut total = 0;
     for leitura in [70, 85, 90] {
         total = total + leitura;

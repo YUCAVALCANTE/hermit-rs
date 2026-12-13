@@ -36,7 +36,7 @@
     <section>
       <h2>Ausência e falha</h2>
       <p>Rust não tem valor nulo escondido. Quando algo pode faltar, o tipo diz: Option&lt;T&gt; é Some(valor) ou None. match obriga a tratar os dois casos.</p>
-      <pre class="codigo"><code>fn buscar(codigo: &amp;str) -&gt; Option&lt;u32&gt; {
+      <pre class="codigo" tabindex="0"><code>fn buscar(codigo: &amp;str) -&gt; Option&lt;u32&gt; {
     if codigo == &quot;ENG-7&quot; { Some(3) } else { None }
 }
 
@@ -50,7 +50,7 @@ fn main() {
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>Encontrado: 3
 None</pre></div>
       <p>Quando algo pode falhar, use Result&lt;T, E&gt;: Ok(valor) ou Err(motivo). A falha vira um valor que você trata, não um travamento.</p>
-      <pre class="codigo"><code>fn ler_numero(texto: &amp;str) -&gt; Result&lt;u32, String&gt; {
+      <pre class="codigo" tabindex="0"><code>fn ler_numero(texto: &amp;str) -&gt; Result&lt;u32, String&gt; {
     match texto.parse::&lt;u32&gt;() {
         Ok(n) =&gt; Ok(n),
         Err(_) =&gt; Err(format!(&quot;&#x27;{texto}&#x27; não é número&quot;)),
@@ -64,7 +64,7 @@ fn main() {
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>Ok(42)
 Err(&quot;&#x27;abc&#x27; não é número&quot;)</pre></div>
       <p>O operador ? encurta o caminho: se for Err, devolve o erro na hora para quem chamou; se for Ok, tira o valor de dentro. unwrap() também tira o valor, mas trava o programa se não houver: use só quando tiver certeza.</p>
-      <pre class="codigo"><code>fn dobro(texto: &amp;str) -&gt; Result&lt;u32, std::num::ParseIntError&gt; {
+      <pre class="codigo" tabindex="0"><code>fn dobro(texto: &amp;str) -&gt; Result&lt;u32, std::num::ParseIntError&gt; {
     let n = texto.parse::&lt;u32&gt;()?;
     Ok(n * 2)
 }
@@ -79,7 +79,7 @@ true</pre></div>
     <section>
       <h2>Tratar falhas sem drama</h2>
       <p>unwrap_or(padrão) tira o valor de um Option ou usa o padrão quando vem None. Nada trava.</p>
-      <pre class="codigo"><code>fn buscar(codigo: i32) -&gt; Option&lt;i32&gt; {
+      <pre class="codigo" tabindex="0"><code>fn buscar(codigo: i32) -&gt; Option&lt;i32&gt; {
     if codigo == 7 { Some(120) } else { None }
 }
 
@@ -90,7 +90,7 @@ fn main() {
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>carga a 120, carga b 0</pre></div>
       <p>if let trata só o caso que interessa: se combinar com Some(v), roda o bloco com v; senão, vai para o else.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let sinal: Option&lt;i32&gt; = Some(88);
     if let Some(v) = sinal {
         println!(&quot;sinal recebido: {v}&quot;);
@@ -100,7 +100,7 @@ fn main() {
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>sinal recebido: 88</pre></div>
       <p>Texto que vem de fora pode estar errado. parse tenta transformar texto em número e devolve um Result: Ok com o número ou Err com o motivo.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     for entrada in [&quot;42&quot;, &quot;4x2&quot;] {
         match entrada.parse::&lt;i32&gt;() {
             Ok(n) =&gt; println!(&quot;{entrada}: número {n}&quot;),

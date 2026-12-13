@@ -36,7 +36,7 @@
     <section>
       <h2>Trabalho em paralelo</h2>
       <p>Uma thread é um trabalhador que roda ao mesmo tempo que o resto do programa. thread::spawn cria o trabalhador; join espera ele terminar e recebe o resultado.</p>
-      <pre class="codigo"><code>use std::thread;
+      <pre class="codigo" tabindex="0"><code>use std::thread;
 
 fn main() {
     let trabalhador = thread::spawn(|| {
@@ -49,7 +49,7 @@ fn main() {
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>Setor B trabalhando em paralelo
 Setor B entregou 7</pre></div>
       <p>Um canal (mpsc) liga trabalhadores ao console: o transmissor tx envia, o receptor rx recebe. move faz a closure levar o tx consigo: a posse do transmissor vai para a thread.</p>
-      <pre class="codigo"><code>use std::sync::mpsc;
+      <pre class="codigo" tabindex="0"><code>use std::sync::mpsc;
 use std::thread;
 
 fn main() {
@@ -62,7 +62,7 @@ fn main() {
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>Console recebeu: relatório do setor A</pre></div>
       <p>Para várias threads mexerem no mesmo dado: Arc divide a posse entre threads com segurança e Mutex garante que só uma altera por vez. A ordem em que as threads rodam não é garantida, e o Rust não elimina todo problema de concorrência, como impasses (deadlocks). Ele impede, em compilação, as condições de corrida em dados.</p>
-      <pre class="codigo"><code>use std::sync::{Arc, Mutex};
+      <pre class="codigo" tabindex="0"><code>use std::sync::{Arc, Mutex};
 use std::thread;
 
 fn main() {
@@ -84,7 +84,7 @@ fn main() {
     <section>
       <h2>Mensagens entre trabalhadores</h2>
       <p>thread::spawn devolve uma alça (handle). join() espera o trabalhador terminar e entrega o valor que a closure devolveu.</p>
-      <pre class="codigo"><code>use std::thread;
+      <pre class="codigo" tabindex="0"><code>use std::thread;
 
 fn main() {
     let h = thread::spawn(|| {
@@ -99,7 +99,7 @@ fn main() {
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>o trabalhador somou 10</pre></div>
       <p>move faz a closure levar consigo o que ela usa. Sem move, a thread tentaria só emprestar algo que pode sumir antes de ela terminar, e o compilador recusa.</p>
-      <pre class="codigo"><code>use std::thread;
+      <pre class="codigo" tabindex="0"><code>use std::thread;
 
 fn main() {
     let lote = vec![3, 8, 2];
@@ -111,7 +111,7 @@ fn main() {
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>total do lote: 13</pre></div>
       <p>Num canal, vários transmissores podem mandar para um receptor: tx.clone() cria mais um. drop(tx) descarta o original, para o receptor saber quando todos acabaram. A ordem de chegada muda a cada execução, então ordene se precisar.</p>
-      <pre class="codigo"><code>use std::sync::mpsc;
+      <pre class="codigo" tabindex="0"><code>use std::sync::mpsc;
 use std::thread;
 
 fn main() {

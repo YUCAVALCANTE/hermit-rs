@@ -98,7 +98,7 @@ def pagina_setor(m, anterior, proximo, total_mundos):
         for s in x['slides']:
             corpo += f'\n      <p>{e(s["texto"]["pt"])}</p>'
             if s.get('codigo'):
-                corpo += f'\n      <pre class="codigo"><code>{e(s["codigo"])}</code></pre>'
+                corpo += f'\n      <pre class="codigo" tabindex="0"><code>{e(s["codigo"])}</code></pre>'
                 if s.get('saida'):
                     corpo += f'\n      <div class="saida"><p class="rotulo">Saída do programa</p><pre>{e(s["saida"])}</pre></div>'
         corpo += '\n    </section>'

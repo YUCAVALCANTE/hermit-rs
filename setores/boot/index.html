@@ -37,12 +37,12 @@
       <h2>O que é um programa</h2>
       <p>Um programa é uma lista de instruções que o computador segue, uma depois da outra. Aqui na estação, cada máquina obedece a um programa escrito em Rust. Você não precisa saber nada antes: vamos ler juntos.</p>
       <p>Este é o menor programa útil. fn main() é o ponto de partida: tudo o que está entre as chaves { } acontece quando o programa roda. println! escreve uma linha na tela, e o texto vai entre aspas. O ponto e vírgula fecha a instrução.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     println!(&quot;Olá, Nacre!&quot;);
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>Olá, Nacre!</pre></div>
       <p>Com duas instruções, o computador faz uma e depois a outra, de cima para baixo. Embaixo de cada exemplo aparece a saída real do programa, o que ele escreveu na tela.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     println!(&quot;Ligando a estação...&quot;);
     println!(&quot;Painel pronto.&quot;);
 }</code></pre>
@@ -52,13 +52,13 @@ Painel pronto.</pre></div>
     <section>
       <h2>Variáveis guardam valores</h2>
       <p>Eu sou o Torque, cuido das peças e dos tipos. Uma variável é uma etiqueta com um nome que guarda um valor. let cria a variável. Para mostrar o valor dentro de um texto, coloque o nome entre chaves: {energia}.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let energia = 100;
     println!(&quot;Energia: {energia}&quot;);
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>Energia: 100</pre></div>
       <p>Todo valor tem um tipo, que diz que espécie de coisa ele é. u32 é número inteiro sem sinal (0, 1, 2...). f64 é número com casas decimais. &amp;str é texto. bool é verdadeiro (true) ou falso (false). Você pode escrever o tipo depois de dois pontos, ou deixar o Rust descobrir sozinho.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let tensao: u32 = 12;
     let temperatura: f64 = 21.5;
     let nome: &amp;str = &quot;Hermit&quot;;
@@ -70,7 +70,7 @@ Painel pronto.</pre></div>
     <section>
       <h2>Valores que mudam: mut</h2>
       <p>Em Rust, uma variável nasce imutável: depois de criada, não muda. Isso evita que uma parte do programa altere um valor sem querer. Quando você precisa mudar o valor, peça com mut ao criar a variável.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let mut contador = 0;
     println!(&quot;Antes: {contador}&quot;);
     contador = contador + 1;

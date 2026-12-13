@@ -205,7 +205,7 @@
     $('#pular').textContent = t('pular');
     $('#voltar-leitor').textContent = t('voltarLeitor');
     $('#marca-sub').textContent = t('marcaSub');
-    $('#marca').setAttribute('aria-label', t('marcaRotulo'));
+    $('#marca').setAttribute('title', t('marcaRotulo'));
     $('#rodape-texto').textContent = t('rodape');
     bAjustes.innerHTML = IC.ajustes;
     bAjustes.setAttribute('aria-label', t('ajustes'));

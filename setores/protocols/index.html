@@ -36,7 +36,7 @@
     <section>
       <h2>Protocolos com trait</h2>
       <p>Uma trait é um protocolo: uma lista de métodos que um tipo promete ter. Todo Sensor sabe ler(). Cada tipo implementa do seu jeito com impl Sensor for Tipo.</p>
-      <pre class="codigo"><code>trait Sensor {
+      <pre class="codigo" tabindex="0"><code>trait Sensor {
     fn ler(&amp;self) -&gt; f64;
 }
 
@@ -56,7 +56,7 @@ fn main() {
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>Leitura: 21.5</pre></div>
       <p>Generics deixam uma função servir para vários tipos. &lt;T: PartialOrd&gt; diz: qualquer T, desde que saiba se comparar. Isso é um limite de trait (trait bound).</p>
-      <pre class="codigo"><code>fn maior&lt;T: PartialOrd&gt;(a: T, b: T) -&gt; T {
+      <pre class="codigo" tabindex="0"><code>fn maior&lt;T: PartialOrd&gt;(a: T, b: T) -&gt; T {
     if a &gt; b { a } else { b }
 }
 
@@ -65,7 +65,7 @@ fn main() {
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>9 2.5</pre></div>
       <p>Iteradores percorrem coleções em etapas: filter deixa passar só o que atende à condição, map transforma cada item, sum e count fecham a conta. O |x| ... é uma closure, uma pequena função sem nome.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let leituras = [12, 55, 70, 30];
     let altas: Vec&lt;u32&gt; = leituras.iter().filter(|&amp;&amp;x| x &gt; 50).copied().collect();
     let dobradas: Vec&lt;u32&gt; = leituras.iter().map(|x| x * 2).collect();
@@ -76,14 +76,14 @@ fn main() {
     <section>
       <h2>Closures e iteradores com calma</h2>
       <p>Uma closure é uma função pequena, sem nome, escrita na hora. |x: i32| x * 2 recebe x e devolve o dobro. Dá para guardar numa variável e chamar como uma função.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let dobro = |x: i32| x * 2;
     let calibrar = |leitura: i32| leitura + 5;
     println!(&quot;{} e {}&quot;, dobro(21), calibrar(40));
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>42 e 45</pre></div>
       <p>.iter() começa a percorrer uma lista. Nada é calculado até uma etapa final, como sum (soma) ou count (conta quantos).</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let leituras = vec![12, 55, 70, 31];
     let total: i32 = leituras.iter().sum();
     let quantas = leituras.iter().count();
@@ -91,7 +91,7 @@ fn main() {
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>4 leituras, total 168</pre></div>
       <p>filter deixa passar só os itens que atendem à condição, e map transforma cada item. collect junta o resultado numa lista nova. Dentro do filter, *x lê o valor do item que está passando.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let leituras = vec![12, 55, 70, 31];
     let altas: Vec&lt;i32&gt; = leituras.into_iter().filter(|x| *x &gt; 50).map(|x| x * 10).collect();
     println!(&quot;{altas:?}&quot;);
