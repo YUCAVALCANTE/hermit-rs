@@ -50,6 +50,8 @@
 
   function ev(tipo, o) {
     if (!ligadas() || TIPOS.indexOf(tipo) < 0) return;
+    // contagem de visitas da Code Fauna (GoatCounter): só os passos da jornada, com o id da missão
+    if (/^(licao_inicio|licao_fim|desafio_ok)$/.test(tipo) && window.CodeFaunaMedicao) window.CodeFaunaMedicao.evento('hermit-rs', tipo, o && o.licao);
     o = o || {};
     fila.push({
       jogo: 'rs',
