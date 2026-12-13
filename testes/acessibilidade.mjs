@@ -62,7 +62,7 @@ for (const [modo, opts] of MODOS) {
   if (await p.$('[data-acao=diagnostico]')) { await clicar(p, '[data-acao=diagnostico]'); await p.waitForTimeout(500); await auditar(p, 'diagnóstico "já sei um pouco"'); }
   await p.goto(BASE); await p.waitForTimeout(800); await fecharModal(p);
   if (await p.$('[data-acao=concha]')) { await clicar(p, '[data-acao=concha]'); await p.waitForTimeout(500); await auditar(p, 'concha (configurações)'); await fecharModal(p); }
-  for (const pg of ['privacidade.html', 'termos.html', 'setores/ownership/']) {
+  for (const pg of ['privacidade.html', 'termos.html', 'ementa/', 'setores/ownership/']) {
     await p.goto(BASE + pg); await p.waitForTimeout(500); await auditar(p, pg);
   }
 }
