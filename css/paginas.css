@@ -14,3 +14,7 @@ a:focus-visible { outline: 3px solid var(--cobre); outline-offset: 2px; }
 .data { color: var(--suave); margin-top: 0; }
 li { margin: 6px 0; }
 code { background: var(--painel); padding: 1px 5px; border-radius: 4px; }
+
+/* Acessibilidade (13/12/2026): seletor de idioma com 24 px e blocos de código focáveis pelo teclado. */
+header a { display: inline-flex; align-items: center; min-height: 24px; }
+pre:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }

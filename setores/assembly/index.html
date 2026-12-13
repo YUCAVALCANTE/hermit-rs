@@ -36,7 +36,7 @@
     <section>
       <h2>Montar com struct e enum</h2>
       <p>struct agrupa dados com nomes: um Modulo tem nome e carga. impl acrescenta métodos. &amp;self quer dizer que o método só olha o módulo.</p>
-      <pre class="codigo"><code>struct Modulo {
+      <pre class="codigo" tabindex="0"><code>struct Modulo {
     nome: String,
     carga: u32,
 }
@@ -53,7 +53,7 @@ fn main() {
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>Gerador com carga 60</pre></div>
       <p>enum lista as formas possíveis de algo: um Estado é Desligado OU Ligado. match escolhe o que fazer em cada caso, e o compilador exige que todos os casos sejam tratados.</p>
-      <pre class="codigo"><code>enum Estado {
+      <pre class="codigo" tabindex="0"><code>enum Estado {
     Desligado,
     Ligado,
 }
@@ -70,7 +70,7 @@ fn main() {
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>luz acesa</pre></div>
       <p>Duas coleções do dia a dia: Vec, uma lista que cresce com push, e String, texto que cresce com push_str. As duas são donas da sua memória.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let mut caixas: Vec&lt;u32&gt; = Vec::new();
     caixas.push(3);
     caixas.push(8);
@@ -83,7 +83,7 @@ fn main() {
     <section>
       <h2>match passo a passo</h2>
       <p>match compara um valor com vários padrões, de cima para baixo, e usa o primeiro que combinar. O _ combina com qualquer coisa: é o &quot;senão&quot;.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let codigo = 2;
     let nome = match codigo {
         1 =&gt; &quot;bomba&quot;,
@@ -94,7 +94,7 @@ fn main() {
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>peça: válvula</pre></div>
       <p>Uma variante de enum pode carregar dados, como Temperatura(31). No match, você dá um nome a esse dado, g por exemplo, e usa do lado direito da seta.</p>
-      <pre class="codigo"><code>enum Leitura {
+      <pre class="codigo" tabindex="0"><code>enum Leitura {
     Temperatura(i32),
     Pressao(i32),
     Desligado,
@@ -117,7 +117,7 @@ fn main() {
 pressão: 2 bar
 sensor desligado</pre></div>
       <p>Padrões aceitam intervalos, como 0..=20 (de 0 até 20), e condições extras com if depois do padrão, chamadas de guarda.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     for carga in [5, 50, 95] {
         match carga {
             0..=20 =&gt; println!(&quot;{carga}: baixa&quot;),

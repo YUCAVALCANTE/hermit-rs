@@ -419,3 +419,6 @@ pre.codigo.fixo { opacity: .8; margin-bottom: .4rem; }
 .pagina-setor .saida { margin-top: -.4rem; }
 .nav-setores { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--grafite-3); }
 a.marca { text-decoration: none; }
+
+/* Acessibilidade (auditoria de 13/12/2026): links do rodapé com pelo menos 24 px de altura (WCAG 2.5.8). */
+.rodape a, .rodape .b-link { display: inline-flex; align-items: center; min-height: 24px; }

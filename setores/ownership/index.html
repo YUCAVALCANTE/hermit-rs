@@ -36,21 +36,21 @@
     <section>
       <h2>Quem é o dono?</h2>
       <p>Começa aqui o coração de Rust. Números simples, como 7, são copiados quando você faz let b = a: os dois continuam valendo. Isso acontece com tipos pequenos e de tamanho fixo, chamados Copy.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let a = 7;
     let b = a;
     println!(&quot;a = {a}, b = {b}&quot;);
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>a = 7, b = 7</pre></div>
       <p>Uma String guarda texto numa memória que ela possui. Em vez de copiar essa memória, let nova_dona = peca TRANSFERE a posse (move). A partir daí, só nova_dona pode usar a peça: cada valor tem exatamente um dono.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     let peca = String::from(&quot;ENG-7&quot;);
     let nova_dona = peca;
     println!(&quot;Agora a peça é de nova_dona: {nova_dona}&quot;);
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>Agora a peça é de nova_dona: ENG-7</pre></div>
       <p>Quando o dono sai de escopo, no fim do bloco, o valor é descartado e a memória é liberada sozinha. Não existe coleta de lixo nem free manual: a posse diz quando limpar.</p>
-      <pre class="codigo"><code>fn main() {
+      <pre class="codigo" tabindex="0"><code>fn main() {
     {
         let etiqueta = String::from(&quot;LOTE-3&quot;);
         println!(&quot;Usando {etiqueta}&quot;);
@@ -63,7 +63,7 @@ A etiqueta foi descartada ao fim do bloco.</pre></div>
     <section>
       <h2>Posse entra e sai de funções</h2>
       <p>Passar uma String para uma função também é um movimento: a função vira a dona da peça. Depois da chamada, quem chamou não pode mais usar aquela variável.</p>
-      <pre class="codigo"><code>fn instalar(peca: String) {
+      <pre class="codigo" tabindex="0"><code>fn instalar(peca: String) {
     println!(&quot;instalada: {peca}&quot;);
 }
 
@@ -75,7 +75,7 @@ fn main() {
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>instalada: engrenagem A
 a função cuidou da peça</pre></div>
       <p>Para ter a peça de volta, a função devolve o valor. Quem chama guarda o retorno numa variável, que pode até ter o mesmo nome.</p>
-      <pre class="codigo"><code>fn polir(peca: String) -&gt; String {
+      <pre class="codigo" tabindex="0"><code>fn polir(peca: String) -&gt; String {
     let mut p = peca;
     p.push_str(&quot; (polida)&quot;);
     p
@@ -88,7 +88,7 @@ fn main() {
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>engrenagem A (polida)</pre></div>
       <p>Números, bool e char são pequenos e copiáveis (Copy). Passar um deles para uma função faz uma cópia, e o original continua valendo.</p>
-      <pre class="codigo"><code>fn dobrar(n: i32) -&gt; i32 {
+      <pre class="codigo" tabindex="0"><code>fn dobrar(n: i32) -&gt; i32 {
     n * 2
 }
 
