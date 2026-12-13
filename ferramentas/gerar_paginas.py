@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Gera o texto que o Google lê sem rodar o jogo: o bloco estático do index.html
 (h1, o que o curso ensina, os 12 setores, dados estruturados Course) e uma página
-por setor em setores/<id>/index.html, com as lições e os exemplos reais.
+por setor em setores/<id>/index.html, com as lições e os exemplos reais, e a ementa
+do curso inteiro em ementa/index.html.
 
 Lê js/dados.js (gerado por ferramentas/gerar.py), então rode gerar.py antes.
 
@@ -61,6 +62,7 @@ def bloco_index(dados):
     </ol>
     <h2>Para quem é</h2>
     <p>Para quem nunca programou e para quem já programa em outra linguagem e quer aprender Rust. É gratuito, open source, sem anúncios e funciona no navegador do computador ou do celular. Não precisa instalar nada nem criar conta.</p>
+    <p><a href="ementa/">Ver a ementa completa, com todas as missões</a></p>
     <p><a href="#/">Começar o curso</a></p>
   </div>'''
     curso = {
@@ -151,12 +153,83 @@ def pagina_setor(m, anterior, proximo, total_mundos):
       <p class="linha-botoes"><a class="b-pri" href="../../#/ir/{m["id"]}">Jogar este setor</a></p>
     </section>
     <nav class="nav-setores" aria-label="Outros setores">{nav}</nav>
+    <p><a href="../../ementa/">Ver a ementa completa do curso</a></p>
   </article>
 </main>
 <footer class="rodape">
   <div class="rodape-int">
     <span>Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
     <nav aria-label="Rodapé"><a href="../../privacidade.html">Privacidade</a><a href="https://github.com/YUCAVALCANTE/hermit-rs" rel="noopener">Código-fonte</a></nav>
+  </div>
+</footer>
+</body>
+</html>
+'''
+
+
+def pagina_ementa(mundos, n):
+    url = f'{URL}ementa/'
+    titulo = 'Ementa do curso de Rust grátis · Hermit.rs'
+    desc = f'Ementa completa do Hermit.rs, curso de Rust grátis em português: {len(mundos)} setores e {n} missões, de variáveis a ownership, traits, erros e threads.'
+    corpo = ''
+    for m in mundos:
+        ms = ''.join(f'<li>{TIPOS[x["tipo"]]}: {e(x["titulo"]["pt"])}</li>' for x in m['missoes'])
+        corpo += f'''
+    <section aria-labelledby="s{m["numero"]}">
+      <h2 id="s{m["numero"]}">Setor {m["numero"]:02d} · {e(m["nome"]["pt"])}</h2>
+      <p>{e(m["tema"]["pt"][0].upper() + m["tema"]["pt"][1:])}.</p>
+      <ol>{ms}</ol>
+      <p><a href="../setores/{m["id"]}/">Ler a aula: {e(ASSUNTO[m["id"]])}</a> · <a href="../#/ir/{m["id"]}">Jogar este setor</a></p>
+    </section>'''
+    ld = {'@context': 'https://schema.org', '@type': 'Course', 'name': 'Curso de Rust grátis em português · Hermit.rs',
+          'description': desc, 'url': url, 'inLanguage': ['pt-BR', 'en'], 'isAccessibleForFree': True, 'educationalLevel': 'Iniciante',
+          'provider': {'@type': 'Organization', 'name': 'Code Fauna', 'url': 'https://yucavalcante.com/code-fauna/'},
+          'syllabusSections': [{'@type': 'Syllabus', 'name': f'Setor {m["numero"]:02d}: {m["nome"]["pt"]}', 'description': m['tema']['pt'],
+                                'url': f'{URL}setores/{m["id"]}/'} for m in mundos]}
+    return f'''<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{e(titulo)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{e(titulo)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{URL}img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/hermit.css">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-int">
+    <a class="voltar-cf" href="/code-fauna/"><span aria-hidden="true">&lt;</span> Code Fauna</a>
+    <a class="marca" href="../"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="../img/icone.svg#i"/></svg><span><strong>Hermit.rs</strong><small>curso de Rust grátis</small></span></a>
+  </div>
+</header>
+<main id="principal" class="pagina-setor">
+  <article>
+    <p class="sobre">Hermit.rs · Ementa</p>
+    <h1>Ementa do curso de Rust grátis</h1>
+    <p class="lead">O Hermit.rs ensina Rust do zero: você conserta as máquinas da estação Nacre lendo programas de verdade, prevendo o que o compilador vai dizer e corrigindo o código. São {len(mundos)} setores e {n} missões, com o compilador oficial do Rust e explicações em português de cada erro.</p>
+    <p><strong>Para quem é:</strong> quem nunca programou e quem já programa em outra linguagem e quer aprender Rust. Grátis, open source, em português e inglês, com certificado com código de validação para quem conclui com uma conta.</p>
+    <p class="linha-botoes"><a class="b-pri" href="../#/">Começar o curso</a></p>{corpo}
+    <p class="linha-botoes"><a class="b-pri" href="../#/">Começar o curso</a></p>
+  </article>
+</main>
+<footer class="rodape">
+  <div class="rodape-int">
+    <span>Hermit.rs · parte da Code Fauna · código AGPL-3.0, conteúdo CC BY-NC-SA 4.0</span>
+    <nav aria-label="Rodapé"><a href="../privacidade.html">Privacidade</a><a href="https://github.com/YUCAVALCANTE/hermit-rs" rel="noopener">Código-fonte</a></nav>
   </div>
 </footer>
 </body>
@@ -186,6 +259,7 @@ def main():
     for i, m in enumerate(mundos):
         arquivos[os.path.join(RAIZ, 'setores', m['id'], 'index.html')] = pagina_setor(
             m, mundos[i - 1] if i else None, mundos[i + 1] if i + 1 < len(mundos) else None, len(mundos))
+    arquivos[os.path.join(RAIZ, 'ementa', 'index.html')] = pagina_ementa(mundos, n)
     ruins = []
     for c, t in arquivos.items():
         atual = open(c, encoding='utf-8').read() if os.path.exists(c) else None
@@ -200,7 +274,7 @@ def main():
     if ruins:
         print('Páginas desatualizadas (rode python3 ferramentas/gerar_paginas.py):', ', '.join(ruins))
         sys.exit(1)
-    print(f'Páginas ok: index.html e {len(mundos)} setores.' if verificar else f'Gerado: index.html e {len(mundos)} páginas de setor.')
+    print(f'Páginas ok: index.html, ementa e {len(mundos)} setores.' if verificar else f'Gerado: index.html, ementa e {len(mundos)} páginas de setor.')
 
 
 if __name__ == '__main__':
