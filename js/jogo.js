@@ -583,7 +583,9 @@
       return;
     }
     const data = new Date(S.concluidoEm || Date.now()).toLocaleDateString(S.idioma === 'en' ? 'en-US' : 'pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
-    const horas = Math.round(MISSOES.reduce((a, x) => a + minutos(x), 0) / 60);
+    // Carga horária oficial do curso vem do hub (a mesma do validador); sem ele, a estimativa local.
+    const CF = window.CodeFaunaCertificado;
+    const horas = (CF && CF.cargaHoraria && CF.cargaHoraria('rs')) || Math.round(MISSOES.reduce((a, x) => a + minutos(x), 0) / 60);
     h += '<div class="form-certificado nao-imprimir"><label for="nome-cert">' + t('seuNome') + '</label><input id="nome-cert" type="text" maxlength="80" autocomplete="name" value="' + esc(S.nomeCertificado || '') + '">' +
       '<p class="pequeno">' + t('nomeLocal') + '</p><div class="linha-botoes"><button type="button" class="b-pri" data-acao="imprimir">' + t('imprimir') + '</button></div>' +
       '<section class="cert-validacao" aria-labelledby="cert-val-t"><h2 id="cert-val-t">' + t('certValTitulo') + '</h2><div id="cert-val"></div><p id="cert-status" class="pequeno" role="status" aria-live="polite"></p></section></div>';
@@ -591,7 +593,8 @@
       '<div class="cert-topo">' + A.hermit({ estado: 'feliz', pecas: pecasVisiveis() }) + '<p class="cert-marca">Hermit.rs · Code Fauna</p></div>' +
       '<h1 id="cert-t">' + t('certificadoTitulo') + '</h1><p>' + t('certificaQue') + '</p>' +
       '<p class="cert-nome" id="cert-nome">' + esc(S.nomeCertificado || t('nomeVazio')) + '</p>' +
-      '<p>' + t('certificadoTexto')(total, MUNDOS.length, horas) + '</p>' +
+      '<p>' + t('certificadoTexto')(total, MUNDOS.length) + '</p>' +
+      '<p class="cert-carga">' + t('cargaHoraria')(horas) + '</p>' +
       '<p class="cert-temas">' + MUNDOS.map((m) => esc(tr(m.tema))).join(' · ') + '</p>' +
       '<div class="cert-rodape"><span>' + t('concluidoEm') + ' ' + esc(data) + '</span><span>' + xpTotal() + ' XP · ' + nSelos() + '/' + MUNDOS.length + ' ' + t('nSelos') + '</span></div>' +
       '<div id="cert-cod"></div>' +
