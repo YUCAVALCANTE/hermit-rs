@@ -406,33 +406,48 @@
     const n = nFeitas();
     const prox = proximaMissao();
     const pct = Math.round((n / total) * 100);
+    const xpMax = MISSOES.reduce((a, x) => a + (x.xp || 0), 0) || 1;
+    const atual = prox ? mundoDe(prox.mundo) : null;
+    const medidor = (f, valor, rotulo, cor) => '<div class="medidor">' + A.medidor(f, cor) + '<strong>' + valor + '</strong><span>' + rotulo + '</span></div>';
     let h = '<section class="capa"><div class="capa-texto">' +
       '<p class="sobre">' + t('capaSobre') + '</p><h1>' + t('capaTitulo') + '</h1><p class="lead">' + t('capaLead') + '</p>' +
-      '<div class="painel-numeros"><div class="numero"><strong>' + xpTotal() + '</strong><span>' + t('nXp') + '</span></div>' +
-      '<div class="numero"><strong>' + n + '/' + total + '</strong><span>' + t('nMissoes') + '</span></div>' +
-      '<div class="numero"><strong>' + nSelos() + '/' + MUNDOS.length + '</strong><span>' + t('nSelos') + '</span></div></div>' +
-      '<div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + esc(t('missoesDe')(n, total)) + '"><i data-largura="' + pct + '"></i></div>' +
       '<div class="linha-botoes">' + (prox ? '<button type="button" class="b-pri" data-acao="abrir-missao" data-v="' + prox.id + '">' + (n ? t('continuar') : t('comecar')) + '</button>' : '') +
       (cursoCompleto() ? '<button type="button" class="b-pri" data-acao="certificado">' + t('certificadoBotao') + '</button>' : '') +
-      (pecasGanhas().length ? '<button type="button" class="b-sec" data-acao="concha">' + t('conchaBotao')(pecasGanhas().length) + '</button>' : '') + '</div>' +
-      '</div><div class="capa-arte">' + A.estacao(t('estacaoTitulo')) + '<div class="hermit-capa">' + A.hermit({ estado: 'falando', pecas: pecasVisiveis() }) + '</div></div></section>' + blocoPratica();
-    [1, 2, 3, 4].forEach((ato) => {
-      const ms = MUNDOS.filter((m) => m.ato === ato);
-      h += '<section class="ato" aria-labelledby="ato' + ato + '"><div class="ato-cab"><h2 id="ato' + ato + '">' + t('atos')[ato - 1] + '</h2><span>' + t('atosSub')[ato - 1] + '</span></div><ul class="mundos">';
-      ms.forEach((m) => {
-        const ab = aberto(m);
-        const f = feitasMundo(m);
-        const selo = seloMundo(m);
-        h += '<li><button type="button" class="mundo-cartao' + (ab ? '' : ' trancado') + '" data-acao="abrir-setor" data-v="' + m.id + '"' + (ab ? '' : ' aria-disabled="true"') + '>' +
-          '<span class="mini">' + A.cena(m.cena, { ativa: mundoCompleto(m), mini: true }) + '</span><span class="info">' +
-          '<span class="num">' + t('setor') + ' ' + String(m.numero).padStart(2, '0') + (ab ? '' : ' · ' + t('trancado')) + '</span>' +
-          '<span class="nome">' + esc(tr(m.nome)) + '</span><span class="tema">' + esc(tr(m.tema)) + '</span>' +
-          '<span class="rodape-c"><span>' + (ab ? t('missoesDe')(f, m.missoes.length) : t('trancadoDica')) + '</span>' +
-          '<span class="selo' + (selo ? ' ganho' : '') + '">' + (ab ? IC.selo : IC.cadeado) + '<span class="so-leitor">' + (selo ? t('seloGanho') : t('seloFalta')) + '</span></span></span>' +
-          '</span></button></li>';
-      });
-      h += '</ul></section>';
+      (pecasGanhas().length ? '<button type="button" class="b-sec" data-acao="concha">' + t('conchaBotao')(pecasGanhas().length) + '</button>' : '') + '</div></div>' +
+      '<div class="painel-controle"><p class="placa-rotulo">' + t('painelEstacao') + '</p><div class="medidores">' +
+      medidor(n / total, n + '/' + total, t('nMissoes')) +
+      medidor(nSelos() / MUNDOS.length, nSelos() + '/' + MUNDOS.length, t('nSelos'), A.cores.petroleoClaro) +
+      medidor(xpTotal() / xpMax, String(xpTotal()), t('nXp'), A.cores.ambar) + '</div>' +
+      '<div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + esc(t('missoesDe')(n, total)) + '"><i data-largura="' + pct + '"></i></div>' +
+      (atual ? '<p class="proxima-parada">' + t('proximaParada') + ' <strong>' + t('setor') + ' ' + String(atual.numero).padStart(2, '0') + ' · ' + esc(tr(atual.nome)) + '</strong></p>' : '') +
+      '</div></section>' + blocoPratica();
+    // Planta da estação: o desenho (decorativo) e, por cima, uma grade com as placas de cada setor.
+    h += '<section class="mapa-estacao" aria-labelledby="mapa-t"><h2 id="mapa-t" class="titulo-mapa">' + t('mapaTitulo') + '</h2>' +
+      '<p class="pequeno sub-mapa">' + t('mapaSub') + '</p><div class="planta">' +
+      A.planta(MUNDOS.map((m) => ({ id: m.cena, feito: mundoCompleto(m), aberto: aberto(m) }))) + '<div class="planta-grade">';
+    MUNDOS.forEach((m, i) => {
+      const ato = m.ato;
+      if (i === 0 || MUNDOS[i - 1].ato !== ato) {
+        h += '<h3 class="ato-placa lin-' + (2 * ato - 1) + '"><span class="ato-nome">' + t('atos')[ato - 1] + '</span><span class="ato-sub">' + t('atosSub')[ato - 1] + '</span></h3>';
+      }
+      const k = i - MUNDOS.findIndex((x) => x.ato === ato);
+      const col = (ato % 2 ? k : 2 - k) + 1;
+      const ab = aberto(m);
+      const f = feitasMundo(m);
+      const selo = seloMundo(m);
+      const aqui = atual === m;
+      h += '<div class="modulo col-' + col + ' lin-' + (2 * ato) + (aqui ? ' atual' : '') + (mundoCompleto(m) ? ' completo' : '') + '">' +
+        (aqui ? '<div class="hermit-mapa" aria-hidden="true"><span class="placa-aqui">' + t('voceAqui') + '</span>' + A.hermit({ estado: 'falando', pecas: pecasVisiveis() }) + '</div>' : '') +
+        '<button type="button" class="mundo-cartao' + (ab ? '' : ' trancado') + '" data-acao="abrir-setor" data-v="' + m.id + '"' + (ab ? '' : ' aria-disabled="true"') + '>' +
+        '<span class="mini">' + A.cena(m.cena, { ativa: mundoCompleto(m), mini: true }) + '</span><span class="info">' +
+        '<span class="num">' + t('setor') + ' ' + String(m.numero).padStart(2, '0') + (ab ? '' : ' · ' + t('trancado')) + '</span>' +
+        '<span class="nome">' + esc(tr(m.nome)) + '</span><span class="tema">' + esc(tr(m.tema)) + '</span>' +
+        '<span class="rodape-c"><span>' + (ab ? t('missoesDe')(f, m.missoes.length) : t('trancadoDica')) + '</span>' +
+        '<span class="selo' + (selo ? ' ganho' : '') + '">' + (ab ? IC.selo : IC.cadeado) + '<span class="so-leitor">' + (selo ? t('seloGanho') : t('seloFalta')) + '</span></span></span>' +
+        (ab ? '<span class="medidor-linha" aria-hidden="true"><i data-largura="' + Math.round((f / m.missoes.length) * 100) + '"></i></span>' : '') +
+        '</span></button></div>';
     });
+    h += '</div></div></section>';
     h += '<div class="nota-livre"><span>' + t('jaProgramo') + '</span><div class="linha-botoes">' +
       (!S.livre && !n ? '<button type="button" class="b-sec" data-acao="diagnostico">' + t('fazerDiagnostico') + '</button>' : '') +
       '<button type="button" class="b-sec" data-acao="livre" aria-pressed="' + S.livre + '">' + (S.livre ? t('fecharTodos') : t('abrirTodos')) + '</button></div></div>';
@@ -657,15 +672,17 @@
     const f = feitasMundo(m);
     const pct = Math.round((f / m.missoes.length) * 100);
     let h = '<div class="cab-tela"><button type="button" class="b-link" data-acao="mapa">&lt; ' + t('voltarMapa') + '</button></div>' +
-      '<section class="mundo-topo"><div class="cena' + (mundoCompleto(m) ? ' ativa' : '') + '">' + A.cena(m.cena, { ativa: mundoCompleto(m) }) + '</div><div>' +
+      '<section class="mundo-topo"><div class="cena' + (mundoCompleto(m) ? ' ativa' : '') + '">' + A.cena(m.cena, { ativa: mundoCompleto(m) }) +
+      '<div class="hermit-sala" aria-hidden="true">' + A.hermit({ estado: mundoCompleto(m) ? 'feliz' : 'falando', pecas: pecasVisiveis() }) + '</div></div><div class="placa-titulo">' +
       '<p class="sobre">' + t('setor') + ' ' + String(m.numero).padStart(2, '0') + ' · ' + t('atos')[m.ato - 1] + '</p>' +
       '<h1>' + esc(tr(m.nome)) + '</h1><p class="lead">' + esc(tr(m.tema)) + '</p>' +
       '<div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + esc(t('missoesDe')(f, m.missoes.length)) + '"><i data-largura="' + pct + '"></i></div>' +
       '<p class="sub-barra">' + t('missoesDe')(f, m.missoes.length) + ' · <span class="selo' + (seloMundo(m) ? ' ganho' : '') + '">' + IC.selo + (seloMundo(m) ? t('seloGanho') : t('seloFalta')) + '</span></p>' +
       '<p class="pequeno">' + t('seloExplica') + '</p></div></section><ol class="missoes">';
+    const proxSetor = m.missoes.find((x) => !feita(x.id));
     m.missoes.forEach((x, i) => {
       const ok = feita(x.id);
-      h += '<li><button type="button" class="missao-item' + (ok ? ' feita' : '') + '" data-acao="abrir-missao" data-v="' + x.id + '">' +
+      h += '<li><button type="button" class="missao-item' + (ok ? ' feita' : '') + (x === proxSetor ? ' proxima' : '') + '" data-acao="abrir-missao" data-v="' + x.id + '">' +
         '<span class="ic">' + (ok ? IC.ok : IC[x.tipo]) + '</span><span><span class="tipo">' + (i + 1) + ' · ' + rotuloTipo(x) + ' · ' + esc(t('falas')[x.personagem] || 'Hermit') + '</span>' +
         '<span class="tit">' + esc(tr(x.titulo)) + '</span></span>' +
         '<span class="lado">' + (ok ? '<span class="ok">' + t('feita') + '</span>' : tempo(x) + '<br>' + x.xp + ' XP') + '</span></button></li>';
@@ -698,7 +715,8 @@
     const et = etapaAtual();
     const ativa = M.aprovado || et === 'resultado';
     let h = '<div class="cab-tela"><button type="button" class="b-link" data-acao="abrir-setor" data-v="' + mundo.id + '">&lt; ' + t('voltarSetor') + ' ' + esc(tr(mundo.nome)) + '</button></div>' +
-      '<div class="missao-grade"><aside class="coluna-cena"><div class="cena' + (ativa ? ' ativa' : '') + '">' + A.cena(mundo.cena, { ativa }) + '</div>';
+      '<div class="missao-grade oficina-parede"><aside class="coluna-cena"><div class="cena' + (ativa ? ' ativa' : '') + '">' + A.cena(mundo.cena, { ativa }) +
+      (x.personagem && x.personagem !== 'hermit' ? '<div class="hermit-sala" aria-hidden="true">' + A.hermit({ estado: M.humor || (ativa ? 'feliz' : ''), pecas: pecasVisiveis() }) + '</div>' : '') + '</div>';
     if (x.estado) {
       h += '<div class="cartao-estado"><p class="rotulo">' + (ativa ? t('estadoDepois') : t('estadoAntes')) + '</p><p>' + esc(tr(ativa ? x.estado.depois : x.estado.antes)) + '</p></div>';
     }
@@ -1080,7 +1098,9 @@
     if (n >= 2 && (!S.convite || n >= S.convite + 5)) {
       S.convite = n;
       salvar();
-      setTimeout(() => { if (!modalAtual && rota().tela === 'missao') abrirModal('convite'); }, 1600);
+      // Só abre se a pessoa ainda estiver olhando o resultado desta missão: nunca no meio de outra.
+      const desta = M && M.missao;
+      setTimeout(() => { if (!modalAtual && rota().tela === 'missao' && M && M.missao === desta) abrirModal('convite'); }, 1600);
     }
   }
 
