@@ -2088,6 +2088,105 @@ window.HERMIT_DADOS = {
       "oculto": "\nfn main() {\n    let (original, copia) = duplicar();\n    assert_eq!(original, \"LOTE-3\", \"HERMIT_FALHA:original\");\n    assert_eq!(copia, \"LOTE-3\", \"HERMIT_FALHA:copia\");\n    println!(\"__TOKEN__\");\n}\n",
       "solucao": "fn duplicar() -> (String, String) {\n    let original = String::from(\"LOTE-3\");\n    let copia = original.clone(); // uma segunda String, independente\n    (original, copia)\n}\n"
      }
+    },
+    {
+     "id": "ownership-desafio",
+     "tipo": "desafio",
+     "personagem": "hermit",
+     "titulo": {
+      "pt": "Desafio: etiquetar e devolver",
+      "en": "Challenge: label and give back"
+     },
+     "falhaInicial": "resultado",
+     "xp": 50,
+     "briefing": [
+      {
+       "pt": "As caixas do setor precisam de etiqueta antes de sair. Quem etiqueta recebe as caixas, mas tem que devolvê-las prontas.",
+       "en": "The sector boxes need a label before leaving. Whoever labels them receives the boxes, but must hand them back ready."
+      },
+      {
+       "pt": "Aqui você junta tudo do setor: a função toma posse, muda o que é dela e passa a posse de volta.",
+       "en": "Here you put the whole sector together: the function takes ownership, changes what it owns and passes ownership back."
+      }
+     ],
+     "objetivo": {
+      "pt": "etiquetar deve devolver as caixas com \"-OK\" no fim de cada nome e a quantidade de caixas.",
+      "en": "etiquetar must return the boxes with \"-OK\" at the end of each name and how many boxes there are."
+     },
+     "estado": {
+      "antes": {
+       "pt": "Expedição: caixas sem etiqueta, contagem zerada.",
+       "en": "Shipping: unlabeled boxes, count at zero."
+      },
+      "depois": {
+       "pt": "Expedição: A1-OK, B2-OK e C3-OK prontas, 3 caixas.",
+       "en": "Shipping: A1-OK, B2-OK and C3-OK ready, 3 boxes."
+      }
+     },
+     "pistas": [
+      {
+       "pt": "A função é dona de caixas: pode desmontar o vetor e montar outro.",
+       "en": "The function owns caixas: it can take the vector apart and build another one."
+      },
+      {
+       "pt": "Percorra com for mut caixa in caixas, use push_str(\"-OK\") e guarde num vetor novo.",
+       "en": "Loop with for mut caixa in caixas, use push_str(\"-OK\") and keep them in a new vector."
+      },
+      {
+       "pt": "No fim, devolva a tupla (prontas, prontas.len()). Guarde o tamanho antes de devolver o vetor.",
+       "en": "At the end, return the tuple (prontas, prontas.len()). Store the length before returning the vector."
+      }
+     ],
+     "solucaoComentario": {
+      "pt": "Devolver valores é a forma mais simples de \"emprestar\" sem referências: a posse vai e volta. No próximo setor, as referências fazem isso sem mover nada.",
+      "en": "Returning values is the simplest way to \"lend\" without references: ownership goes and comes back. In the next sector, references do this without moving anything."
+     },
+     "falhas": {
+      "etiquetas": {
+       "pt": "As caixas não voltaram com \"-OK\" no nome, na mesma ordem.",
+       "en": "The boxes did not come back with \"-OK\" in the name, in the same order."
+      },
+      "quantidade": {
+       "pt": "A quantidade de caixas não confere.",
+       "en": "The box count does not match."
+      },
+      "vazio": {
+       "pt": "Sem caixas, a função deve devolver um vetor vazio e 0.",
+       "en": "With no boxes, the function must return an empty vector and 0."
+      }
+     },
+     "transferencia": {
+      "pergunta": {
+       "pt": "Depois de etiquetar(caixas), o programa tenta usar caixas de novo. O que acontece?",
+       "en": "After etiquetar(caixas), the program tries to use caixas again. What happens?"
+      },
+      "esperado": "compilacao",
+      "opcoes": [
+       {
+        "pt": "Mostra \"2 2\" e a lista.",
+        "en": "Shows \"2 2\" and the list."
+       },
+       {
+        "pt": "Não compila: caixas foi movida para dentro da função.",
+        "en": "It does not compile: caixas was moved into the function.",
+        "certa": true
+       }
+      ],
+      "explicacao": {
+       "pt": "Quem continua dono é prontas, que recebeu a posse de volta. O nome antigo não vale mais.",
+       "en": "The owner now is prontas, which got ownership back. The old name is no longer valid."
+      },
+      "codigo": "fn etiquetar(caixas: Vec<String>) -> (Vec<String>, usize) {\n    let n = caixas.len();\n    (caixas, n)\n}\n\nfn main() {\n    let caixas = vec![String::from(\"A1\"), String::from(\"B2\")];\n    let (prontas, n) = etiquetar(caixas);\n    println!(\"{} {}\", caixas.len(), n);\n    println!(\"{:?}\", prontas);\n}",
+      "resultado": {
+       "tipo": "compilacao",
+       "texto": "error[E0382]: borrow of moved value: `caixas`\n --> src/main.rs:9:23\n  |\n7 |     let caixas = vec![String::from(\"A1\"), String::from(\"B2\")];\n  |         ------ move occurs because `caixas` has type `Vec<String>`, which does not implement the `Copy` trait\n8 |     let (prontas, n) = etiquetar(caixas);\n  |                                  ------ value moved here\n9 |     println!(\"{} {}\", caixas.len(), n);\n  |                       ^^^^^^ value borrowed here after move\n  |\nnote: consider changing this parameter type in function `etiquetar` to borrow instead if owning the value isn't necessary\n --> src/main.rs:1:22\n  |\n1 | fn etiquetar(caixas: Vec<String>) -> (Vec<String>, usize) {\n  |    ---------         ^^^^^^^^^^^ this parameter takes ownership of the value\n  |    |\n  |    in this function\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n8 |     let (prontas, n) = etiquetar(caixas.clone());\n  |                                        ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`."
+      }
+     },
+     "codigo": {
+      "inicial": "fn etiquetar(caixas: Vec<String>) -> (Vec<String>, usize) {\n    // Ponha \"-OK\" no fim do nome de cada caixa\n    // e devolva as caixas junto com quantas são.\n    (Vec::new(), 0)\n}\n",
+      "oculto": "\nfn main() {\n    let caixas = vec![String::from(\"A1\"), String::from(\"B2\"), String::from(\"C3\")];\n    let (prontas, n) = etiquetar(caixas);\n    assert_eq!(prontas, vec![\"A1-OK\", \"B2-OK\", \"C3-OK\"], \"HERMIT_FALHA:etiquetas\");\n    assert_eq!(n, 3, \"HERMIT_FALHA:quantidade\");\n    let (vazio, zero) = etiquetar(Vec::new());\n    assert!(vazio.is_empty() && zero == 0, \"HERMIT_FALHA:vazio\");\n    println!(\"__TOKEN__\");\n}\n",
+      "solucao": "fn etiquetar(caixas: Vec<String>) -> (Vec<String>, usize) {\n    let mut prontas = Vec::new();\n    for mut caixa in caixas { // cada caixa muda de dono: sai do vetor antigo e entra no novo\n        caixa.push_str(\"-OK\");\n        prontas.push(caixa);\n    }\n    let quantidade = prontas.len();\n    (prontas, quantidade) // devolver é passar a posse de volta para quem chamou\n}\n"
+     }
     }
    ]
   },
@@ -2727,6 +2826,109 @@ window.HERMIT_DADOS = {
       "inicial": "fn primeiros(itens: &[u32]) -> &[u32] {\n    &itens[0..3]\n}\n",
       "oculto": "\nfn main() {\n    let lotes = [3, 8, 2, 5];\n    assert_eq!(primeiros(&lotes), &[3, 8], \"HERMIT_FALHA:fatia\");\n    assert_eq!(lotes.len(), 4, \"HERMIT_FALHA:original\");\n    println!(\"__TOKEN__\");\n}\n",
       "solucao": "fn primeiros(itens: &[u32]) -> &[u32] {\n    &itens[0..2] // do índice 0 até antes do 2: dois itens\n}\n"
+     }
+    },
+    {
+     "id": "borrowing-desafio",
+     "tipo": "desafio",
+     "personagem": "rivet",
+     "titulo": {
+      "pt": "Desafio: calibrar sem levar",
+      "en": "Challenge: calibrate without taking"
+     },
+     "falhaInicial": "resultado",
+     "xp": 50,
+     "briefing": [
+      {
+       "pt": "Os sensores do setor leem 3 unidades a menos. Preciso corrigir as leituras e depois saber qual foi a maior.",
+       "en": "The sector sensors read 3 units too low. I need to fix the readings and then know which was the highest."
+      },
+      {
+       "pt": "O vetor fica com o painel: as funções só podem pegar emprestado.",
+       "en": "The vector stays with the panel: the functions may only borrow it."
+      }
+     ],
+     "objetivo": {
+      "pt": "calibrar deve somar o ajuste a cada leitura (&mut) e maior deve devolver a maior leitura (&), ou 0 se não houver.",
+      "en": "calibrar must add the adjustment to each reading (&mut) and maior must return the highest reading (&), or 0 if there is none."
+     },
+     "estado": {
+      "antes": {
+       "pt": "Sensores: 10, 42 e 7, sem calibração.",
+       "en": "Sensors: 10, 42 and 7, not calibrated."
+      },
+      "depois": {
+       "pt": "Sensores: 13, 45 e 10. Pico: 45.",
+       "en": "Sensors: 13, 45 and 10. Peak: 45."
+      }
+     },
+     "pistas": [
+      {
+       "pt": "calibrar recebe um empréstimo mutável: dá para mudar cada item sem ser dono.",
+       "en": "calibrar receives a mutable borrow: you can change each item without owning it."
+      },
+      {
+       "pt": "for leitura in leituras.iter_mut() { *leitura += ajuste; } O * mexe no valor emprestado.",
+       "en": "for leitura in leituras.iter_mut() { *leitura += ajuste; } The * touches the borrowed value."
+      },
+      {
+       "pt": "Em maior, comece com 0 e troque sempre que achar uma leitura maior.",
+       "en": "In maior, start with 0 and replace it whenever you find a higher reading."
+      }
+     ],
+     "solucaoComentario": {
+      "pt": "Um empréstimo mutável para mudar e um só de leitura para consultar: o painel continua dono do vetor o tempo todo.",
+      "en": "One mutable borrow to change and one read-only borrow to look: the panel owns the vector the whole time."
+     },
+     "falhas": {
+      "calibrar": {
+       "pt": "As leituras não foram ajustadas como esperado.",
+       "en": "The readings were not adjusted as expected."
+      },
+      "maior": {
+       "pt": "A maior leitura não confere.",
+       "en": "The highest reading does not match."
+      },
+      "vazio": {
+       "pt": "Sem leituras, maior deve devolver 0.",
+       "en": "With no readings, maior must return 0."
+      }
+     },
+     "transferencia": {
+      "pergunta": {
+       "pt": "O programa guarda uma referência à primeira leitura, calibra e depois mostra a referência. Compila?",
+       "en": "The program keeps a reference to the first reading, calibrates and then shows the reference. Does it compile?"
+      },
+      "esperado": "compilacao",
+      "opcoes": [
+       {
+        "pt": "Sim, e mostra 13.",
+        "en": "Yes, and it shows 13."
+       },
+       {
+        "pt": "Sim, e mostra 10.",
+        "en": "Yes, and it shows 10."
+       },
+       {
+        "pt": "Não: não dá para emprestar como mutável enquanto a leitura ainda está emprestada.",
+        "en": "No: you cannot borrow as mutable while the reading is still borrowed.",
+        "certa": true
+       }
+      ],
+      "explicacao": {
+       "pt": "Ou vários leitores, ou um só escritor. Use a referência antes de calibrar, ou pegue-a depois.",
+       "en": "Either many readers or a single writer. Use the reference before calibrating, or take it afterwards."
+      },
+      "codigo": "fn calibrar(leituras: &mut Vec<u32>, ajuste: u32) {\n    for leitura in leituras.iter_mut() {\n        *leitura += ajuste;\n    }\n}\n\nfn main() {\n    let mut leituras = vec![10, 42, 7];\n    let primeira = &leituras[0];\n    calibrar(&mut leituras, 3);\n    println!(\"{primeira}\");\n}",
+      "resultado": {
+       "tipo": "compilacao",
+       "texto": "error[E0502]: cannot borrow `leituras` as mutable because it is also borrowed as immutable\n  --> src/main.rs:10:14\n   |\n 9 |     let primeira = &leituras[0];\n   |                     -------- immutable borrow occurs here\n10 |     calibrar(&mut leituras, 3);\n   |              ^^^^^^^^^^^^^ mutable borrow occurs here\n11 |     println!(\"{primeira}\");\n   |                -------- immutable borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`."
+      }
+     },
+     "codigo": {
+      "inicial": "fn calibrar(leituras: &mut Vec<u32>, ajuste: u32) {\n    // Some o ajuste a cada leitura, sem tomar posse do vetor.\n}\n\nfn maior(leituras: &[u32]) -> u32 {\n    // Devolva a maior leitura (0 se não houver nenhuma).\n    0\n}\n",
+      "oculto": "\nfn main() {\n    let mut leituras = vec![10, 42, 7];\n    calibrar(&mut leituras, 3);\n    assert_eq!(leituras, vec![13, 45, 10], \"HERMIT_FALHA:calibrar\");\n    assert_eq!(maior(&leituras), 45, \"HERMIT_FALHA:maior\");\n    assert_eq!(maior(&[]), 0, \"HERMIT_FALHA:vazio\");\n    assert_eq!(leituras.len(), 3, \"HERMIT_FALHA:calibrar\");\n    println!(\"__TOKEN__\");\n}\n",
+      "solucao": "fn calibrar(leituras: &mut Vec<u32>, ajuste: u32) {\n    for leitura in leituras.iter_mut() { // empréstimo mutável: muda sem tomar posse\n        *leitura += ajuste;\n    }\n}\n\nfn maior(leituras: &[u32]) -> u32 {\n    let mut maior = 0;\n    for &leitura in leituras { // empréstimo só de leitura\n        if leitura > maior {\n            maior = leitura;\n        }\n    }\n    maior\n}\n"
      }
     }
    ]
@@ -3927,6 +4129,109 @@ window.HERMIT_DADOS = {
       "oculto": "\nfn main() {\n    assert_eq!(etiqueta(\"B\", 12), \"B-12\", \"HERMIT_FALHA:etiqueta\");\n    assert_eq!(etiqueta(\"Gerador\", 3), \"Gerador-3\", \"HERMIT_FALHA:outra\");\n    println!(\"__TOKEN__\");\n}\n",
       "solucao": "fn etiqueta(setor: &str, numero: u32) -> String {\n    format!(\"{setor}-{numero}\") // format! monta uma String nova\n}\n"
      }
+    },
+    {
+     "id": "assembly-desafio",
+     "tipo": "desafio",
+     "personagem": "torque",
+     "titulo": {
+      "pt": "Desafio: o resumo da máquina",
+      "en": "Challenge: the machine summary"
+     },
+     "falhaInicial": "resultado",
+     "xp": 50,
+     "briefing": [
+      {
+       "pt": "Cada máquina da montagem tem nome e estado: ligada, desligada ou em falha com um código.",
+       "en": "Each assembly machine has a name and a state: on, off or failed with a code."
+      },
+      {
+       "pt": "O painel precisa de uma frase curta por máquina. Struct, enum, match e método, tudo junto.",
+       "en": "The panel needs one short sentence per machine. Struct, enum, match and method, all together."
+      }
+     ],
+     "objetivo": {
+      "pt": "resumo deve devolver \"Nome: ligada\", \"Nome: desligada\" ou \"Nome: falha N\".",
+      "en": "resumo must return \"Name: ligada\", \"Name: desligada\" or \"Name: falha N\"."
+     },
+     "estado": {
+      "antes": {
+       "pt": "Painel da montagem: sem resumo.",
+       "en": "Assembly panel: no summary."
+      },
+      "depois": {
+       "pt": "Painel: Prensa ligada, Esteira desligada, Forno em falha 7.",
+       "en": "Panel: Press on, Belt off, Oven failed with 7."
+      }
+     },
+     "pistas": [
+      {
+       "pt": "Use match self.estado com um braço para cada variante.",
+       "en": "Use match self.estado with one arm per variant."
+      },
+      {
+       "pt": "No braço Estado::Falha(codigo), o codigo vem de dentro da variante.",
+       "en": "In the Estado::Falha(codigo) arm, codigo comes out of the variant."
+      },
+      {
+       "pt": "Monte o texto com format!(\"{}: {}\", self.nome, situacao).",
+       "en": "Build the text with format!(\"{}: {}\", self.nome, situacao)."
+      }
+     ],
+     "solucaoComentario": {
+      "pt": "O match obriga a tratar todas as variantes. Se amanhã surgir Estado::Manutencao, o compilador aponta cada lugar que precisa mudar.",
+      "en": "match forces you to handle every variant. If Estado::Manutencao appears tomorrow, the compiler points to every place that must change."
+     },
+     "falhas": {
+      "ligada": {
+       "pt": "O resumo da máquina ligada não confere.",
+       "en": "The summary of the running machine does not match."
+      },
+      "desligada": {
+       "pt": "O resumo da máquina desligada não confere.",
+       "en": "The summary of the stopped machine does not match."
+      },
+      "falha": {
+       "pt": "O resumo da máquina em falha precisa trazer o código.",
+       "en": "The summary of the failed machine must include the code."
+      }
+     },
+     "transferencia": {
+      "pergunta": {
+       "pt": "Este match esqueceu a variante Falha. O que acontece?",
+       "en": "This match forgot the Falha variant. What happens?"
+      },
+      "esperado": "compilacao",
+      "opcoes": [
+       {
+        "pt": "Não compila: o match precisa cobrir todas as variantes.",
+        "en": "It does not compile: match must cover every variant.",
+        "certa": true
+       },
+       {
+        "pt": "Compila e mostra uma linha vazia.",
+        "en": "It compiles and shows an empty line."
+       },
+       {
+        "pt": "Compila e para com pânico ao chegar em Falha.",
+        "en": "It compiles and panics when it reaches Falha."
+       }
+      ],
+      "explicacao": {
+       "pt": "É o erro E0004: o compilador lista a variante que ficou de fora antes de o programa rodar.",
+       "en": "It is error E0004: the compiler lists the missing variant before the program runs."
+      },
+      "codigo": "enum Estado {\n    Ligada,\n    Desligada,\n    Falha(u32),\n}\n\nfn texto(estado: Estado) -> &'static str {\n    match estado {\n        Estado::Ligada => \"ligada\",\n        Estado::Desligada => \"desligada\",\n    }\n}\n\nfn main() {\n    println!(\"{}\", texto(Estado::Falha(7)));\n}",
+      "resultado": {
+       "tipo": "compilacao",
+       "texto": "error[E0004]: non-exhaustive patterns: `Estado::Falha(_)` not covered\n  --> src/main.rs:8:11\n   |\n 8 |     match estado {\n   |           ^^^^^^ pattern `Estado::Falha(_)` not covered\n   |\nnote: `Estado` defined here\n  --> src/main.rs:1:6\n   |\n 1 | enum Estado {\n   |      ^^^^^^\n...\n 4 |     Falha(u32),\n   |     ----- not covered\n   = note: the matched value is of type `Estado`\nhelp: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown\n   |\n10 ~         Estado::Desligada => \"desligada\",\n11 ~         Estado::Falha(_) => todo!(),\n   |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0004`."
+      }
+     },
+     "codigo": {
+      "inicial": "enum Estado {\n    Ligada,\n    Desligada,\n    Falha(u32),\n}\n\nstruct Maquina {\n    nome: String,\n    estado: Estado,\n}\n\nimpl Maquina {\n    fn resumo(&self) -> String {\n        // \"Prensa: ligada\", \"Prensa: desligada\" ou \"Prensa: falha 7\"\n        String::new()\n    }\n}\n",
+      "oculto": "\nfn main() {\n    let a = Maquina { nome: String::from(\"Prensa\"), estado: Estado::Ligada };\n    let b = Maquina { nome: String::from(\"Esteira\"), estado: Estado::Desligada };\n    let c = Maquina { nome: String::from(\"Forno\"), estado: Estado::Falha(7) };\n    assert_eq!(a.resumo(), \"Prensa: ligada\", \"HERMIT_FALHA:ligada\");\n    assert_eq!(b.resumo(), \"Esteira: desligada\", \"HERMIT_FALHA:desligada\");\n    assert_eq!(c.resumo(), \"Forno: falha 7\", \"HERMIT_FALHA:falha\");\n    println!(\"__TOKEN__\");\n}\n",
+      "solucao": "enum Estado {\n    Ligada,\n    Desligada,\n    Falha(u32),\n}\n\nstruct Maquina {\n    nome: String,\n    estado: Estado,\n}\n\nimpl Maquina {\n    fn resumo(&self) -> String {\n        let situacao = match self.estado { // o match cobre todas as variantes\n            Estado::Ligada => String::from(\"ligada\"),\n            Estado::Desligada => String::from(\"desligada\"),\n            Estado::Falha(codigo) => format!(\"falha {codigo}\"),\n        };\n        format!(\"{}: {}\", self.nome, situacao)\n    }\n}\n"
+     }
     }
    ]
   },
@@ -4547,6 +4852,109 @@ window.HERMIT_DADOS = {
       "inicial": "fn soma_alta(leituras: &[u32]) -> u32 {\n    leituras.iter().filter(|&&x| x < 50).sum()\n}\n",
       "oculto": "\nfn main() {\n    assert_eq!(soma_alta(&[12, 55, 70, 30]), 125, \"HERMIT_FALHA:soma\");\n    assert_eq!(soma_alta(&[10, 20]), 0, \"HERMIT_FALHA:nenhuma\");\n    println!(\"__TOKEN__\");\n}\n",
       "solucao": "fn soma_alta(leituras: &[u32]) -> u32 {\n    leituras.iter().filter(|&&x| x > 50).sum() // só as leituras acima de 50 passam\n}\n"
+     }
+    },
+    {
+     "id": "protocols-desafio",
+     "tipo": "desafio",
+     "personagem": "echo",
+     "titulo": {
+      "pt": "Desafio: qualquer medidor",
+      "en": "Challenge: any gauge"
+     },
+     "falhaInicial": "resultado",
+     "xp": 50,
+     "briefing": [
+      {
+       "pt": "Termômetros e manômetros falam a mesma língua: o trait Medidor. Quero somar qualquer grupo de medidores com uma função só.",
+       "en": "Thermometers and pressure gauges speak the same language: the Medidor trait. I want to add up any group of gauges with a single function."
+      },
+      {
+       "pt": "Depois, quero filtrar as leituras acima de um limite.",
+       "en": "Then I want to filter the readings above a limit."
+      }
+     ],
+     "objetivo": {
+      "pt": "total deve somar medir() de todos os medidores, de qualquer tipo que implemente Medidor; acima deve devolver só os valores maiores que o limite.",
+      "en": "total must add medir() of all gauges, of any type that implements Medidor; acima must return only the values above the limit."
+     },
+     "estado": {
+      "antes": {
+       "pt": "Central de medidas: soma zerada, filtro vazio.",
+       "en": "Measurement hub: sum at zero, empty filter."
+      },
+      "depois": {
+       "pt": "Central: 55 nos termômetros, 80 nos manômetros, alertas 60 e 70.",
+       "en": "Hub: 55 on thermometers, 80 on gauges, alerts 60 and 70."
+      }
+     },
+     "pistas": [
+      {
+       "pt": "total já recebe uma fatia de T: Medidor, então pode chamar m.medir() em cada item.",
+       "en": "total already receives a slice of T: Medidor, so it can call m.medir() on each item."
+      },
+      {
+       "pt": "medidores.iter().map(|m| m.medir()).sum() faz a soma em uma linha.",
+       "en": "medidores.iter().map(|m| m.medir()).sum() adds them in one line."
+      },
+      {
+       "pt": "Em acima: valores.iter().copied().filter(|v| *v > limite).collect().",
+       "en": "In acima: valores.iter().copied().filter(|v| *v > limite).collect()."
+      }
+     ],
+     "solucaoComentario": {
+      "pt": "O genérico com trait escreve a regra uma vez para todos os tipos, e o iterador com closure lê o limite de fora sem precisar de laço.",
+      "en": "The generic with a trait writes the rule once for every type, and the iterator with a closure reads the limit from outside without a loop."
+     },
+     "falhas": {
+      "total": {
+       "pt": "A soma dos termômetros não confere.",
+       "en": "The thermometer sum does not match."
+      },
+      "generico": {
+       "pt": "A soma dos manômetros não confere: use o medir() de cada tipo.",
+       "en": "The pressure gauge sum does not match: use each type's medir()."
+      },
+      "filtro": {
+       "pt": "O filtro precisa devolver só os valores acima do limite, na mesma ordem.",
+       "en": "The filter must return only the values above the limit, in the same order."
+      }
+     },
+     "transferencia": {
+      "pergunta": {
+       "pt": "A closure usa limite, que foi criado fora dela. O que o programa mostra?",
+       "en": "The closure uses limite, which was created outside it. What does the program show?"
+      },
+      "esperado": "saida",
+      "opcoes": [
+       {
+        "pt": "[60, 70] 50",
+        "en": "[60, 70] 50",
+        "certa": true
+       },
+       {
+        "pt": "[40] 50",
+        "en": "[40] 50"
+       },
+       {
+        "pt": "Não compila: a closure não enxerga limite.",
+        "en": "It does not compile: the closure cannot see limite."
+       }
+      ],
+      "explicacao": {
+       "pt": "Closures capturam as variáveis de onde foram criadas. Aqui ela só lê limite, que continua disponível depois.",
+       "en": "Closures capture the variables from where they were created. Here it only reads limite, which is still available afterwards."
+      },
+      "codigo": "fn main() {\n    let limite = 50;\n    let altos: Vec<u32> = [40, 60, 70].iter().copied().filter(|v| *v > limite).collect();\n    println!(\"{altos:?} {limite}\");\n}",
+      "resultado": {
+       "tipo": "saida",
+       "texto": "[60, 70] 50"
+      }
+     },
+     "codigo": {
+      "inicial": "trait Medidor {\n    fn medir(&self) -> u32;\n}\n\nstruct Termometro { graus: u32 }\nstruct Manometro { bar: u32 }\n\nimpl Medidor for Termometro {\n    fn medir(&self) -> u32 { self.graus }\n}\nimpl Medidor for Manometro {\n    fn medir(&self) -> u32 { self.bar * 10 }\n}\n\nfn total<T: Medidor>(medidores: &[T]) -> u32 {\n    // Some o que cada medidor mede.\n    0\n}\n\nfn acima(valores: &[u32], limite: u32) -> Vec<u32> {\n    // Devolva só os valores maiores que o limite, na mesma ordem.\n    Vec::new()\n}\n",
+      "oculto": "\nfn main() {\n    let termos = [Termometro { graus: 20 }, Termometro { graus: 35 }];\n    let manos = [Manometro { bar: 2 }, Manometro { bar: 5 }, Manometro { bar: 1 }];\n    assert_eq!(total(&termos), 55, \"HERMIT_FALHA:total\");\n    assert_eq!(total(&manos), 80, \"HERMIT_FALHA:generico\");\n    assert_eq!(acima(&[40, 60, 50, 70], 50), vec![60, 70], \"HERMIT_FALHA:filtro\");\n    assert!(acima(&[1, 2], 9).is_empty(), \"HERMIT_FALHA:filtro\");\n    println!(\"__TOKEN__\");\n}\n",
+      "solucao": "trait Medidor {\n    fn medir(&self) -> u32;\n}\n\nstruct Termometro { graus: u32 }\nstruct Manometro { bar: u32 }\n\nimpl Medidor for Termometro {\n    fn medir(&self) -> u32 { self.graus }\n}\nimpl Medidor for Manometro {\n    fn medir(&self) -> u32 { self.bar * 10 }\n}\n\nfn total<T: Medidor>(medidores: &[T]) -> u32 {\n    medidores.iter().map(|m| m.medir()).sum() // vale para qualquer tipo que saiba medir\n}\n\nfn acima(valores: &[u32], limite: u32) -> Vec<u32> {\n    valores.iter().copied().filter(|v| *v > limite).collect() // a closure lê o limite de fora\n}\n"
      }
     }
    ]
@@ -5936,6 +6344,109 @@ window.HERMIT_DADOS = {
       "oculto": "\nfn main() {\n    assert_eq!(contar(), 4, \"HERMIT_FALHA:total\");\n    println!(\"__TOKEN__\");\n}\n",
       "solucao": "use std::sync::{Arc, Mutex};\nuse std::thread;\n\nfn contar() -> u32 {\n    // Arc é o contador de donos que pode ser compartilhado entre threads\n    let total = Arc::new(Mutex::new(0));\n    let mut tarefas = Vec::new();\n    for _ in 0..4 {\n        let total = Arc::clone(&total);\n        tarefas.push(thread::spawn(move || {\n            *total.lock().unwrap() += 1;\n        }));\n    }\n    for t in tarefas {\n        t.join().unwrap();\n    }\n    let valor = *total.lock().unwrap();\n    valor\n}\n"
      }
+    },
+    {
+     "id": "parallel-desafio",
+     "tipo": "desafio",
+     "personagem": "echo",
+     "titulo": {
+      "pt": "Desafio: somar em paralelo",
+      "en": "Challenge: add in parallel"
+     },
+     "falhaInicial": "resultado",
+     "xp": 50,
+     "briefing": [
+      {
+       "pt": "A carga do dia chegou em lotes. Cada lote pode ser somado por uma thread, ao mesmo tempo que os outros.",
+       "en": "Today's load arrived in batches. Each batch can be added by a thread, at the same time as the others."
+      },
+      {
+       "pt": "As threads mandam o resultado por um canal, e a central soma tudo no fim.",
+       "en": "The threads send their result through a channel, and the hub adds everything at the end."
+      }
+     ],
+     "objetivo": {
+      "pt": "somar_em_paralelo deve criar uma thread por lote, receber as somas pelo canal e devolver o total.",
+      "en": "somar_em_paralelo must create one thread per batch, receive the sums through the channel and return the total."
+     },
+     "estado": {
+      "antes": {
+       "pt": "Central de carga: nenhuma soma recebida.",
+       "en": "Load hub: no sum received."
+      },
+      "depois": {
+       "pt": "Central de carga: 3 lotes somados, total 136.",
+       "en": "Load hub: 3 batches added, total 136."
+      }
+     },
+     "pistas": [
+      {
+       "pt": "Crie o canal com mpsc::channel() e dê a cada thread o seu tx.clone().",
+       "en": "Create the channel with mpsc::channel() and give each thread its own tx.clone()."
+      },
+      {
+       "pt": "Dentro de thread::spawn(move || ...), some a parte e chame tx.send(soma).unwrap().",
+       "en": "Inside thread::spawn(move || ...), add the batch and call tx.send(soma).unwrap()."
+      },
+      {
+       "pt": "Antes de somar o que chegou com rx.iter().sum(), chame drop(tx). Sem isso, o canal nunca fecha.",
+       "en": "Before adding what arrived with rx.iter().sum(), call drop(tx). Without it, the channel never closes."
+      }
+     ],
+     "solucaoComentario": {
+      "pt": "Cada thread é dona da sua parte (move) e só conversa pelo canal: nada é compartilhado, então não há disputa. O drop(tx) avisa que ninguém mais vai enviar.",
+      "en": "Each thread owns its batch (move) and only talks through the channel: nothing is shared, so there is no race. drop(tx) says nobody else will send."
+     },
+     "falhas": {
+      "soma": {
+       "pt": "O total dos lotes não confere.",
+       "en": "The batch total does not match."
+      },
+      "muitas": {
+       "pt": "Com seis lotes, o total não confere.",
+       "en": "With six batches, the total does not match."
+      },
+      "vazio": {
+       "pt": "Sem lotes, o total deve ser 0.",
+       "en": "With no batches, the total must be 0."
+      }
+     },
+     "transferencia": {
+      "pergunta": {
+       "pt": "Três threads mandam 1, 2 e 3 pelo canal, em ordem imprevisível. O que aparece?",
+       "en": "Three threads send 1, 2 and 3 through the channel, in an unpredictable order. What appears?"
+      },
+      "esperado": "saida",
+      "opcoes": [
+       {
+        "pt": "6, sempre.",
+        "en": "6, always.",
+        "certa": true
+       },
+       {
+        "pt": "Um número diferente a cada execução.",
+        "en": "A different number on each run."
+       },
+       {
+        "pt": "Nada: o programa fica esperando para sempre.",
+        "en": "Nothing: the program waits forever."
+       }
+      ],
+      "explicacao": {
+       "pt": "A ordem de chegada muda, mas a soma não. E como o tx original foi descartado com drop, o laço termina quando a última thread acaba.",
+       "en": "The arrival order changes, but the sum does not. And since the original tx was dropped, the loop ends when the last thread finishes."
+      },
+      "codigo": "use std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    for i in 1..=3 {\n        let tx = tx.clone();\n        thread::spawn(move || tx.send(i).unwrap());\n    }\n    drop(tx);\n    let total: u32 = rx.iter().sum();\n    println!(\"{total}\");\n}",
+      "resultado": {
+       "tipo": "saida",
+       "texto": "6"
+      }
+     },
+     "codigo": {
+      "inicial": "use std::sync::mpsc;\nuse std::thread;\n\nfn somar_em_paralelo(partes: Vec<Vec<u32>>) -> u32 {\n    // Uma thread para cada parte: cada uma soma a sua parte\n    // e manda o resultado pelo canal. No fim, some tudo o que chegou.\n    0\n}\n",
+      "oculto": "\nfn main() {\n    assert_eq!(somar_em_paralelo(vec![vec![1, 2, 3], vec![10, 20], vec![100]]), 136, \"HERMIT_FALHA:soma\");\n    assert_eq!(somar_em_paralelo(vec![vec![5; 4]; 6]), 120, \"HERMIT_FALHA:muitas\");\n    assert_eq!(somar_em_paralelo(Vec::new()), 0, \"HERMIT_FALHA:vazio\");\n    println!(\"__TOKEN__\");\n}\n",
+      "solucao": "use std::sync::mpsc;\nuse std::thread;\n\nfn somar_em_paralelo(partes: Vec<Vec<u32>>) -> u32 {\n    let (tx, rx) = mpsc::channel();\n    for parte in partes {\n        let tx = tx.clone(); // cada thread leva o seu transmissor\n        thread::spawn(move || {\n            let soma: u32 = parte.iter().sum();\n            tx.send(soma).unwrap();\n        });\n    }\n    drop(tx); // sem este, o recebimento esperaria para sempre\n    rx.iter().sum()\n}\n"
+     }
     }
    ]
   },
@@ -6424,6 +6935,105 @@ window.HERMIT_DADOS = {
       "inicial": "fn catalogo() -> usize {\n    let mut pecas = HashMap::new();\n    pecas.insert(\"ENG-7\", 3);\n    pecas.insert(\"ROT-2\", 5);\n    pecas.len()\n}\n",
       "oculto": "\nfn main() {\n    assert_eq!(catalogo(), 2, \"HERMIT_FALHA:catalogo\");\n    println!(\"__TOKEN__\");\n}\n",
       "solucao": "use std::collections::HashMap; // traz o tipo da biblioteca padrão para este escopo\n\nfn catalogo() -> usize {\n    let mut pecas = HashMap::new();\n    pecas.insert(\"ENG-7\", 3);\n    pecas.insert(\"ROT-2\", 5);\n    pecas.len()\n}\n"
+     }
+    },
+    {
+     "id": "cargo-desafio",
+     "tipo": "desafio",
+     "personagem": "torque",
+     "titulo": {
+      "pt": "Desafio: o inventário do módulo",
+      "en": "Challenge: the module inventory"
+     },
+     "falhaInicial": "resultado",
+     "xp": 50,
+     "briefing": [
+      {
+       "pt": "O módulo estoque guarda a contagem de peças. Ele é público para o resto da estação usar.",
+       "en": "The estoque module keeps the parts count. It is public so the rest of the station can use it."
+      },
+      {
+       "pt": "Preciso saber quantas vezes cada peça aparece na lista do dia.",
+       "en": "I need to know how many times each part appears on today's list."
+      }
+     ],
+     "objetivo": {
+      "pt": "estoque::contar deve devolver um HashMap com cada peça e quantas vezes ela aparece.",
+      "en": "estoque::contar must return a HashMap with each part and how many times it appears."
+     },
+     "estado": {
+      "antes": {
+       "pt": "Inventário: mapa vazio.",
+       "en": "Inventory: empty map."
+      },
+      "depois": {
+       "pt": "Inventário: 3 parafusos, 1 porca, 1 arruela.",
+       "en": "Inventory: 3 screws, 1 nut, 1 washer."
+      }
+     },
+     "pistas": [
+      {
+       "pt": "Crie um HashMap::new() mutável e percorra os itens.",
+       "en": "Create a mutable HashMap::new() and loop over the items."
+      },
+      {
+       "pt": "entry(chave).or_insert(0) devolve o contador daquela peça, criando com 0 se ainda não existir.",
+       "en": "entry(key).or_insert(0) returns the counter for that part, creating it with 0 if it does not exist yet."
+      },
+      {
+       "pt": "*contagem.entry(item.to_string()).or_insert(0) += 1;",
+       "en": "*contagem.entry(item.to_string()).or_insert(0) += 1;"
+      }
+     ],
+     "solucaoComentario": {
+      "pt": "O módulo esconde como a contagem é feita e mostra só contar, que é pub. O padrão entry().or_insert() é a forma mais curta de contar com HashMap.",
+      "en": "The module hides how counting works and exposes only contar, which is pub. The entry().or_insert() pattern is the shortest way to count with a HashMap."
+     },
+     "falhas": {
+      "contagem": {
+       "pt": "A contagem de alguma peça não confere.",
+       "en": "The count for some part does not match."
+      },
+      "pecas": {
+       "pt": "O inventário deve ter uma entrada por peça diferente.",
+       "en": "The inventory must have one entry per different part."
+      },
+      "vazio": {
+       "pt": "Sem itens, o inventário deve ficar vazio.",
+       "en": "With no items, the inventory must be empty."
+      }
+     },
+     "transferencia": {
+      "pergunta": {
+       "pt": "A função segredo está dentro do módulo oficina, sem pub. O que acontece ao chamá-la de main?",
+       "en": "The segredo function is inside the oficina module, without pub. What happens when main calls it?"
+      },
+      "esperado": "compilacao",
+      "opcoes": [
+       {
+        "pt": "Mostra 7.",
+        "en": "Shows 7."
+       },
+       {
+        "pt": "Não compila: segredo é privada ao módulo.",
+        "en": "It does not compile: segredo is private to the module.",
+        "certa": true
+       }
+      ],
+      "explicacao": {
+       "pt": "Tudo em Rust nasce privado. Só o que é marcado com pub pode ser usado fora do módulo.",
+       "en": "Everything in Rust starts private. Only what is marked pub can be used outside the module."
+      },
+      "codigo": "mod oficina {\n    fn segredo() -> u32 {\n        7\n    }\n}\n\nfn main() {\n    println!(\"{}\", oficina::segredo());\n}",
+      "resultado": {
+       "tipo": "compilacao",
+       "texto": "error[E0603]: function `segredo` is private\n --> src/main.rs:8:29\n  |\n8 |     println!(\"{}\", oficina::segredo());\n  |                             ^^^^^^^ private function\n  |\nnote: the function `segredo` is defined here\n --> src/main.rs:2:5\n  |\n2 |     fn segredo() -> u32 {\n  |     ^^^^^^^^^^^^^^^^^^^\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0603`."
+      }
+     },
+     "codigo": {
+      "inicial": "mod estoque {\n    use std::collections::HashMap;\n\n    pub fn contar(itens: &[&str]) -> HashMap<String, u32> {\n        // Conte quantas vezes cada peça aparece.\n        HashMap::new()\n    }\n}\n",
+      "oculto": "\nfn main() {\n    let c = estoque::contar(&[\"parafuso\", \"porca\", \"parafuso\", \"arruela\", \"parafuso\"]);\n    assert_eq!(c.get(\"parafuso\"), Some(&3), \"HERMIT_FALHA:contagem\");\n    assert_eq!(c.get(\"porca\"), Some(&1), \"HERMIT_FALHA:contagem\");\n    assert_eq!(c.len(), 3, \"HERMIT_FALHA:pecas\");\n    assert!(estoque::contar(&[]).is_empty(), \"HERMIT_FALHA:vazio\");\n    println!(\"__TOKEN__\");\n}\n",
+      "solucao": "mod estoque {\n    use std::collections::HashMap;\n\n    pub fn contar(itens: &[&str]) -> HashMap<String, u32> {\n        let mut contagem = HashMap::new();\n        for item in itens {\n            *contagem.entry(item.to_string()).or_insert(0) += 1; // começa em 0 na primeira vez\n        }\n        contagem\n    }\n}\n"
      }
     }
    ]

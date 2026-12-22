@@ -549,6 +549,95 @@
           "en": "The clone is independent: changing one does not change the other."
         }
       }
+    },
+    {
+      "id": "ownership-desafio",
+      "tipo": "desafio",
+      "personagem": "hermit",
+      "titulo": {
+        "pt": "Desafio: etiquetar e devolver",
+        "en": "Challenge: label and give back"
+      },
+      "falhaInicial": "resultado",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "As caixas do setor precisam de etiqueta antes de sair. Quem etiqueta recebe as caixas, mas tem que devolvê-las prontas.",
+          "en": "The sector boxes need a label before leaving. Whoever labels them receives the boxes, but must hand them back ready."
+        },
+        {
+          "pt": "Aqui você junta tudo do setor: a função toma posse, muda o que é dela e passa a posse de volta.",
+          "en": "Here you put the whole sector together: the function takes ownership, changes what it owns and passes ownership back."
+        }
+      ],
+      "objetivo": {
+        "pt": "etiquetar deve devolver as caixas com \"-OK\" no fim de cada nome e a quantidade de caixas.",
+        "en": "etiquetar must return the boxes with \"-OK\" at the end of each name and how many boxes there are."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Expedição: caixas sem etiqueta, contagem zerada.",
+          "en": "Shipping: unlabeled boxes, count at zero."
+        },
+        "depois": {
+          "pt": "Expedição: A1-OK, B2-OK e C3-OK prontas, 3 caixas.",
+          "en": "Shipping: A1-OK, B2-OK and C3-OK ready, 3 boxes."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "A função é dona de caixas: pode desmontar o vetor e montar outro.",
+          "en": "The function owns caixas: it can take the vector apart and build another one."
+        },
+        {
+          "pt": "Percorra com for mut caixa in caixas, use push_str(\"-OK\") e guarde num vetor novo.",
+          "en": "Loop with for mut caixa in caixas, use push_str(\"-OK\") and keep them in a new vector."
+        },
+        {
+          "pt": "No fim, devolva a tupla (prontas, prontas.len()). Guarde o tamanho antes de devolver o vetor.",
+          "en": "At the end, return the tuple (prontas, prontas.len()). Store the length before returning the vector."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Devolver valores é a forma mais simples de \"emprestar\" sem referências: a posse vai e volta. No próximo setor, as referências fazem isso sem mover nada.",
+        "en": "Returning values is the simplest way to \"lend\" without references: ownership goes and comes back. In the next sector, references do this without moving anything."
+      },
+      "falhas": {
+        "etiquetas": {
+          "pt": "As caixas não voltaram com \"-OK\" no nome, na mesma ordem.",
+          "en": "The boxes did not come back with \"-OK\" in the name, in the same order."
+        },
+        "quantidade": {
+          "pt": "A quantidade de caixas não confere.",
+          "en": "The box count does not match."
+        },
+        "vazio": {
+          "pt": "Sem caixas, a função deve devolver um vetor vazio e 0.",
+          "en": "With no boxes, the function must return an empty vector and 0."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Depois de etiquetar(caixas), o programa tenta usar caixas de novo. O que acontece?",
+          "en": "After etiquetar(caixas), the program tries to use caixas again. What happens?"
+        },
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Mostra \"2 2\" e a lista.",
+            "en": "Shows \"2 2\" and the list."
+          },
+          {
+            "pt": "Não compila: caixas foi movida para dentro da função.",
+            "en": "It does not compile: caixas was moved into the function.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Quem continua dono é prontas, que recebeu a posse de volta. O nome antigo não vale mais.",
+          "en": "The owner now is prontas, which got ownership back. The old name is no longer valid."
+        }
+      }
     }
   ]
 }

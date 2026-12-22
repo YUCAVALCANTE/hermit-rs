@@ -541,6 +541,99 @@
           "en": "The filter keeps x < 50: 12 + 30 = 42. The opposite of what was asked."
         }
       }
+    },
+    {
+      "id": "protocols-desafio",
+      "tipo": "desafio",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Desafio: qualquer medidor",
+        "en": "Challenge: any gauge"
+      },
+      "falhaInicial": "resultado",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "Termômetros e manômetros falam a mesma língua: o trait Medidor. Quero somar qualquer grupo de medidores com uma função só.",
+          "en": "Thermometers and pressure gauges speak the same language: the Medidor trait. I want to add up any group of gauges with a single function."
+        },
+        {
+          "pt": "Depois, quero filtrar as leituras acima de um limite.",
+          "en": "Then I want to filter the readings above a limit."
+        }
+      ],
+      "objetivo": {
+        "pt": "total deve somar medir() de todos os medidores, de qualquer tipo que implemente Medidor; acima deve devolver só os valores maiores que o limite.",
+        "en": "total must add medir() of all gauges, of any type that implements Medidor; acima must return only the values above the limit."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Central de medidas: soma zerada, filtro vazio.",
+          "en": "Measurement hub: sum at zero, empty filter."
+        },
+        "depois": {
+          "pt": "Central: 55 nos termômetros, 80 nos manômetros, alertas 60 e 70.",
+          "en": "Hub: 55 on thermometers, 80 on gauges, alerts 60 and 70."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "total já recebe uma fatia de T: Medidor, então pode chamar m.medir() em cada item.",
+          "en": "total already receives a slice of T: Medidor, so it can call m.medir() on each item."
+        },
+        {
+          "pt": "medidores.iter().map(|m| m.medir()).sum() faz a soma em uma linha.",
+          "en": "medidores.iter().map(|m| m.medir()).sum() adds them in one line."
+        },
+        {
+          "pt": "Em acima: valores.iter().copied().filter(|v| *v > limite).collect().",
+          "en": "In acima: valores.iter().copied().filter(|v| *v > limite).collect()."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "O genérico com trait escreve a regra uma vez para todos os tipos, e o iterador com closure lê o limite de fora sem precisar de laço.",
+        "en": "The generic with a trait writes the rule once for every type, and the iterator with a closure reads the limit from outside without a loop."
+      },
+      "falhas": {
+        "total": {
+          "pt": "A soma dos termômetros não confere.",
+          "en": "The thermometer sum does not match."
+        },
+        "generico": {
+          "pt": "A soma dos manômetros não confere: use o medir() de cada tipo.",
+          "en": "The pressure gauge sum does not match: use each type's medir()."
+        },
+        "filtro": {
+          "pt": "O filtro precisa devolver só os valores acima do limite, na mesma ordem.",
+          "en": "The filter must return only the values above the limit, in the same order."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "A closure usa limite, que foi criado fora dela. O que o programa mostra?",
+          "en": "The closure uses limite, which was created outside it. What does the program show?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "[60, 70] 50",
+            "en": "[60, 70] 50",
+            "certa": true
+          },
+          {
+            "pt": "[40] 50",
+            "en": "[40] 50"
+          },
+          {
+            "pt": "Não compila: a closure não enxerga limite.",
+            "en": "It does not compile: the closure cannot see limite."
+          }
+        ],
+        "explicacao": {
+          "pt": "Closures capturam as variáveis de onde foram criadas. Aqui ela só lê limite, que continua disponível depois.",
+          "en": "Closures capture the variables from where they were created. Here it only reads limite, which is still available afterwards."
+        }
+      }
     }
   ]
 }

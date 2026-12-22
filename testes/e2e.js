@@ -45,9 +45,9 @@ window.supabase = { createClient() {
     from() { return tab; },
     rpc: async (nome, p) => {
       if (nome !== 'emitir_certificado') return { error: null };
-      // Como o banco: só emite se o progresso salvo na conta tiver as 71 missões.
+      // Como o banco: só emite se o progresso salvo na conta tiver as 77 missões.
       const feitos = window.__upsert ? Object.keys(window.__upsert.dados.feitas || {}).length : 0;
-      if (feitos < 71) return { data: null, error: { message: 'curso_incompleto', details: JSON.stringify({ feitos, minimo: 71 }) } };
+      if (feitos < 77) return { data: null, error: { message: 'curso_incompleto', details: JSON.stringify({ feitos, minimo: 77 }) } };
       return { data: { codigo: 'CF-HRS-7K3Q-92XM', nome: p.p_nome.trim(), jogo: 'rs', curso_pt: 'Hermit.rs', curso_en: 'Hermit.rs', emitido_em: '2026-12-12T15:00:00Z', url: 'https://yucavalcante.com/code-fauna/validar/?c=CF-HRS-7K3Q-92XM' }, error: null };
     }
   };
@@ -57,7 +57,7 @@ window.supabase = { createClient() {
 // O ajudante falso segue a mesma interface do js/certificado.js do hub.
 const CERTIFICADO_FALSO = `
 window.CodeFaunaCertificado = {
-  cargaHoraria(jogo) { return { rs: 9 }[jogo] || null; },
+  cargaHoraria(jogo) { return { rs: 10 }[jogo] || null; },
   async emitir(sb, jogo, nome) {
     const r = await sb.rpc('emitir_certificado', { p_jogo: jogo, p_nome: nome });
     if (r.error) {
@@ -289,8 +289,8 @@ async function pecasDoHub(ctx) {
   await p3.goto(URL_BASE + '#/certificado');
   await p3.waitForSelector('#nome-cert');
   await p3.fill('#nome-cert', 'Pessoa de Teste');
-  ok((await p3.textContent('#cert-nome')) === 'Pessoa de Teste' && /71 missões/.test(await p3.textContent('.certificado')), 'certificado com nome e as 71 missões');
-  ok((await p3.textContent('.cert-carga')) === 'Carga horária: 9 horas', 'certificado mostra a carga horária do curso');
+  ok((await p3.textContent('#cert-nome')) === 'Pessoa de Teste' && /77 missões/.test(await p3.textContent('.certificado')), 'certificado com nome e as 77 missões');
+  ok((await p3.textContent('.cert-carga')) === 'Carga horária: 10 horas', 'certificado mostra a carga horária do curso');
   ok(await p3.$('.cert-sem-codigo') && !(await p3.$('.cert-codigo')) && /Entre com a sua conta/.test(await p3.textContent('#cert-val')), 'sem login: certificado sem código e convite para entrar');
   if (CAPTURAS) await p3.screenshot({ path: path.join(CAPTURAS, '15-certificado.png'), fullPage: true });
   await ctx3.close();
@@ -321,7 +321,7 @@ async function pecasDoHub(ctx) {
   await p4.click('[data-acao="emitir-cert"]');
   await p4.waitForSelector('.cert-codigo');
   ok((await p4.textContent('.cert-codigo')) === 'CF-HRS-7K3Q-92XM' && !!(await p4.$('.cert-qr svg')) && /code-fauna[/]validar/.test(await p4.textContent('.cert-confira')), 'certificado emitido com código, QR code e endereço do validador');
-  ok(await p4.evaluate(() => Object.keys(window.__upsert.dados.feitas).length === 71), 'progresso enviado à conta antes de emitir');
+  ok(await p4.evaluate(() => Object.keys(window.__upsert.dados.feitas).length === 77), 'progresso enviado à conta antes de emitir');
   await p4.fill('#nome-cert', 'Outra Pessoa');
   ok(!(await p4.$('.cert-codigo')) && /nome mudou/.test(await p4.textContent('#cert-val')), 'nome trocado esconde o código até emitir de novo');
   await p4.fill('#nome-cert', 'Pessoa de Teste');
