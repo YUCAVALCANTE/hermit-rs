@@ -538,6 +538,99 @@
           "en": "&str borrows text, it does not own memory to grow. To build new text, use format!."
         }
       }
+    },
+    {
+      "id": "assembly-desafio",
+      "tipo": "desafio",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "Desafio: o resumo da máquina",
+        "en": "Challenge: the machine summary"
+      },
+      "falhaInicial": "resultado",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "Cada máquina da montagem tem nome e estado: ligada, desligada ou em falha com um código.",
+          "en": "Each assembly machine has a name and a state: on, off or failed with a code."
+        },
+        {
+          "pt": "O painel precisa de uma frase curta por máquina. Struct, enum, match e método, tudo junto.",
+          "en": "The panel needs one short sentence per machine. Struct, enum, match and method, all together."
+        }
+      ],
+      "objetivo": {
+        "pt": "resumo deve devolver \"Nome: ligada\", \"Nome: desligada\" ou \"Nome: falha N\".",
+        "en": "resumo must return \"Name: ligada\", \"Name: desligada\" or \"Name: falha N\"."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Painel da montagem: sem resumo.",
+          "en": "Assembly panel: no summary."
+        },
+        "depois": {
+          "pt": "Painel: Prensa ligada, Esteira desligada, Forno em falha 7.",
+          "en": "Panel: Press on, Belt off, Oven failed with 7."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Use match self.estado com um braço para cada variante.",
+          "en": "Use match self.estado with one arm per variant."
+        },
+        {
+          "pt": "No braço Estado::Falha(codigo), o codigo vem de dentro da variante.",
+          "en": "In the Estado::Falha(codigo) arm, codigo comes out of the variant."
+        },
+        {
+          "pt": "Monte o texto com format!(\"{}: {}\", self.nome, situacao).",
+          "en": "Build the text with format!(\"{}: {}\", self.nome, situacao)."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "O match obriga a tratar todas as variantes. Se amanhã surgir Estado::Manutencao, o compilador aponta cada lugar que precisa mudar.",
+        "en": "match forces you to handle every variant. If Estado::Manutencao appears tomorrow, the compiler points to every place that must change."
+      },
+      "falhas": {
+        "ligada": {
+          "pt": "O resumo da máquina ligada não confere.",
+          "en": "The summary of the running machine does not match."
+        },
+        "desligada": {
+          "pt": "O resumo da máquina desligada não confere.",
+          "en": "The summary of the stopped machine does not match."
+        },
+        "falha": {
+          "pt": "O resumo da máquina em falha precisa trazer o código.",
+          "en": "The summary of the failed machine must include the code."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Este match esqueceu a variante Falha. O que acontece?",
+          "en": "This match forgot the Falha variant. What happens?"
+        },
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Não compila: o match precisa cobrir todas as variantes.",
+            "en": "It does not compile: match must cover every variant.",
+            "certa": true
+          },
+          {
+            "pt": "Compila e mostra uma linha vazia.",
+            "en": "It compiles and shows an empty line."
+          },
+          {
+            "pt": "Compila e para com pânico ao chegar em Falha.",
+            "en": "It compiles and panics when it reaches Falha."
+          }
+        ],
+        "explicacao": {
+          "pt": "É o erro E0004: o compilador lista a variante que ficou de fora antes de o programa rodar.",
+          "en": "It is error E0004: the compiler lists the missing variant before the program runs."
+        }
+      }
     }
   ]
 }

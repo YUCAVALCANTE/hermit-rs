@@ -423,6 +423,95 @@
           "en": "Only some names come ready (the prelude). The rest needs use or the full path, and the diagnostic shows which."
         }
       }
+    },
+    {
+      "id": "cargo-desafio",
+      "tipo": "desafio",
+      "personagem": "torque",
+      "titulo": {
+        "pt": "Desafio: o inventário do módulo",
+        "en": "Challenge: the module inventory"
+      },
+      "falhaInicial": "resultado",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "O módulo estoque guarda a contagem de peças. Ele é público para o resto da estação usar.",
+          "en": "The estoque module keeps the parts count. It is public so the rest of the station can use it."
+        },
+        {
+          "pt": "Preciso saber quantas vezes cada peça aparece na lista do dia.",
+          "en": "I need to know how many times each part appears on today's list."
+        }
+      ],
+      "objetivo": {
+        "pt": "estoque::contar deve devolver um HashMap com cada peça e quantas vezes ela aparece.",
+        "en": "estoque::contar must return a HashMap with each part and how many times it appears."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Inventário: mapa vazio.",
+          "en": "Inventory: empty map."
+        },
+        "depois": {
+          "pt": "Inventário: 3 parafusos, 1 porca, 1 arruela.",
+          "en": "Inventory: 3 screws, 1 nut, 1 washer."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Crie um HashMap::new() mutável e percorra os itens.",
+          "en": "Create a mutable HashMap::new() and loop over the items."
+        },
+        {
+          "pt": "entry(chave).or_insert(0) devolve o contador daquela peça, criando com 0 se ainda não existir.",
+          "en": "entry(key).or_insert(0) returns the counter for that part, creating it with 0 if it does not exist yet."
+        },
+        {
+          "pt": "*contagem.entry(item.to_string()).or_insert(0) += 1;",
+          "en": "*contagem.entry(item.to_string()).or_insert(0) += 1;"
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "O módulo esconde como a contagem é feita e mostra só contar, que é pub. O padrão entry().or_insert() é a forma mais curta de contar com HashMap.",
+        "en": "The module hides how counting works and exposes only contar, which is pub. The entry().or_insert() pattern is the shortest way to count with a HashMap."
+      },
+      "falhas": {
+        "contagem": {
+          "pt": "A contagem de alguma peça não confere.",
+          "en": "The count for some part does not match."
+        },
+        "pecas": {
+          "pt": "O inventário deve ter uma entrada por peça diferente.",
+          "en": "The inventory must have one entry per different part."
+        },
+        "vazio": {
+          "pt": "Sem itens, o inventário deve ficar vazio.",
+          "en": "With no items, the inventory must be empty."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "A função segredo está dentro do módulo oficina, sem pub. O que acontece ao chamá-la de main?",
+          "en": "The segredo function is inside the oficina module, without pub. What happens when main calls it?"
+        },
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Mostra 7.",
+            "en": "Shows 7."
+          },
+          {
+            "pt": "Não compila: segredo é privada ao módulo.",
+            "en": "It does not compile: segredo is private to the module.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Tudo em Rust nasce privado. Só o que é marcado com pub pode ser usado fora do módulo.",
+          "en": "Everything in Rust starts private. Only what is marked pub can be used outside the module."
+        }
+      }
     }
   ]
 }

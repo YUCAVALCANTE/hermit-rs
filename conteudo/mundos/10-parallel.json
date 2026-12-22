@@ -419,6 +419,99 @@
           "en": "Rc counts owners without protection against simultaneous access. The compiler knows this through the Send trait and refuses before running."
         }
       }
+    },
+    {
+      "id": "parallel-desafio",
+      "tipo": "desafio",
+      "personagem": "echo",
+      "titulo": {
+        "pt": "Desafio: somar em paralelo",
+        "en": "Challenge: add in parallel"
+      },
+      "falhaInicial": "resultado",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "A carga do dia chegou em lotes. Cada lote pode ser somado por uma thread, ao mesmo tempo que os outros.",
+          "en": "Today's load arrived in batches. Each batch can be added by a thread, at the same time as the others."
+        },
+        {
+          "pt": "As threads mandam o resultado por um canal, e a central soma tudo no fim.",
+          "en": "The threads send their result through a channel, and the hub adds everything at the end."
+        }
+      ],
+      "objetivo": {
+        "pt": "somar_em_paralelo deve criar uma thread por lote, receber as somas pelo canal e devolver o total.",
+        "en": "somar_em_paralelo must create one thread per batch, receive the sums through the channel and return the total."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Central de carga: nenhuma soma recebida.",
+          "en": "Load hub: no sum received."
+        },
+        "depois": {
+          "pt": "Central de carga: 3 lotes somados, total 136.",
+          "en": "Load hub: 3 batches added, total 136."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "Crie o canal com mpsc::channel() e dê a cada thread o seu tx.clone().",
+          "en": "Create the channel with mpsc::channel() and give each thread its own tx.clone()."
+        },
+        {
+          "pt": "Dentro de thread::spawn(move || ...), some a parte e chame tx.send(soma).unwrap().",
+          "en": "Inside thread::spawn(move || ...), add the batch and call tx.send(soma).unwrap()."
+        },
+        {
+          "pt": "Antes de somar o que chegou com rx.iter().sum(), chame drop(tx). Sem isso, o canal nunca fecha.",
+          "en": "Before adding what arrived with rx.iter().sum(), call drop(tx). Without it, the channel never closes."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Cada thread é dona da sua parte (move) e só conversa pelo canal: nada é compartilhado, então não há disputa. O drop(tx) avisa que ninguém mais vai enviar.",
+        "en": "Each thread owns its batch (move) and only talks through the channel: nothing is shared, so there is no race. drop(tx) says nobody else will send."
+      },
+      "falhas": {
+        "soma": {
+          "pt": "O total dos lotes não confere.",
+          "en": "The batch total does not match."
+        },
+        "muitas": {
+          "pt": "Com seis lotes, o total não confere.",
+          "en": "With six batches, the total does not match."
+        },
+        "vazio": {
+          "pt": "Sem lotes, o total deve ser 0.",
+          "en": "With no batches, the total must be 0."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "Três threads mandam 1, 2 e 3 pelo canal, em ordem imprevisível. O que aparece?",
+          "en": "Three threads send 1, 2 and 3 through the channel, in an unpredictable order. What appears?"
+        },
+        "esperado": "saida",
+        "opcoes": [
+          {
+            "pt": "6, sempre.",
+            "en": "6, always.",
+            "certa": true
+          },
+          {
+            "pt": "Um número diferente a cada execução.",
+            "en": "A different number on each run."
+          },
+          {
+            "pt": "Nada: o programa fica esperando para sempre.",
+            "en": "Nothing: the program waits forever."
+          }
+        ],
+        "explicacao": {
+          "pt": "A ordem de chegada muda, mas a soma não. E como o tx original foi descartado com drop, o laço termina quando a última thread acaba.",
+          "en": "The arrival order changes, but the sum does not. And since the original tx was dropped, the loop ends when the last thread finishes."
+        }
+      }
     }
   ]
 }

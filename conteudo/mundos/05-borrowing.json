@@ -558,6 +558,99 @@
           "en": "Without an end, the slice goes from index 2 to the last item."
         }
       }
+    },
+    {
+      "id": "borrowing-desafio",
+      "tipo": "desafio",
+      "personagem": "rivet",
+      "titulo": {
+        "pt": "Desafio: calibrar sem levar",
+        "en": "Challenge: calibrate without taking"
+      },
+      "falhaInicial": "resultado",
+      "xp": 50,
+      "briefing": [
+        {
+          "pt": "Os sensores do setor leem 3 unidades a menos. Preciso corrigir as leituras e depois saber qual foi a maior.",
+          "en": "The sector sensors read 3 units too low. I need to fix the readings and then know which was the highest."
+        },
+        {
+          "pt": "O vetor fica com o painel: as funções só podem pegar emprestado.",
+          "en": "The vector stays with the panel: the functions may only borrow it."
+        }
+      ],
+      "objetivo": {
+        "pt": "calibrar deve somar o ajuste a cada leitura (&mut) e maior deve devolver a maior leitura (&), ou 0 se não houver.",
+        "en": "calibrar must add the adjustment to each reading (&mut) and maior must return the highest reading (&), or 0 if there is none."
+      },
+      "estado": {
+        "antes": {
+          "pt": "Sensores: 10, 42 e 7, sem calibração.",
+          "en": "Sensors: 10, 42 and 7, not calibrated."
+        },
+        "depois": {
+          "pt": "Sensores: 13, 45 e 10. Pico: 45.",
+          "en": "Sensors: 13, 45 and 10. Peak: 45."
+        }
+      },
+      "pistas": [
+        {
+          "pt": "calibrar recebe um empréstimo mutável: dá para mudar cada item sem ser dono.",
+          "en": "calibrar receives a mutable borrow: you can change each item without owning it."
+        },
+        {
+          "pt": "for leitura in leituras.iter_mut() { *leitura += ajuste; } O * mexe no valor emprestado.",
+          "en": "for leitura in leituras.iter_mut() { *leitura += ajuste; } The * touches the borrowed value."
+        },
+        {
+          "pt": "Em maior, comece com 0 e troque sempre que achar uma leitura maior.",
+          "en": "In maior, start with 0 and replace it whenever you find a higher reading."
+        }
+      ],
+      "solucaoComentario": {
+        "pt": "Um empréstimo mutável para mudar e um só de leitura para consultar: o painel continua dono do vetor o tempo todo.",
+        "en": "One mutable borrow to change and one read-only borrow to look: the panel owns the vector the whole time."
+      },
+      "falhas": {
+        "calibrar": {
+          "pt": "As leituras não foram ajustadas como esperado.",
+          "en": "The readings were not adjusted as expected."
+        },
+        "maior": {
+          "pt": "A maior leitura não confere.",
+          "en": "The highest reading does not match."
+        },
+        "vazio": {
+          "pt": "Sem leituras, maior deve devolver 0.",
+          "en": "With no readings, maior must return 0."
+        }
+      },
+      "transferencia": {
+        "pergunta": {
+          "pt": "O programa guarda uma referência à primeira leitura, calibra e depois mostra a referência. Compila?",
+          "en": "The program keeps a reference to the first reading, calibrates and then shows the reference. Does it compile?"
+        },
+        "esperado": "compilacao",
+        "opcoes": [
+          {
+            "pt": "Sim, e mostra 13.",
+            "en": "Yes, and it shows 13."
+          },
+          {
+            "pt": "Sim, e mostra 10.",
+            "en": "Yes, and it shows 10."
+          },
+          {
+            "pt": "Não: não dá para emprestar como mutável enquanto a leitura ainda está emprestada.",
+            "en": "No: you cannot borrow as mutable while the reading is still borrowed.",
+            "certa": true
+          }
+        ],
+        "explicacao": {
+          "pt": "Ou vários leitores, ou um só escritor. Use a referência antes de calibrar, ou pegue-a depois.",
+          "en": "Either many readers or a single writer. Use the reference before calibrating, or take it afterwards."
+        }
+      }
     }
   ]
 }
