@@ -409,18 +409,18 @@
     const xpMax = MISSOES.reduce((a, x) => a + (x.xp || 0), 0) || 1;
     const atual = prox ? mundoDe(prox.mundo) : null;
     const medidor = (f, valor, rotulo, cor) => '<div class="medidor">' + A.medidor(f, cor) + '<strong>' + valor + '</strong><span>' + rotulo + '</span></div>';
-    let h = '<section class="capa"><div class="capa-texto">' +
+    let h = '<section class="capa"><div class="capa-cena" aria-hidden="true">' + A.estacao() + '<div class="capa-hermit">' + A.hermit({ estado: 'falando', pecas: pecasVisiveis() }) + '</div></div><div class="capa-texto">' +
       '<p class="sobre">' + t('capaSobre') + '</p><h1>' + t('capaTitulo') + '</h1><p class="lead">' + t('capaLead') + '</p>' +
       '<div class="linha-botoes">' + (prox ? '<button type="button" class="b-pri" data-acao="abrir-missao" data-v="' + prox.id + '">' + (n ? t('continuar') : t('comecar')) + '</button>' : '') +
       (cursoCompleto() ? '<button type="button" class="b-pri" data-acao="certificado">' + t('certificadoBotao') + '</button>' : '') +
       (pecasGanhas().length ? '<button type="button" class="b-sec" data-acao="concha">' + t('conchaBotao')(pecasGanhas().length) + '</button>' : '') + '</div></div>' +
-      '<div class="painel-controle"><p class="placa-rotulo">' + t('painelEstacao') + '</p><div class="medidores">' +
+      '<div class="painel-controle"><div class="medidores">' +
       medidor(n / total, n + '/' + total, t('nMissoes')) +
       medidor(nSelos() / MUNDOS.length, nSelos() + '/' + MUNDOS.length, t('nSelos'), A.cores.petroleoClaro) +
       medidor(xpTotal() / xpMax, String(xpTotal()), t('nXp'), A.cores.ambar) + '</div>' +
-      '<div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + esc(t('missoesDe')(n, total)) + '"><i data-largura="' + pct + '"></i></div>' +
+      '<div class="painel-rumo"><p class="placa-rotulo">' + t('painelEstacao') + '</p><div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + esc(t('missoesDe')(n, total)) + '"><i data-largura="' + pct + '"></i></div>' +
       (atual ? '<p class="proxima-parada">' + t('proximaParada') + ' <strong>' + t('setor') + ' ' + String(atual.numero).padStart(2, '0') + ' · ' + esc(tr(atual.nome)) + '</strong></p>' : '') +
-      '</div></section>' + blocoPratica();
+      '</div></div></section>' + blocoPratica();
     // Planta da estação: o desenho (decorativo) e, por cima, uma grade com as placas de cada setor.
     h += '<section class="mapa-estacao" aria-labelledby="mapa-t"><h2 id="mapa-t" class="titulo-mapa">' + t('mapaTitulo') + '</h2>' +
       '<p class="pequeno sub-mapa">' + t('mapaSub') + '</p><div class="planta">' +
@@ -575,7 +575,7 @@
       if (A.pecas.indexOf(m.id) < 0) return;
       const tem = ganhas.indexOf(m.id) >= 0;
       const vis = tem && S.ocultas.indexOf(m.id) < 0;
-      h += '<li class="' + (tem ? 'ganha' : 'falta') + '"><span class="peca-nome">' + (tem ? '' : IC.cadeado) + esc(t('pecas')[m.id]) + '<small>' + t('setor') + ' ' + String(m.numero).padStart(2, '0') + ' · ' + esc(tr(m.nome)) + '</small></span>' +
+      h += '<li class="' + (tem ? 'ganha' : 'falta') + '">' + A.peca(m.id) + '<span class="peca-nome">' + (tem ? '' : IC.cadeado) + esc(t('pecas')[m.id]) + '<small>' + t('setor') + ' ' + String(m.numero).padStart(2, '0') + ' · ' + esc(tr(m.nome)) + '</small></span>' +
         (tem ? '<button type="button" class="b-sec" data-acao="peca" data-v="' + m.id + '" aria-pressed="' + vis + '" aria-label="' + esc(t('mostrarPeca')(t('pecas')[m.id])) + '">' + (vis ? t('naConcha') : t('guardada')) + '</button>'
              : '<span class="pequeno">' + t('termineSetor') + '</span>') + '</li>';
     });

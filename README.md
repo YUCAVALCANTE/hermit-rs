@@ -47,7 +47,8 @@ Para saber onde as pessoas travam, o jogo envia eventos anônimos (missão abert
 ```
 index.html            página do jogo (CSP sem scripts nem estilos inline)
 css/hermit.css        identidade visual (grafite, ferrugem, cobre, petróleo, areia)
-js/arte.js            Hermit, Torque, Echo, Rivet e as cenas isométricas, em SVG gerado por código
+js/arte.js            Hermit, Torque, Echo, Rivet, o mapa e as cenas (monta as imagens de img/estacao/)
+ferramentas/arte/      geram essas imagens em 3D facetado com o Blender (gerar_estacao.py)
 js/audio.js           efeitos sonoros sintetizados (sem som ambiente)
 js/motor.js           envio ao Rust Playground e classificação do resultado
 js/nuvem.js           login opcional e progresso na nuvem
