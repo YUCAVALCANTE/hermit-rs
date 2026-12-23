@@ -1,11 +1,11 @@
-body.og { width: 1200px; height: 630px; margin: 0; display: grid; grid-template-columns: 1fr 1fr; align-items: center; background: radial-gradient(circle at 75% 40%, #2b3642, #161c23 70%); overflow: hidden; }
-.og-texto { padding: 0 0 0 72px; }
+body.og { width: 1200px; height: 630px; margin: 0; background: #17303a; overflow: hidden; position: relative; }
+.og-arte { position: absolute; inset: 0; }
+.og-arte .estacao-og, .og-arte .estacao-og .estacao { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; }
+.og-arte::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(16, 28, 36, .94) 34%, rgba(16, 28, 36, .55) 54%, transparent 74%); }
+.og-arte .hermit-og { position: absolute; right: 36px; bottom: 14px; width: 400px; z-index: 1; }
+.og-arte .hermit-og svg { width: 100%; height: auto; overflow: visible; }
+.og-texto { position: absolute; z-index: 2; left: 64px; top: 50%; transform: translateY(-50%); width: 560px; }
 .og-marca { color: #A3C7C9; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 22px; margin: 0 0 18px; }
-.og h1 { font-size: 76px; line-height: 1.02; margin: 0 0 22px; color: #F4E9D9; }
+.og h1 { font-size: 74px; line-height: 1.02; margin: 0 0 22px; color: #F4E9D9; }
 .og h1 em { font-style: normal; color: #F0A06A; }
-.og-sub { font-size: 28px; color: #d3c8b7; margin: 0; line-height: 1.35; }
-.og-arte { position: relative; height: 630px; }
-.og-arte .estacao-og { position: absolute; inset: 40px 0 0 0; opacity: .9; }
-.og-arte .estacao-og svg { width: 100%; height: auto; }
-.og-arte .hermit-og { position: absolute; left: 60px; bottom: 50px; width: 330px; }
-.og-arte .hermit-og svg { width: 100%; height: auto; }
+.og-sub { font-size: 28px; color: #e2d8c8; margin: 0; line-height: 1.35; }
