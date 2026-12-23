@@ -55,7 +55,7 @@
         "opcoes": [
           { "pt": "Porque não se pode multiplicar u32.", "en": "Because you cannot multiply u32." },
           { "pt": "Porque o ponto e vírgula transforma a conta numa instrução, e a função fica sem devolver o u32 prometido.", "en": "Because the semicolon turns the math into a statement, and the function no longer returns the promised u32.", "certa": true },
-          { "pt": "Porque falta a palavra return.", "en": "Because the return keyword is missing." }
+          { "pt": "Porque falta a palavra return: em Rust, toda função que promete um valor precisa escrevê-la na última linha.", "en": "Because the return keyword is missing: in Rust, every function that promises a value must write it on the last line." }
         ],
         "explicacao": { "pt": "Com ponto e vírgula, a função não devolve nada, o tipo () do Rust. O diagnóstico mostra isso e sugere remover o ponto e vírgula.", "en": "With the semicolon, the function returns nothing, Rust's () type. The diagnostic shows this and suggests removing the semicolon." }
       },
@@ -74,7 +74,7 @@
         "esperado": "saida",
         "opcoes": [
           { "pt": "Sim: return devolve o valor na hora, com ou sem ser a última linha.", "en": "Yes: return hands the value back right away, last line or not.", "certa": true },
-          { "pt": "Não: o ponto e vírgula estraga o retorno.", "en": "No: the semicolon breaks the return." }
+          { "pt": "Não: o ponto e vírgula transforma o return numa instrução sem valor.", "en": "No: the semicolon turns the return into a statement without any value." }
         ],
         "explicacao": { "pt": "return é explícito e não depende da regra da última expressão. É útil para sair cedo de uma função.", "en": "return is explicit and does not depend on the last-expression rule. It is useful for leaving a function early." }
       }
@@ -99,7 +99,7 @@
         "pergunta": { "pt": "O que o compilador diz sobre ajuste * 3?", "en": "What does the compiler say about ajuste * 3?" },
         "opcoes": [
           { "pt": "Que ajuste não existe ali: ele só valia dentro do bloco.", "en": "That ajuste does not exist there: it only lived inside the block.", "certa": true },
-          { "pt": "Que ajuste precisa de mut.", "en": "That ajuste needs mut." },
+          { "pt": "Que ajuste precisa de mut para ser usado de novo fora do bloco.", "en": "That ajuste needs mut in order to be used again outside the block." },
           { "pt": "Nada, compila e dá 15.", "en": "Nothing, it compiles and gives 15." }
         ],
         "explicacao": { "pt": "Fora do bloco, o nome ajuste não existe (cannot find value). Cada variável vale do let até o fim do bloco onde nasceu.", "en": "Outside the block, the name ajuste does not exist (cannot find value). Each variable lives from its let until the end of its block." }
@@ -145,7 +145,7 @@
         "opcoes": [
           { "pt": "Mostra ok.", "en": "It shows ok." },
           { "pt": "Para no segundo assert_eq!, porque triplo(4) dá 12, não 13.", "en": "It stops at the second assert_eq!, because triplo(4) is 12, not 13.", "certa": true },
-          { "pt": "Não compila.", "en": "It does not compile." }
+          { "pt": "Não compila: não pode haver dois assert_eq! na mesma função main.", "en": "It does not compile: you cannot have two assert_eq! in the same main function." }
         ],
         "explicacao": { "pt": "O primeiro teste passa e o segundo falha. A mensagem mostra left (o que veio) e right (o que era esperado).", "en": "The first test passes and the second fails. The message shows left (what came) and right (what was expected)." }
       }

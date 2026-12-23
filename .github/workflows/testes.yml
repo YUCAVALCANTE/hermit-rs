@@ -23,6 +23,8 @@ jobs:
           rustup toolchain install 1.97.0 --profile minimal
           rustup default 1.97.0
           rustc --version
+      - name: Respostas sem padrão (posição e tamanho das alternativas)
+        run: node testes/respostas.mjs
       - name: Sintaxe do JavaScript
         run: for f in js/*.js testes/*.js; do node --check "$f"; done
       - name: Conteúdo conferido com o compilador

@@ -53,8 +53,8 @@
         "esperado": "compilacao",
         "opcoes": [
           {
-            "pt": "Sim, mostra ROT-2.",
-            "en": "Yes, it shows ROT-2."
+            "pt": "Sim, mostra ROT-2: as duas variáveis apontam para o mesmo texto.",
+            "en": "Yes, it shows ROT-2: both variables point to the very same text."
           },
           {
             "pt": "Não: peca foi movida para outra e não pode mais ser usada.",
@@ -257,8 +257,8 @@
         },
         "opcoes": [
           {
-            "pt": "Funciona: a função só olhou a peça.",
-            "en": "It works: the function only looked at the part."
+            "pt": "Funciona: a função só olhou a peça, e a variável continua valendo até o fim do main, como sempre.",
+            "en": "It works: the function only looked at the part, and the variable stays valid until the end of main, as always."
           },
           {
             "pt": "Erro: a engrenagem foi movida para instalar, e a variável antiga não pode mais ser usada.",
@@ -311,8 +311,8 @@
         "esperado": "saida",
         "opcoes": [
           {
-            "pt": "Não: lote foi movido para registrar.",
-            "en": "No: lote was moved into registrar."
+            "pt": "Não: lote foi movido para registrar, como acontece com toda variável passada.",
+            "en": "No: lote was moved into registrar, as happens with every variable you pass."
           },
           {
             "pt": "Sim: u32 é Copy, então registrar recebe uma cópia e lote continua válido.",
@@ -425,8 +425,8 @@
         "esperado": "compilacao",
         "opcoes": [
           {
-            "pt": "Sim, qualquer struct pode ser Copy.",
-            "en": "Yes, any struct can be Copy."
+            "pt": "Sim: qualquer struct pode ser Copy, basta escrever o derive em cima dela e o Rust copia os campos.",
+            "en": "Yes: any struct can be Copy, just write the derive above it and Rust will copy all of the fields."
           },
           {
             "pt": "Não: String é dona de memória e não é Copy, então Etiqueta também não pode ser. Clone, sim.",
@@ -481,8 +481,8 @@
         },
         "opcoes": [
           {
-            "pt": "Nada, devolve as duas etiquetas.",
-            "en": "Nothing, it returns both labels."
+            "pt": "Nada: devolve as duas etiquetas, porque atribuir a outra variável faz uma cópia.",
+            "en": "Nothing: it returns both labels, because assigning to another variable makes a copy."
           },
           {
             "pt": "Erro: original foi movida para copia e não pode ser usada de novo.",
@@ -624,8 +624,8 @@
         "esperado": "compilacao",
         "opcoes": [
           {
-            "pt": "Mostra \"2 2\" e a lista.",
-            "en": "Shows \"2 2\" and the list."
+            "pt": "Mostra \"2 2\" e depois a lista, porque a função só leu os itens.",
+            "en": "Shows \"2 2\" and then the list, because the function only read the items."
           },
           {
             "pt": "Não compila: caixas foi movida para dentro da função.",
