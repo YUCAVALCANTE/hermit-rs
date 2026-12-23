@@ -62,7 +62,7 @@ fn main() {
     println!(&quot;Console recebeu: {mensagem}&quot;);
 }</code></pre>
       <div class="saida"><p class="rotulo">Saída do programa</p><pre>Console recebeu: relatório do setor A</pre></div>
-      <p>Para várias threads mexerem no mesmo dado: Arc divide a posse entre threads com segurança e Mutex garante que só uma altera por vez. A ordem em que as threads rodam não é garantida, e o Rust não elimina todo problema de concorrência, como impasses (deadlocks). Ele impede, em compilação, as condições de corrida em dados.</p>
+      <p>Para várias threads mexerem no mesmo dado: Arc divide a posse entre threads com segurança e Mutex garante que só uma altera por vez. A ordem em que as threads rodam não é garantida, e o Rust não elimina todo problema de concorrência, como impasses (deadlocks). Ele impede, em compilação, as corridas de dados (data races). Uma condição de corrida na lógica, em que o resultado depende de quem chega primeiro, ainda pode acontecer.</p>
       <pre class="codigo" tabindex="0"><code>use std::sync::{Arc, Mutex};
 use std::thread;
 

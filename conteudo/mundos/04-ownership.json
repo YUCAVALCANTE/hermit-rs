@@ -24,8 +24,8 @@
       "slides": [
         {
           "texto": {
-            "pt": "Começa aqui o coração de Rust. Números simples, como 7, são copiados quando você faz let b = a: os dois continuam valendo. Isso acontece com tipos pequenos e de tamanho fixo, chamados Copy.",
-            "en": "Rust's core idea starts here. Simple numbers like 7 are copied when you write let b = a: both stay valid. This happens with small fixed-size types, called Copy."
+            "pt": "Começa aqui o coração de Rust. Números simples, como 7, são copiados quando você faz let b = a: os dois continuam valendo. Isso acontece com tipos simples que não são donos de nenhum recurso, como números e bool: eles implementam Copy.",
+            "en": "Rust's core idea starts here. Simple numbers like 7 are copied when you write let b = a: both stay valid. This happens with simple types that own no resource, such as numbers and bool: they implement Copy."
           },
           "arquivo": "ex1.rs"
         },
@@ -321,8 +321,8 @@
           }
         ],
         "explicacao": {
-          "pt": "Tipos simples de tamanho fixo, como números e bool, são Copy: passar por valor copia os bits, e o original continua usável. Peca tem uma String dentro, que é dona de memória, por isso move.",
-          "en": "Simple fixed-size types such as numbers and bool are Copy: passing by value copies the bits and the original stays usable. Peca holds a String, which owns memory, so it moves."
+          "pt": "Tipos simples que não são donos de nenhum recurso, como números e bool, são Copy: passar por valor copia os bits, e o original continua usável. Peca tem uma String dentro, que é dona de memória, por isso move.",
+          "en": "Simple types that own no resource, such as numbers and bool, are Copy: passing by value copies the bits and the original stays usable. Peca holds a String, which owns memory, so it moves."
         }
       }
     },

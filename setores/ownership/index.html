@@ -36,7 +36,7 @@
     <p class="linha-botoes"><a class="b-pri" href="../../#/ir/ownership">Jogar este setor</a><a class="b-sec" href="../../#/">Começar do zero</a></p>
     <section>
       <h2>Quem é o dono?</h2>
-      <p>Começa aqui o coração de Rust. Números simples, como 7, são copiados quando você faz let b = a: os dois continuam valendo. Isso acontece com tipos pequenos e de tamanho fixo, chamados Copy.</p>
+      <p>Começa aqui o coração de Rust. Números simples, como 7, são copiados quando você faz let b = a: os dois continuam valendo. Isso acontece com tipos simples que não são donos de nenhum recurso, como números e bool: eles implementam Copy.</p>
       <pre class="codigo" tabindex="0"><code>fn main() {
     let a = 7;
     let b = a;

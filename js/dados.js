@@ -1490,8 +1490,8 @@ window.HERMIT_DADOS = {
      "slides": [
       {
        "texto": {
-        "pt": "Começa aqui o coração de Rust. Números simples, como 7, são copiados quando você faz let b = a: os dois continuam valendo. Isso acontece com tipos pequenos e de tamanho fixo, chamados Copy.",
-        "en": "Rust's core idea starts here. Simple numbers like 7 are copied when you write let b = a: both stay valid. This happens with small fixed-size types, called Copy."
+        "pt": "Começa aqui o coração de Rust. Números simples, como 7, são copiados quando você faz let b = a: os dois continuam valendo. Isso acontece com tipos simples que não são donos de nenhum recurso, como números e bool: eles implementam Copy.",
+        "en": "Rust's core idea starts here. Simple numbers like 7 are copied when you write let b = a: both stay valid. This happens with simple types that own no resource, such as numbers and bool: they implement Copy."
        },
        "codigo": "fn main() {\n    let a = 7;\n    let b = a;\n    println!(\"a = {a}, b = {b}\");\n}",
        "saida": "a = 7, b = 7"
@@ -1820,8 +1820,8 @@ window.HERMIT_DADOS = {
        }
       ],
       "explicacao": {
-       "pt": "Tipos simples de tamanho fixo, como números e bool, são Copy: passar por valor copia os bits, e o original continua usável. Peca tem uma String dentro, que é dona de memória, por isso move.",
-       "en": "Simple fixed-size types such as numbers and bool are Copy: passing by value copies the bits and the original stays usable. Peca holds a String, which owns memory, so it moves."
+       "pt": "Tipos simples que não são donos de nenhum recurso, como números e bool, são Copy: passar por valor copia os bits, e o original continua usável. Peca tem uma String dentro, que é dona de memória, por isso move.",
+       "en": "Simple types that own no resource, such as numbers and bool, are Copy: passing by value copies the bits and the original stays usable. Peca holds a String, which owns memory, so it moves."
       },
       "codigo": "fn registrar(lote: u32) -> u32 {\n    lote\n}\n\nfn main() {\n    let lote: u32 = 7;\n    let copia = registrar(lote);\n    println!(\"{lote} {copia}\");\n}",
       "resultado": {
@@ -3376,7 +3376,7 @@ window.HERMIT_DADOS = {
        }
       ],
       "explicacao": {
-       "pt": "Exatamente o que o GDD pede para fixar: anotações descrevem validade, não prolongam a vida dos dados.",
+       "pt": "Este é o ponto principal: anotações descrevem validade, não prolongam a vida dos dados.",
        "en": "Exactly the idea to keep: annotations describe validity, they do not extend the life of data."
       },
       "codigo": "fn mais_longo<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}\n\nfn main() {\n    let x = String::from(\"ENG-7\");\n    let resultado;\n    {\n        let y = String::from(\"ROTOR-12\");\n        resultado = mais_longo(&x, &y);\n    }\n    println!(\"{resultado}\");\n}",
@@ -5909,8 +5909,8 @@ window.HERMIT_DADOS = {
       },
       {
        "texto": {
-        "pt": "Para várias threads mexerem no mesmo dado: Arc divide a posse entre threads com segurança e Mutex garante que só uma altera por vez. A ordem em que as threads rodam não é garantida, e o Rust não elimina todo problema de concorrência, como impasses (deadlocks). Ele impede, em compilação, as condições de corrida em dados.",
-        "en": "For several threads to touch the same data: Arc shares ownership between threads safely and Mutex ensures only one changes it at a time. The order threads run in is not guaranteed, and Rust does not remove every concurrency problem, such as deadlocks. It prevents data races at compile time."
+        "pt": "Para várias threads mexerem no mesmo dado: Arc divide a posse entre threads com segurança e Mutex garante que só uma altera por vez. A ordem em que as threads rodam não é garantida, e o Rust não elimina todo problema de concorrência, como impasses (deadlocks). Ele impede, em compilação, as corridas de dados (data races). Uma condição de corrida na lógica, em que o resultado depende de quem chega primeiro, ainda pode acontecer.",
+        "en": "For several threads to touch the same data: Arc shares ownership between threads safely and Mutex ensures only one changes it at a time. The order threads run in is not guaranteed, and Rust does not remove every concurrency problem, such as deadlocks. It prevents data races at compile time. A race condition in the logic, where the result depends on who gets there first, can still happen."
        },
        "codigo": "use std::sync::{Arc, Mutex};\nuse std::thread;\n\nfn main() {\n    let contador = Arc::new(Mutex::new(0));\n    let mut tarefas = Vec::new();\n    for _ in 0..3 {\n        let contador = Arc::clone(&contador);\n        tarefas.push(thread::spawn(move || {\n            *contador.lock().unwrap() += 1;\n        }));\n    }\n    for t in tarefas {\n        t.join().unwrap();\n    }\n    println!(\"Total: {}\", *contador.lock().unwrap());\n}",
        "saida": "Total: 3"
@@ -5995,8 +5995,8 @@ window.HERMIT_DADOS = {
        }
       ],
       "explicacao": {
-       "pt": "A thread pode durar mais que main, então não pode só emprestar nome. O diagnóstico E0373 sugere exatamente: use move.",
-       "en": "The thread may last longer than main, so it cannot just borrow nome. Diagnostic E0373 suggests exactly that: use move."
+       "pt": "O compilador não tem como saber se a thread termina antes da função que a criou, então ela não pode só emprestar nome. O diagnóstico E0373 sugere exatamente: use move.",
+       "en": "The compiler cannot know whether the thread ends before the function that created it, so it cannot just borrow nome. Diagnostic E0373 suggests exactly that: use move."
       },
       "codigo": "use std::thread;\n\nfn main() {\n    let nome = String::from(\"setor B\");\n    let h = thread::spawn(|| {\n        println!(\"trabalhando no {nome}\");\n    });\n    h.join().unwrap();\n}",
       "resultado": {
@@ -6177,8 +6177,8 @@ window.HERMIT_DADOS = {
         "en": "Yes: the thread is written inside main, so it can see every one of its variables."
        },
        {
-        "pt": "Não: a thread pode viver mais que main, então precisa levar lote com move.",
-        "en": "No: the thread may outlive main, so it must take lote with move.",
+        "pt": "Não: nada garante que a thread termine antes de main, então leve lote com move.",
+        "en": "No: nothing guarantees the thread ends before main, so take lote with move.",
         "certa": true
        }
       ],

@@ -38,8 +38,8 @@
         },
         {
           "texto": {
-            "pt": "Para várias threads mexerem no mesmo dado: Arc divide a posse entre threads com segurança e Mutex garante que só uma altera por vez. A ordem em que as threads rodam não é garantida, e o Rust não elimina todo problema de concorrência, como impasses (deadlocks). Ele impede, em compilação, as condições de corrida em dados.",
-            "en": "For several threads to touch the same data: Arc shares ownership between threads safely and Mutex ensures only one changes it at a time. The order threads run in is not guaranteed, and Rust does not remove every concurrency problem, such as deadlocks. It prevents data races at compile time."
+            "pt": "Para várias threads mexerem no mesmo dado: Arc divide a posse entre threads com segurança e Mutex garante que só uma altera por vez. A ordem em que as threads rodam não é garantida, e o Rust não elimina todo problema de concorrência, como impasses (deadlocks). Ele impede, em compilação, as corridas de dados (data races). Uma condição de corrida na lógica, em que o resultado depende de quem chega primeiro, ainda pode acontecer.",
+            "en": "For several threads to touch the same data: Arc shares ownership between threads safely and Mutex ensures only one changes it at a time. The order threads run in is not guaranteed, and Rust does not remove every concurrency problem, such as deadlocks. It prevents data races at compile time. A race condition in the logic, where the result depends on who gets there first, can still happen."
           },
           "arquivo": "ex3.rs"
         }
@@ -121,8 +121,8 @@
           }
         ],
         "explicacao": {
-          "pt": "A thread pode durar mais que main, então não pode só emprestar nome. O diagnóstico E0373 sugere exatamente: use move.",
-          "en": "The thread may last longer than main, so it cannot just borrow nome. Diagnostic E0373 suggests exactly that: use move."
+          "pt": "O compilador não tem como saber se a thread termina antes da função que a criou, então ela não pode só emprestar nome. O diagnóstico E0373 sugere exatamente: use move.",
+          "en": "The compiler cannot know whether the thread ends before the function that created it, so it cannot just borrow nome. Diagnostic E0373 suggests exactly that: use move."
         }
       }
     },
@@ -282,8 +282,8 @@
             "en": "Yes: the thread is written inside main, so it can see every one of its variables."
           },
           {
-            "pt": "Não: a thread pode viver mais que main, então precisa levar lote com move.",
-            "en": "No: the thread may outlive main, so it must take lote with move.",
+            "pt": "Não: nada garante que a thread termine antes de main, então leve lote com move.",
+            "en": "No: nothing guarantees the thread ends before main, so take lote with move.",
             "certa": true
           }
         ],
