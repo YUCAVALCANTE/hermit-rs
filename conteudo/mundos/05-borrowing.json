@@ -59,8 +59,8 @@
         "esperado": "compilacao",
         "opcoes": [
           {
-            "pt": "Sim, mostra 20.",
-            "en": "Yes, it shows 20."
+            "pt": "Sim, mostra 20: a e b apontam para o mesmo número, e o Rust sempre lê o valor mais novo.",
+            "en": "Yes, it shows 20: a and b point to the same number, and Rust always reads the newest value."
           },
           {
             "pt": "Não: a ainda vai ser lido no println enquanto b pega o empréstimo exclusivo.",
@@ -270,8 +270,8 @@
         },
         "opcoes": [
           {
-            "pt": "Funciona: contar só olhou o inventário.",
-            "en": "It works: contar only looked at the inventory."
+            "pt": "Funciona: contar só olhou o inventário para saber o tamanho, e uma leitura nunca muda quem é o dono do Vec.",
+            "en": "It works: contar only looked at the inventory to get its size, and reading never changes who owns the Vec."
           },
           {
             "pt": "Erro: contar recebeu o Vec por valor, então o inventário foi movido para lá e não pode mais ser usado.",
@@ -328,8 +328,8 @@
         "esperado": "saida",
         "opcoes": [
           {
-            "pt": "Não: primeiro empresta o inventário até o fim do bloco.",
-            "en": "No: primeiro borrows the inventory until the end of the block."
+            "pt": "Não: primeiro empresta o inventário até o fim do bloco, mesmo sem ser usado de novo.",
+            "en": "No: primeiro borrows the inventory until the end of the block, even if it is not used again."
           },
           {
             "pt": "Sim: o empréstimo de primeiro termina no último uso, no println, antes do push.",
@@ -384,8 +384,8 @@
         },
         "opcoes": [
           {
-            "pt": "Porque o vetor não tem mut.",
-            "en": "Because the vector has no mut."
+            "pt": "Porque o vetor foi criado sem mut, e sem essa palavra nenhum método consegue acrescentar itens a ele depois.",
+            "en": "Because the vector was created without mut, and without that keyword no method can add items to it later on."
           },
           {
             "pt": "Porque primeiro ainda empresta o inventário (e vai ser usado depois) quando o push pede acesso exclusivo.",
@@ -434,8 +434,8 @@
         "esperado": "compilacao",
         "opcoes": [
           {
-            "pt": "Sim, cada um soma 1.",
-            "en": "Yes, each adds 1."
+            "pt": "Sim: cada um soma 1, um depois do outro, e o valor final sai certo.",
+            "en": "Yes: each one adds 1, one after the other, and the final value is right."
           },
           {
             "pt": "Não: só pode existir um empréstimo exclusivo ativo por vez.",
@@ -637,8 +637,8 @@
             "en": "Yes, and it shows 13."
           },
           {
-            "pt": "Sim, e mostra 10.",
-            "en": "Yes, and it shows 10."
+            "pt": "Sim, e mostra 10: a referência guarda o valor que a leitura tinha antes de ser calibrada.",
+            "en": "Yes, and it shows 10: the reference keeps the value the reading had before being calibrated."
           },
           {
             "pt": "Não: não dá para emprestar como mutável enquanto a leitura ainda está emprestada.",

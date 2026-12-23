@@ -404,8 +404,8 @@
         "esperado": "compilacao",
         "opcoes": [
           {
-            "pt": "Sim.",
-            "en": "Yes."
+            "pt": "Sim: em main, o ? só encerra o programa mais cedo, sem mostrar nada.",
+            "en": "Yes: in main, ? just ends the program earlier, without showing anything."
           },
           {
             "pt": "Não: ? só funciona em funções que devolvem Result (ou Option).",
@@ -430,8 +430,8 @@
             "certa": true
           },
           {
-            "pt": "Nada, compila.",
-            "en": "Nothing, it compiles."
+            "pt": "Nada: compila, e o número é multiplicado dentro do Result.",
+            "en": "Nothing: it compiles, and the number is multiplied inside the Result."
           }
         ],
         "explicacao": {
@@ -601,8 +601,8 @@
         },
         "opcoes": [
           {
-            "pt": "Nada muda.",
-            "en": "Nothing changes."
+            "pt": "Nada muda: as duas formas só leem a lista, e quem chamou continua podendo usá-la normalmente.",
+            "en": "Nothing changes: both forms only read the list, and the caller can keep using it as usual."
           },
           {
             "pt": "A lista seria movida para dentro de total e não daria para usá-la depois da chamada.",

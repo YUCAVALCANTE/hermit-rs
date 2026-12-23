@@ -53,8 +53,8 @@
         "esperado": "compilacao",
         "opcoes": [
           {
-            "pt": "Sim, mostra nada para Amarelo.",
-            "en": "Yes, it shows nothing for Amarelo."
+            "pt": "Sim: para Amarelo, o match não faz nada e segue.",
+            "en": "Yes: for Amarelo, the match does nothing and moves on."
           },
           {
             "pt": "Não: o match não trata Sinal::Amarelo.",
@@ -316,8 +316,8 @@
         },
         "opcoes": [
           {
-            "pt": "Compila; Falha devolve 0.",
-            "en": "It compiles; Falha returns 0."
+            "pt": "Compila: quando não há braço para um caso, o match devolve 0.",
+            "en": "It compiles: when a case has no arm, the match returns 0."
           },
           {
             "pt": "Erro: o match não cobre Estado::Falha.",
@@ -397,8 +397,8 @@
         "esperado": "compilacao",
         "opcoes": [
           {
-            "pt": "Sim.",
-            "en": "Yes."
+            "pt": "Sim: quem precisa de mut é o método, e ele já pede &mut self na assinatura.",
+            "en": "Yes: the method is what needs mut, and it already asks for &mut self in its signature."
           },
           {
             "pt": "Não: para emprestar com &mut, a variável precisa ser mutável.",
@@ -418,8 +418,8 @@
         },
         "opcoes": [
           {
-            "pt": "Porque Vec não tem push.",
-            "en": "Because Vec has no push."
+            "pt": "Porque Vec não tem push: para acrescentar um item, é preciso criar outro vetor com tudo dentro.",
+            "en": "Because Vec has no push: to add an item, you need to create another vector with everything in it."
           },
           {
             "pt": "Porque &self é um empréstimo de leitura: o método não pode alterar o inventário.",

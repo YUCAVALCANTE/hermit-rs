@@ -52,8 +52,8 @@
         "esperado": "compilacao",
         "opcoes": [
           {
-            "pt": "Sim, mostra 80.",
-            "en": "Yes, it shows 80."
+            "pt": "Sim, mostra 80: quem importa um módulo vê tudo.",
+            "en": "Yes, it shows 80: importing a module reveals everything."
           },
           {
             "pt": "Não: nivel é privado do módulo energia.",
@@ -282,8 +282,8 @@
         "esperado": "compilacao",
         "opcoes": [
           {
-            "pt": "Sim, a struct é pública.",
-            "en": "Yes, the struct is public."
+            "pt": "Sim: se a struct é pública, os campos dela também são.",
+            "en": "Yes: if the struct is public, its fields are public too."
           },
           {
             "pt": "Não: cada campo tem sua própria visibilidade.",
@@ -414,8 +414,8 @@
             "certa": true
           },
           {
-            "pt": "Que HashMap precisa de mut.",
-            "en": "That HashMap needs mut."
+            "pt": "Que HashMap precisa de mut, porque um mapa vazio sempre vai receber itens.",
+            "en": "That HashMap needs mut, because an empty map is always going to receive items."
           }
         ],
         "explicacao": {
@@ -498,8 +498,8 @@
         "esperado": "compilacao",
         "opcoes": [
           {
-            "pt": "Mostra 7.",
-            "en": "Shows 7."
+            "pt": "Mostra 7, porque main enxerga todas as funções do arquivo.",
+            "en": "Shows 7, because main can see every function in the file."
           },
           {
             "pt": "Não compila: segredo é privada ao módulo.",

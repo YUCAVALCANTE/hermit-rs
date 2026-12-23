@@ -232,8 +232,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "Compila e devolve 100.",
-        "en": "It compiles and returns 100."
+        "pt": "Compila e devolve 100, porque o último valor atribuído é o que vale.",
+        "en": "It compiles and returns 100, because the last assigned value is the one that counts."
        },
        {
         "pt": "Erro: energia recebe um novo valor, mas não foi criada com mut.",
@@ -292,8 +292,8 @@ window.HERMIT_DADOS = {
         "certa": true
        },
        {
-        "pt": "Não. temperatura é imutável, então falta mut.",
-        "en": "No. temperatura is immutable, so mut is missing."
+        "pt": "Não. temperatura é imutável, então falta mut antes do nome para poder usar let outra vez na mesma função.",
+        "en": "No. temperatura is immutable, so mut is missing before the name to be able to use let again in the same function."
        }
       ],
       "explicacao": {
@@ -353,8 +353,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "O Rust arredonda para 12 e segue.",
-        "en": "Rust rounds it to 12 and moves on."
+        "pt": "O Rust arredonda para 12, mostra um aviso e segue em frente.",
+        "en": "Rust rounds it down to 12, shows a warning and simply moves on."
        },
        {
         "pt": "Erro de tipos: 12.5 é decimal e u32 só guarda inteiros.",
@@ -408,8 +408,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Sim, dá 9.5.",
-        "en": "Yes, it gives 9.5."
+        "pt": "Sim: o Rust converte o u32 para f64 sozinho, porque f64 guarda mais, e a conta dá 9.5 no fim.",
+        "en": "Yes: Rust converts the u32 to f64 on its own, because f64 can hold more, and the result is 9.5 in the end."
        },
        {
         "pt": "Não: o Rust não mistura tipos numéricos diferentes numa conta sem conversão explícita.",
@@ -494,8 +494,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "Nada.",
-        "en": "Nothing."
+        "pt": "Nada: o ponto e vírgula é só estilo, e a última linha de uma função é sempre devolvida para quem chamou.",
+        "en": "Nothing: the semicolon is just style, and the last line of a function is always returned to whoever called the function, with or without it."
        },
        {
         "pt": "A soma viraria uma instrução e a função não devolveria mais o valor: o compilador reclamaria do tipo.",
@@ -1116,8 +1116,8 @@ window.HERMIT_DADOS = {
         "certa": true
        },
        {
-        "pt": "Porque falta a palavra return.",
-        "en": "Because the return keyword is missing."
+        "pt": "Porque falta a palavra return: em Rust, toda função que promete um valor precisa escrevê-la na última linha.",
+        "en": "Because the return keyword is missing: in Rust, every function that promises a value must write it on the last line."
        }
       ],
       "explicacao": {
@@ -1171,8 +1171,8 @@ window.HERMIT_DADOS = {
         "certa": true
        },
        {
-        "pt": "Não: o ponto e vírgula estraga o retorno.",
-        "en": "No: the semicolon breaks the return."
+        "pt": "Não: o ponto e vírgula transforma o return numa instrução sem valor.",
+        "en": "No: the semicolon turns the return into a statement without any value."
        }
       ],
       "explicacao": {
@@ -1237,8 +1237,8 @@ window.HERMIT_DADOS = {
         "certa": true
        },
        {
-        "pt": "Que ajuste precisa de mut.",
-        "en": "That ajuste needs mut."
+        "pt": "Que ajuste precisa de mut para ser usado de novo fora do bloco.",
+        "en": "That ajuste needs mut in order to be used again outside the block."
        },
        {
         "pt": "Nada, compila e dá 15.",
@@ -1354,8 +1354,8 @@ window.HERMIT_DADOS = {
         "certa": true
        },
        {
-        "pt": "Não compila.",
-        "en": "It does not compile."
+        "pt": "Não compila: não pode haver dois assert_eq! na mesma função main.",
+        "en": "It does not compile: you cannot have two assert_eq! in the same main function."
        }
       ],
       "explicacao": {
@@ -1521,8 +1521,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Sim, mostra ROT-2.",
-        "en": "Yes, it shows ROT-2."
+        "pt": "Sim, mostra ROT-2: as duas variáveis apontam para o mesmo texto.",
+        "en": "Yes, it shows ROT-2: both variables point to the very same text."
        },
        {
         "pt": "Não: peca foi movida para outra e não pode mais ser usada.",
@@ -1751,8 +1751,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "Funciona: a função só olhou a peça.",
-        "en": "It works: the function only looked at the part."
+        "pt": "Funciona: a função só olhou a peça, e a variável continua valendo até o fim do main, como sempre.",
+        "en": "It works: the function only looked at the part, and the variable stays valid until the end of main, as always."
        },
        {
         "pt": "Erro: a engrenagem foi movida para instalar, e a variável antiga não pode mais ser usada.",
@@ -1810,8 +1810,8 @@ window.HERMIT_DADOS = {
       "esperado": "saida",
       "opcoes": [
        {
-        "pt": "Não: lote foi movido para registrar.",
-        "en": "No: lote was moved into registrar."
+        "pt": "Não: lote foi movido para registrar, como acontece com toda variável passada.",
+        "en": "No: lote was moved into registrar, as happens with every variable you pass."
        },
        {
         "pt": "Sim: u32 é Copy, então registrar recebe uma cópia e lote continua válido.",
@@ -1939,8 +1939,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Sim, qualquer struct pode ser Copy.",
-        "en": "Yes, any struct can be Copy."
+        "pt": "Sim: qualquer struct pode ser Copy, basta escrever o derive em cima dela e o Rust copia os campos.",
+        "en": "Yes: any struct can be Copy, just write the derive above it and Rust will copy all of the fields."
        },
        {
         "pt": "Não: String é dona de memória e não é Copy, então Etiqueta também não pode ser. Clone, sim.",
@@ -2005,8 +2005,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "Nada, devolve as duas etiquetas.",
-        "en": "Nothing, it returns both labels."
+        "pt": "Nada: devolve as duas etiquetas, porque atribuir a outra variável faz uma cópia.",
+        "en": "Nothing: it returns both labels, because assigning to another variable makes a copy."
        },
        {
         "pt": "Erro: original foi movida para copia e não pode ser usada de novo.",
@@ -2163,8 +2163,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Mostra \"2 2\" e a lista.",
-        "en": "Shows \"2 2\" and the list."
+        "pt": "Mostra \"2 2\" e depois a lista, porque a função só leu os itens.",
+        "en": "Shows \"2 2\" and then the list, because the function only read the items."
        },
        {
         "pt": "Não compila: caixas foi movida para dentro da função.",
@@ -2253,8 +2253,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Sim, mostra 20.",
-        "en": "Yes, it shows 20."
+        "pt": "Sim, mostra 20: a e b apontam para o mesmo número, e o Rust sempre lê o valor mais novo.",
+        "en": "Yes, it shows 20: a and b point to the same number, and Rust always reads the newest value."
        },
        {
         "pt": "Não: a ainda vai ser lido no println enquanto b pega o empréstimo exclusivo.",
@@ -2494,8 +2494,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "Funciona: contar só olhou o inventário.",
-        "en": "It works: contar only looked at the inventory."
+        "pt": "Funciona: contar só olhou o inventário para saber o tamanho, e uma leitura nunca muda quem é o dono do Vec.",
+        "en": "It works: contar only looked at the inventory to get its size, and reading never changes who owns the Vec."
        },
        {
         "pt": "Erro: contar recebeu o Vec por valor, então o inventário foi movido para lá e não pode mais ser usado.",
@@ -2557,8 +2557,8 @@ window.HERMIT_DADOS = {
       "esperado": "saida",
       "opcoes": [
        {
-        "pt": "Não: primeiro empresta o inventário até o fim do bloco.",
-        "en": "No: primeiro borrows the inventory until the end of the block."
+        "pt": "Não: primeiro empresta o inventário até o fim do bloco, mesmo sem ser usado de novo.",
+        "en": "No: primeiro borrows the inventory until the end of the block, even if it is not used again."
        },
        {
         "pt": "Sim: o empréstimo de primeiro termina no último uso, no println, antes do push.",
@@ -2623,8 +2623,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "Porque o vetor não tem mut.",
-        "en": "Because the vector has no mut."
+        "pt": "Porque o vetor foi criado sem mut, e sem essa palavra nenhum método consegue acrescentar itens a ele depois.",
+        "en": "Because the vector was created without mut, and without that keyword no method can add items to it later on."
        },
        {
         "pt": "Porque primeiro ainda empresta o inventário (e vai ser usado depois) quando o push pede acesso exclusivo.",
@@ -2678,8 +2678,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Sim, cada um soma 1.",
-        "en": "Yes, each adds 1."
+        "pt": "Sim: cada um soma 1, um depois do outro, e o valor final sai certo.",
+        "en": "Yes: each one adds 1, one after the other, and the final value is right."
        },
        {
         "pt": "Não: só pode existir um empréstimo exclusivo ativo por vez.",
@@ -2906,8 +2906,8 @@ window.HERMIT_DADOS = {
         "en": "Yes, and it shows 13."
        },
        {
-        "pt": "Sim, e mostra 10.",
-        "en": "Yes, and it shows 10."
+        "pt": "Sim, e mostra 10: a referência guarda o valor que a leitura tinha antes de ser calibrada.",
+        "en": "Yes, and it shows 10: the reference keeps the value the reading had before being calibrated."
        },
        {
         "pt": "Não: não dá para emprestar como mutável enquanto a leitura ainda está emprestada.",
@@ -2988,8 +2988,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Sim, mostra ENG-7.",
-        "en": "Yes, it shows ENG-7."
+        "pt": "Sim, mostra ENG-7: a leitura guarda uma cópia do texto, então o fim do bloco não atrapalha em nada.",
+        "en": "Yes, it shows ENG-7: leitura keeps a copy of the text, so the end of the block does not get in the way at all."
        },
        {
         "pt": "Não: registro é descartado no fim do bloco, mas leitura ainda seria usada depois.",
@@ -3250,8 +3250,8 @@ window.HERMIT_DADOS = {
         "certa": true
        },
        {
-        "pt": "Não: toda função que devolve & precisa de 'a.",
-        "en": "No: every function returning & needs 'a."
+        "pt": "Não: toda função que devolve uma referência precisa de 'a escrito na assinatura.",
+        "en": "No: every function that returns a reference needs 'a written in its signature."
        }
       ],
       "explicacao": {
@@ -3280,8 +3280,8 @@ window.HERMIT_DADOS = {
         "certa": true
        },
        {
-        "pt": "Porque falta mut.",
-        "en": "Because mut is missing."
+        "pt": "Porque falta mut em texto: sem ele, a função não pode devolver uma referência.",
+        "en": "Because texto is missing mut: without it, the function cannot return any reference to it."
        }
       ],
       "explicacao": {
@@ -3366,8 +3366,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Sim: a anotação faz y viver mais.",
-        "en": "Yes: the annotation makes y live longer."
+        "pt": "Sim: a anotação faz y viver tanto quanto resultado, até o fim do main.",
+        "en": "Yes: the annotation makes y live as long as resultado, until the end of main."
        },
        {
         "pt": "Não: o resultado pode vir de y, e y não vive o bastante.",
@@ -3392,8 +3392,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "Que as entradas sejam String.",
-        "en": "That the inputs be String."
+        "pt": "Que as duas entradas sejam String, porque só texto com dono pode ser devolvido.",
+        "en": "That both inputs be String, because only owned text can be returned from a function."
        },
        {
         "pt": "Que você diga de qual entrada a referência devolvida depende.",
@@ -3492,8 +3492,8 @@ window.HERMIT_DADOS = {
         "certa": true
        },
        {
-        "pt": "Não: a referência foi criada dentro de um bloco.",
-        "en": "No: the reference was created inside a block."
+        "pt": "Não: a referência foi criada dentro de um bloco, então termina junto com ele.",
+        "en": "No: the reference was created inside a block, so it ends together with that block."
        }
       ],
       "explicacao": {
@@ -3571,8 +3571,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Sim, mostra nada para Amarelo.",
-        "en": "Yes, it shows nothing for Amarelo."
+        "pt": "Sim: para Amarelo, o match não faz nada e segue.",
+        "en": "Yes: for Amarelo, the match does nothing and moves on."
        },
        {
         "pt": "Não: o match não trata Sinal::Amarelo.",
@@ -3867,8 +3867,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "Compila; Falha devolve 0.",
-        "en": "It compiles; Falha returns 0."
+        "pt": "Compila: quando não há braço para um caso, o match devolve 0.",
+        "en": "It compiles: when a case has no arm, the match returns 0."
        },
        {
         "pt": "Erro: o match não cobre Estado::Falha.",
@@ -3958,8 +3958,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Sim.",
-        "en": "Yes."
+        "pt": "Sim: quem precisa de mut é o método, e ele já pede &mut self na assinatura.",
+        "en": "Yes: the method is what needs mut, and it already asks for &mut self in its signature."
        },
        {
         "pt": "Não: para emprestar com &mut, a variável precisa ser mutável.",
@@ -3984,8 +3984,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "Porque Vec não tem push.",
-        "en": "Because Vec has no push."
+        "pt": "Porque Vec não tem push: para acrescentar um item, é preciso criar outro vetor com tudo dentro.",
+        "en": "Because Vec has no push: to add an item, you need to create another vector with everything in it."
        },
        {
         "pt": "Porque &self é um empréstimo de leitura: o método não pode alterar o inventário.",
@@ -4558,8 +4558,8 @@ window.HERMIT_DADOS = {
         "certa": true
        },
        {
-        "pt": "Não: falta implementar descrever.",
-        "en": "No: descrever is not implemented."
+        "pt": "Não: quem implementa uma trait precisa escrever todos os métodos dela.",
+        "en": "No: whoever implements a trait must write every single one of its methods."
        }
       ],
       "explicacao": {
@@ -4584,8 +4584,8 @@ window.HERMIT_DADOS = {
         "certa": true
        },
        {
-        "pt": "Porque pressao é f64.",
-        "en": "Because pressao is f64."
+        "pt": "Porque pressao é f64 e a função só aceita números inteiros.",
+        "en": "Because pressao is f64 and the function only accepts whole numbers."
        }
       ],
       "explicacao": {
@@ -4678,8 +4678,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Sim.",
-        "en": "Yes."
+        "pt": "Sim: todo tipo em Rust já sabe se mostrar com {}, então T não precisa de nenhum limite.",
+        "en": "Yes: every type in Rust already knows how to print itself with {}, so T needs no bound."
        },
        {
         "pt": "Não: T precisaria de std::fmt::Display para ser impresso com {}.",
@@ -4704,8 +4704,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "Nada, compila.",
-        "en": "Nothing, it compiles."
+        "pt": "Nada: compila, porque todo tipo em Rust já pode ser comparado com > e com <.",
+        "en": "Nothing: it compiles, because every type in Rust can already be compared with > and <."
        },
        {
         "pt": "Que T pode ser um tipo que não sabe se comparar; é preciso um limite.",
@@ -5410,8 +5410,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Sim.",
-        "en": "Yes."
+        "pt": "Sim: em main, o ? só encerra o programa mais cedo, sem mostrar nada.",
+        "en": "Yes: in main, ? just ends the program earlier, without showing anything."
        },
        {
         "pt": "Não: ? só funciona em funções que devolvem Result (ou Option).",
@@ -5441,8 +5441,8 @@ window.HERMIT_DADOS = {
         "certa": true
        },
        {
-        "pt": "Nada, compila.",
-        "en": "Nothing, it compiles."
+        "pt": "Nada: compila, e o número é multiplicado dentro do Result.",
+        "en": "Nothing: it compiles, and the number is multiplied inside the Result."
        }
       ],
       "explicacao": {
@@ -5627,8 +5627,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "Nada muda.",
-        "en": "Nothing changes."
+        "pt": "Nada muda: as duas formas só leem a lista, e quem chamou continua podendo usá-la normalmente.",
+        "en": "Nothing changes: both forms only read the list, and the caller can keep using it as usual."
        },
        {
         "pt": "A lista seria movida para dentro de total e não daria para usá-la depois da chamada.",
@@ -5923,8 +5923,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "Sim, a primeira criada imprime primeiro.",
-        "en": "Yes, the first one created prints first."
+        "pt": "Sim, a primeira criada sempre imprime primeiro.",
+        "en": "Yes, the first one created always prints first of all."
        },
        {
         "pt": "Não: o sistema decide quando cada thread roda.",
@@ -6173,8 +6173,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Sim.",
-        "en": "Yes."
+        "pt": "Sim: a thread está escrita dentro de main, então enxerga todas as variáveis dele.",
+        "en": "Yes: the thread is written inside main, so it can see every one of its variables."
        },
        {
         "pt": "Não: a thread pode viver mais que main, então precisa levar lote com move.",
@@ -6199,8 +6199,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "Nada, as duas usam o mesmo tx.",
-        "en": "Nothing, both use the same tx."
+        "pt": "Nada, as duas threads podem usar o mesmo tx.",
+        "en": "Nothing, both of the threads can use the same tx."
        },
        {
         "pt": "Que tx já foi movido para a primeira thread.",
@@ -6299,8 +6299,8 @@ window.HERMIT_DADOS = {
         "certa": true
        },
        {
-        "pt": "Não: Rc nunca compila.",
-        "en": "No: Rc never compiles."
+        "pt": "Não: Rc só compila quando o programa tem mais de uma thread rodando.",
+        "en": "No: Rc only compiles when the program has more than one thread running."
        }
       ],
       "explicacao": {
@@ -6320,8 +6320,8 @@ window.HERMIT_DADOS = {
       },
       "opcoes": [
        {
-        "pt": "Porque Mutex não funciona com números.",
-        "en": "Because Mutex does not work with numbers."
+        "pt": "Porque Mutex não funciona com números, só com texto e listas.",
+        "en": "Because Mutex does not work with numbers, only with text and lists."
        },
        {
         "pt": "Porque Rc não pode ser enviado entre threads com segurança.",
@@ -6505,8 +6505,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Sim, mostra 80.",
-        "en": "Yes, it shows 80."
+        "pt": "Sim, mostra 80: quem importa um módulo vê tudo.",
+        "en": "Yes, it shows 80: importing a module reveals everything."
        },
        {
         "pt": "Não: nivel é privado do módulo energia.",
@@ -6765,8 +6765,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Sim, a struct é pública.",
-        "en": "Yes, the struct is public."
+        "pt": "Sim: se a struct é pública, os campos dela também são.",
+        "en": "Yes: if the struct is public, its fields are public too."
        },
        {
         "pt": "Não: cada campo tem sua própria visibilidade.",
@@ -6917,8 +6917,8 @@ window.HERMIT_DADOS = {
         "certa": true
        },
        {
-        "pt": "Que HashMap precisa de mut.",
-        "en": "That HashMap needs mut."
+        "pt": "Que HashMap precisa de mut, porque um mapa vazio sempre vai receber itens.",
+        "en": "That HashMap needs mut, because an empty map is always going to receive items."
        }
       ],
       "explicacao": {
@@ -7011,8 +7011,8 @@ window.HERMIT_DADOS = {
       "esperado": "compilacao",
       "opcoes": [
        {
-        "pt": "Mostra 7.",
-        "en": "Shows 7."
+        "pt": "Mostra 7, porque main enxerga todas as funções do arquivo.",
+        "en": "Shows 7, because main can see every function in the file."
        },
        {
         "pt": "Não compila: segredo é privada ao módulo.",

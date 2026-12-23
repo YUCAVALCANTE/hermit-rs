@@ -52,8 +52,8 @@
         "esperado": "compilacao",
         "opcoes": [
           {
-            "pt": "Sim, mostra ENG-7.",
-            "en": "Yes, it shows ENG-7."
+            "pt": "Sim, mostra ENG-7: a leitura guarda uma cópia do texto, então o fim do bloco não atrapalha em nada.",
+            "en": "Yes, it shows ENG-7: leitura keeps a copy of the text, so the end of the block does not get in the way at all."
           },
           {
             "pt": "Não: registro é descartado no fim do bloco, mas leitura ainda seria usada depois.",
@@ -286,8 +286,8 @@
             "certa": true
           },
           {
-            "pt": "Não: toda função que devolve & precisa de 'a.",
-            "en": "No: every function returning & needs 'a."
+            "pt": "Não: toda função que devolve uma referência precisa de 'a escrito na assinatura.",
+            "en": "No: every function that returns a reference needs 'a written in its signature."
           }
         ],
         "explicacao": {
@@ -311,8 +311,8 @@
             "certa": true
           },
           {
-            "pt": "Porque falta mut.",
-            "en": "Because mut is missing."
+            "pt": "Porque falta mut em texto: sem ele, a função não pode devolver uma referência.",
+            "en": "Because texto is missing mut: without it, the function cannot return any reference to it."
           }
         ],
         "explicacao": {
@@ -387,8 +387,8 @@
         "esperado": "compilacao",
         "opcoes": [
           {
-            "pt": "Sim: a anotação faz y viver mais.",
-            "en": "Yes: the annotation makes y live longer."
+            "pt": "Sim: a anotação faz y viver tanto quanto resultado, até o fim do main.",
+            "en": "Yes: the annotation makes y live as long as resultado, until the end of main."
           },
           {
             "pt": "Não: o resultado pode vir de y, e y não vive o bastante.",
@@ -408,8 +408,8 @@
         },
         "opcoes": [
           {
-            "pt": "Que as entradas sejam String.",
-            "en": "That the inputs be String."
+            "pt": "Que as duas entradas sejam String, porque só texto com dono pode ser devolvido.",
+            "en": "That both inputs be String, because only owned text can be returned from a function."
           },
           {
             "pt": "Que você diga de qual entrada a referência devolvida depende.",
@@ -498,8 +498,8 @@
             "certa": true
           },
           {
-            "pt": "Não: a referência foi criada dentro de um bloco.",
-            "en": "No: the reference was created inside a block."
+            "pt": "Não: a referência foi criada dentro de um bloco, então termina junto com ele.",
+            "en": "No: the reference was created inside a block, so it ends together with that block."
           }
         ],
         "explicacao": {

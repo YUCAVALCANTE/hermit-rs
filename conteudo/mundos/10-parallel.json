@@ -51,8 +51,8 @@
         },
         "opcoes": [
           {
-            "pt": "Sim, a primeira criada imprime primeiro.",
-            "en": "Yes, the first one created prints first."
+            "pt": "Sim, a primeira criada sempre imprime primeiro.",
+            "en": "Yes, the first one created always prints first of all."
           },
           {
             "pt": "Não: o sistema decide quando cada thread roda.",
@@ -278,8 +278,8 @@
         "esperado": "compilacao",
         "opcoes": [
           {
-            "pt": "Sim.",
-            "en": "Yes."
+            "pt": "Sim: a thread está escrita dentro de main, então enxerga todas as variáveis dele.",
+            "en": "Yes: the thread is written inside main, so it can see every one of its variables."
           },
           {
             "pt": "Não: a thread pode viver mais que main, então precisa levar lote com move.",
@@ -299,8 +299,8 @@
         },
         "opcoes": [
           {
-            "pt": "Nada, as duas usam o mesmo tx.",
-            "en": "Nothing, both use the same tx."
+            "pt": "Nada, as duas threads podem usar o mesmo tx.",
+            "en": "Nothing, both of the threads can use the same tx."
           },
           {
             "pt": "Que tx já foi movido para a primeira thread.",
@@ -389,8 +389,8 @@
             "certa": true
           },
           {
-            "pt": "Não: Rc nunca compila.",
-            "en": "No: Rc never compiles."
+            "pt": "Não: Rc só compila quando o programa tem mais de uma thread rodando.",
+            "en": "No: Rc only compiles when the program has more than one thread running."
           }
         ],
         "explicacao": {
@@ -405,8 +405,8 @@
         },
         "opcoes": [
           {
-            "pt": "Porque Mutex não funciona com números.",
-            "en": "Because Mutex does not work with numbers."
+            "pt": "Porque Mutex não funciona com números, só com texto e listas.",
+            "en": "Because Mutex does not work with numbers, only with text and lists."
           },
           {
             "pt": "Porque Rc não pode ser enviado entre threads com segurança.",

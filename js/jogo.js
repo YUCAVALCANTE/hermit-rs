@@ -477,6 +477,35 @@
   }
 
   // ---------- Treino de 3 minutos ----------
+  // Ordem em que as alternativas aparecem na tela.
+  // O conteúdo guarda as alternativas numa ordem fixa, e o progresso salvo usa essa posição; por isso
+  // só a exibição muda. A ordem é sorteada a cada visita e não muda enquanto a página está aberta
+  // (nem ao trocar de idioma), para a pergunta não "pular" quando a tela é redesenhada.
+  const SEMENTE = Math.floor(Math.random() * 2 ** 32);
+
+  function sorteador(semente) { // mulberry32
+    let a = semente >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) | 0;
+      let x = Math.imul(a ^ (a >>> 15), 1 | a);
+      x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+      return ((x ^ (x >>> 14)) >>> 0) / 2 ** 32;
+    };
+  }
+
+  // Devolve os índices originais na ordem de exibição: [2, 0, 1] mostra primeiro a alternativa 2.
+  function ordemNaTela(opcoes, semente = SEMENTE) {
+    let chave = semente >>> 0;
+    for (const c of JSON.stringify(opcoes)) chave = Math.imul(chave ^ c.codePointAt(0), 16777619) >>> 0;
+    const r = sorteador(chave);
+    const ordem = opcoes.map((_, i) => i);
+    for (let i = ordem.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      [ordem[i], ordem[j]] = [ordem[j], ordem[i]];
+    }
+    return ordem;
+  }
+
   let T = null;
   function novoTreino() {
     let fila = cartoesVencidos().sort((a, b) => S.revisao[a].proxima - S.revisao[b].proxima).slice(0, 5);
@@ -508,7 +537,8 @@
     const x = porId(k.split(':')[0]);
     h += '<p class="slide-cont">' + t('cartaoDe')(T.i + 1, T.fila.length) + ' · ' + esc(tr(x.titulo)) + '</p><div class="painel">' + blocoCodigo(q.codigo);
     h += '<fieldset class="opcoes"><legend>' + esc(tr(q.texto || q.pergunta)) + '</legend>';
-    q.opcoes.forEach((o, i) => {
+    ordemNaTela(q.opcoes).forEach((i) => {
+      const o = q.opcoes[i];
       let cl = '';
       if (T.confirmada && o.certa) cl = ' certa';
       else if (T.confirmada && T.escolha === i) cl = ' errada';
@@ -548,7 +578,8 @@
     const q = x.pergunta;
     h += '<p class="pequeno">' + t('diagIntro') + '</p><p class="slide-cont">' + t('cartaoDe')(DG.i + 1, DIAG.length) + ' · ' + t('setor') + ' ' + String(MUNDOS.indexOf(mundoDe(x.mundo)) + 1).padStart(2, '0') + '</p><div class="painel">' + blocoCodigo(q.codigo);
     h += '<fieldset class="opcoes"><legend>' + esc(tr(q.texto)) + '</legend>';
-    q.opcoes.forEach((o, i) => {
+    ordemNaTela(q.opcoes).forEach((i) => {
+      const o = q.opcoes[i];
       h += '<label class="opcao"><input type="radio" name="q-diag" value="' + i + '" data-acao="escolher-diag"' + (DG.escolha === i ? ' checked' : '') + '><span>' + esc(tr(o)) + '</span></label>';
     });
     h += '</fieldset><p class="aviso-escolha" id="aviso-diag" hidden>' + t('escolhaUma') + '</p><div class="linha-botoes"><button type="button" class="b-pri" data-acao="confirmar-diag">' + t('confirmar') + '</button>' +
@@ -753,7 +784,8 @@
     const confirmada = !!r.confirmada;
     let h = blocoCodigo(q.codigo);
     h += '<fieldset class="opcoes"><legend>' + esc(tr(q.texto || q.pergunta)) + '</legend>';
-    q.opcoes.forEach((o, i) => {
+    ordemNaTela(q.opcoes).forEach((i) => {
+      const o = q.opcoes[i];
       let cl = '';
       if (confirmada && o.certa) cl = ' certa';
       else if (confirmada && r.escolha === i) cl = ' errada';
@@ -830,7 +862,7 @@
         const errada = !ok && marcadas[M.ex] && marcadas[M.ex][k] === false;
         return '<select class="lacuna' + (errada ? ' errada' : '') + (ok ? ' certa' : '') + '" data-acao="lacuna" data-k="' + k + '" aria-label="' + esc(t('lacunaN')(k + 1)) + '"' +
           (errada ? ' aria-invalid="true"' : '') + (ok ? ' disabled' : '') + '><option value="">' + t('escolher') + '</option>' +
-          l.opcoes.map((o, j) => '<option value="' + j + '"' + (v === j ? ' selected' : '') + '>' + (o === '' ? t('nada') : esc(o)) + '</option>').join('') + '</select>';
+          ordemNaTela(l.opcoes).map((j) => '<option value="' + j + '"' + (v === j ? ' selected' : '') + '>' + (l.opcoes[j] === '' ? t('nada') : esc(l.opcoes[j])) + '</option>').join('') + '</select>';
       };
       const html = destacar(e.codigo).replace(/__(\d+)__/g, (m0, k) => sel(Number(k)));
       h += '<pre class="codigo com-lacunas" aria-describedby="enunciado"><code>' + html + '</code></pre>';

@@ -109,7 +109,7 @@
       "previsao": {
         "pergunta": { "pt": "O que o compilador vai dizer sobre este código?", "en": "What will the compiler say about this code?" },
         "opcoes": [
-          { "pt": "Compila e devolve 100.", "en": "It compiles and returns 100." },
+          { "pt": "Compila e devolve 100, porque o último valor atribuído é o que vale.", "en": "It compiles and returns 100, because the last assigned value is the one that counts." },
           { "pt": "Erro: energia recebe um novo valor, mas não foi criada com mut.", "en": "Error: energia gets a new value, but was not created with mut.", "certa": true },
           { "pt": "Compila, mas devolve 0.", "en": "It compiles, but returns 0." }
         ],
@@ -129,7 +129,7 @@
         "esperado": "saida",
         "opcoes": [
           { "pt": "Sim. O segundo let cria uma variável nova com o mesmo nome (sombreamento). Nada foi modificado.", "en": "Yes. The second let creates a new variable with the same name (shadowing). Nothing was mutated.", "certa": true },
-          { "pt": "Não. temperatura é imutável, então falta mut.", "en": "No. temperatura is immutable, so mut is missing." }
+          { "pt": "Não. temperatura é imutável, então falta mut antes do nome para poder usar let outra vez na mesma função.", "en": "No. temperatura is immutable, so mut is missing before the name to be able to use let again in the same function." }
         ],
         "explicacao": { "pt": "Sombreamento não é mutação: cada let cria um valor novo. Diferente de usar = numa variável que já existe.", "en": "Shadowing is not mutation: each let creates a new value. Different from using = on an existing variable." }
       }
@@ -153,7 +153,7 @@
       "previsao": {
         "pergunta": { "pt": "O que acontece com let tensao: u32 = 12.5?", "en": "What happens with let tensao: u32 = 12.5?" },
         "opcoes": [
-          { "pt": "O Rust arredonda para 12 e segue.", "en": "Rust rounds it to 12 and moves on." },
+          { "pt": "O Rust arredonda para 12, mostra um aviso e segue em frente.", "en": "Rust rounds it down to 12, shows a warning and simply moves on." },
           { "pt": "Erro de tipos: 12.5 é decimal e u32 só guarda inteiros.", "en": "Type error: 12.5 is a decimal and u32 only holds whole numbers.", "certa": true },
           { "pt": "Compila, mas trava ao rodar.", "en": "It compiles, but crashes when running." }
         ],
@@ -172,7 +172,7 @@
         "pergunta": { "pt": "E somar um u32 com um f64, compila?", "en": "What about adding a u32 to an f64, does it compile?" },
         "esperado": "compilacao",
         "opcoes": [
-          { "pt": "Sim, dá 9.5.", "en": "Yes, it gives 9.5." },
+          { "pt": "Sim: o Rust converte o u32 para f64 sozinho, porque f64 guarda mais, e a conta dá 9.5 no fim.", "en": "Yes: Rust converts the u32 to f64 on its own, because f64 can hold more, and the result is 9.5 in the end." },
           { "pt": "Não: o Rust não mistura tipos numéricos diferentes numa conta sem conversão explícita.", "en": "No: Rust does not mix different number types in arithmetic without an explicit conversion.", "certa": true }
         ],
         "explicacao": { "pt": "Seria preciso converter um dos lados, por exemplo pecas as f64 + peso. Assim fica claro onde pode haver perda de precisão.", "en": "You would need to convert one side, for example pecas as f64 + peso. That makes it clear where precision could be lost." }
@@ -205,7 +205,7 @@
       "transferencia": {
         "pergunta": { "pt": "Se a última linha fosse bateria_a + bateria_b; (com ponto e vírgula), o que mudaria?", "en": "If the last line were bateria_a + bateria_b; (with a semicolon), what would change?" },
         "opcoes": [
-          { "pt": "Nada.", "en": "Nothing." },
+          { "pt": "Nada: o ponto e vírgula é só estilo, e a última linha de uma função é sempre devolvida para quem chamou.", "en": "Nothing: the semicolon is just style, and the last line of a function is always returned to whoever called the function, with or without it." },
           { "pt": "A soma viraria uma instrução e a função não devolveria mais o valor: o compilador reclamaria do tipo.", "en": "The sum would become a statement and the function would no longer return the value: the compiler would complain about the type.", "certa": true }
         ],
         "explicacao": { "pt": "Sem ponto e vírgula, a última linha é uma expressão e vira o valor devolvido. Com ponto e vírgula, ela é só uma instrução.", "en": "Without a semicolon, the last line is an expression and becomes the returned value. With a semicolon, it is just a statement." }
