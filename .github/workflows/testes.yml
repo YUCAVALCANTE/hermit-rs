@@ -5,6 +5,7 @@ name: Testes
 # solução precisa passar) e joga o jogo no Chromium com o Playground simulado pelo rustc local.
 on:
   push:
+    branches: [main]  # nas outras branches, os testes rodam no pull request
   pull_request:
 
 permissions:
