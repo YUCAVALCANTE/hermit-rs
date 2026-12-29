@@ -41,6 +41,7 @@ jobs:
           python3 -m http.server 8765 >/dev/null 2>&1 &
           sleep 1
           node testes/e2e.js http://localhost:8765/
+          node testes/nuvem.mjs http://localhost:8765/
 
   acessibilidade:
     # Abre o jogo no navegador e roda a auditoria de acessibilidade (axe-core WCAG 2.2 AA, reflow em 320 px,

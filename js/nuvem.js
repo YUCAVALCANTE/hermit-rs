@@ -27,6 +27,8 @@
   let estado = 'carregando'; // carregando | fora | dentro | off
   let ao = { mudou() {}, progresso() { return null; }, juntar(a) { return a; }, aviso() {} };
   let envioT = null;
+  // lido: o progresso da conta já foi lido e juntado nesta sessão. Sem isso, nada é gravado por cima dele.
+  let lido = false;
 
   // Só espera o login se houver uma sessão guardada ou se a pessoa está voltando do provedor.
   function temSessao() {
@@ -84,11 +86,21 @@
     if (!ses) { usuario = null; estado = 'fora'; ao.mudou(); return; }
     usuario = ses.user;
     estado = 'dentro';
-    const { data, error } = await sb.from(NUVEM.tabela).select('dados').eq('user_id', usuario.id).maybeSingle();
-    if (error) ao.aviso('offline');
-    ao.juntar(data && data.dados);
+    lido = false;
+    const leu = await ler();
+    if (!leu && usuario) ao.aviso('offline');
     ao.mudou();
-    salvar();
+    if (leu) salvar();
+  }
+
+  // Lê a linha da pessoa e junta com o que está no aparelho. Se falhar, a próxima gravação tenta de novo.
+  async function ler() {
+    const quem = usuario.id;
+    const { data, error } = await sb.from(NUVEM.tabela).select('dados').eq('user_id', quem).maybeSingle();
+    if (error || !usuario || usuario.id !== quem) return false;
+    lido = true;
+    ao.juntar(data && data.dados);
+    return true;
   }
 
   function salvar() {
@@ -99,6 +111,7 @@
 
   async function enviar() {
     if (!sb || !usuario) return;
+    if (!lido && !await ler()) { if (usuario) ao.aviso('offline'); return; }
     const dados = ao.progresso();
     if (!dados) return;
     const { error } = await sb.from(NUVEM.tabela).upsert({ user_id: usuario.id, dados, atualizado: new Date().toISOString() });
