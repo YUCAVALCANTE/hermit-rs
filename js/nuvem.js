@@ -1,4 +1,4 @@
-// Conta opcional do Hermit.rs: o mesmo projeto Supabase do Coral.py e do Silk.web
+// Conta do Hermit.rs (a primeira missão não pede; ver a porta em jogo.js): o mesmo projeto Supabase do Coral.py e do Silk.web
 // (uma conta Code Fauna para todos os jogos). A chave abaixo é a publicável, pública
 // por projeto: quem protege os dados são as regras RLS do banco (supabase/esquema.sql).
 // Nunca coloque aqui a chave service_role.
@@ -25,10 +25,22 @@
   let usuario = null;
   let ativos = null; // provedores ligados no Supabase (null = não deu para saber)
   let estado = 'carregando'; // carregando | fora | dentro | off
-  let ao = { mudou() {}, progresso() { return null; }, juntar(a) { return a; }, aviso() {} };
+  let ao = { mudou() {}, progresso() { return null; }, juntar(a) { return a; }, aviso() {}, erro() {} };
   let envioT = null;
   // lido: o progresso da conta já foi lido e juntado nesta sessão. Sem isso, nada é gravado por cima dele.
   let lido = false;
+
+  // Se o login volta com erro, o Supabase põe error=... no endereço. Lê e limpa já ao carregar, antes de o jogo usar o # como
+  // tela. Do endereço só aproveita o código curto, nunca o texto: um link qualquer poderia trazer texto falso.
+  let erroDaVolta = (() => {
+    const busca = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1)), le = (k) => hash.get(k) || busca.get(k);
+    if (!le('error') && !le('error_code')) return null;
+    history.replaceState(null, '', location.pathname + (hash.has('error') || hash.has('error_code') ? '' : location.hash));
+    const codigo = [le('error_code'), le('error')].find((c) => /^[a-z0-9_]{1,40}$/.test(c || '')) || '';
+    return { cancelou: le('error') === 'access_denied' && !/expired|disabled|banned/.test(codigo), codigo };
+  })();
+  const voltouComCodigo = /[?&]code=/.test(location.search);
+  const sessaoGuardada = () => { try { return Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)); } catch (e) { return false; } };
 
   // Só espera o login se houver uma sessão guardada ou se a pessoa está voltando do provedor.
   function temSessao() {
@@ -64,12 +76,15 @@
         ativos = NUVEM.provedores.filter((p) => j.external && j.external[p]);
       } catch (e) { ativos = null; }
       const { data } = await sb.auth.getSession();
+      if (!data.session && voltouComCodigo && !erroDaVolta) erroDaVolta = { cancelou: false, codigo: '' };
       await entrou(data.session);
       sb.auth.onAuthStateChange((ev, ses) => {
         if (ev === 'SIGNED_OUT') { usuario = null; estado = 'fora'; ao.mudou(); }
         else if (ses && (!usuario || usuario.id !== ses.user.id)) entrou(ses);
       });
       limparUrl();
+      if (erroDaVolta && !usuario) ao.erro(erroDaVolta);
+      erroDaVolta = null;
     } catch (e) {
       sb = null; estado = 'off'; ao.mudou();
     }
@@ -118,12 +133,18 @@
     if (error) ao.aviso('offline');
   }
 
-  function entrar(p) {
-    if (!sb || NUVEM.provedores.indexOf(p) < 0) return;
-    sb.auth.signInWithOAuth({
-      provider: p,
-      options: Object.assign({ redirectTo: location.origin + location.pathname }, p === 'azure' ? { scopes: 'email' } : {})
-    });
+  // Antes de sair da página, confere se o serviço de contas responde. Devolve false se não deu para seguir.
+  async function entrar(p) {
+    if (!sb || NUVEM.provedores.indexOf(p) < 0) return false;
+    try {
+      const r = await fetch(NUVEM.url + '/auth/v1/settings', { headers: { apikey: NUVEM.chave }, credentials: 'omit', signal: AbortSignal.timeout(8000) });
+      if (!r.ok) return false;
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: p,
+        options: Object.assign({ redirectTo: location.origin + location.pathname }, p === 'azure' ? { scopes: 'email profile' } : {})
+      }) || {};
+      return !error;
+    } catch (e) { return false; }
   }
 
   async function sair() {
@@ -178,7 +199,7 @@
   }
 
   window.HermitNuvem = {
-    iniciar, entrar, sair, salvar, apagarConta, emitirCertificado, provedores, nome, contaParaExportar,
+    iniciar, entrar, sair, sessaoGuardada, salvar, apagarConta, emitirCertificado, provedores, nome, contaParaExportar,
     icone: (p) => ICONES[p] || '', nomeProvedor: (p) => NOMES[p] || p,
     get estado() { return estado; }, get logado() { return !!usuario; }, get pronto() { return !!sb; }
   };

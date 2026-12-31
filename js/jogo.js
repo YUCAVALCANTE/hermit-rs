@@ -268,7 +268,7 @@
     renderModal();
   }
   function fecharModal() {
-    if (modalAtual && modalAtual.tipo === 'bemvindo') { S.bemvindo = true; salvar(); }
+    if (modalAtual && DE_ENTRAR.includes(modalAtual.tipo)) { S.bemvindo = true; salvar(); if (!NUVEM.logado) esquecerPedida(); }
     if (modalAtual && modalAtual.extra && modalAtual.extra.cancelar) modalAtual.extra.cancelar();
     modalAtual = null;
     $('#modal-raiz').innerHTML = '';
@@ -276,25 +276,27 @@
   }
   function botoesLogin() {
     const lista = NUVEM.provedores();
-    if (!lista.length) return '<p>' + t('loginIndisponivel') + '</p>';
+    if (!lista.length) return '<p role="alert">' + t('loginIndisponivel') + '</p><div class="linha-botoes"><button type="button" class="b-pri" data-acao="conta-denovo">' + t('tentarDeNovo') + '</button></div>';
     const esperando = NUVEM.estado === 'carregando' && !NUVEM.pronto;
     return '<div class="logins">' + lista.map((p) => '<button type="button" class="b-login' + (p === 'github' ? ' gh' : '') + '" data-acao="entrar" data-v="' + p + '"' + (esperando ? ' disabled' : '') + '>' +
       NUVEM.icone(p) + '<span>' + t('entrarCom')(NUVEM.nomeProvedor(p)) + '</span></button>').join('') + '</div>';
   }
+  const DE_ENTRAR = ['bemvindo', 'convite', 'pedir', 'entrar'];
   function renderModal() {
     const raiz = $('#modal-raiz');
     if (!modalAtual) { raiz.innerHTML = ''; return; }
     const m = modalAtual;
     let h = '';
-    if (m.tipo === 'bemvindo' || m.tipo === 'convite') {
-      const titulo = m.tipo === 'bemvindo' ? t('bemVindo') : t('entrar');
-      const texto = m.tipo === 'bemvindo' ? t('bemVindoTexto') : t('convite');
+    if (DE_ENTRAR.includes(m.tipo)) {
+      const inicio = m.tipo === 'bemvindo', aviso = m.extra && m.extra.aviso;
+      const titulo = inicio ? t('bemVindo') : m.tipo === 'pedir' ? t('pedeTitulo') : aviso ? t('entrarNaoDeu') : t('entrar');
+      const texto = inicio ? t('bemVindoTexto') : m.tipo === 'pedir' ? t('pedeTexto') : m.tipo === 'convite' ? t('convite') : t('conviteCurto');
       h = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" aria-describedby="md">' +
         '<div class="topo-modal">' + A.hermit({ estado: 'falando' }) + '<h2 id="mt">' + titulo + '</h2></div>' +
-        '<p id="md">' + texto + '</p>' + botoesLogin() +
-        '<p class="ou">' + t('semContaNota') + '</p>' +
-        '<div class="linha-botoes"><button type="button" class="b-sec" data-acao="fechar-modal">' + t('jogarSemConta') + '</button></div>' +
-        '<p class="pequeno"><a href="privacidade.html">' + t('privacidade') + '</a> · <a href="termos.html">' + t('termos') + '</a></p></div>';
+        (aviso ? '<p role="alert">' + esc(aviso) + '</p>' : '') + '<p id="md">' + texto + '</p>' + botoesLogin() +
+        (inicio ? '<p class="ou">' + t('semContaNota') + '</p>' : '') +
+        '<div class="linha-botoes"><button type="button" class="b-sec" data-acao="fechar-modal">' + t(inicio ? 'jogarSemConta' : 'agoraNao') + '</button></div>' +
+        '<p class="pequeno">' + t('mesmaConta') + '</p><p class="pequeno">' + t('guardamos') + ' <a href="privacidade.html">' + t('privacidade') + '</a> · <a href="termos.html">' + t('termos') + '</a></p></div>';
     } else if (m.tipo === 'conta') {
       h = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">' +
         '<div class="topo-modal">' + A.hermit({}) + '<h2 id="mt">' + t('conta') + '</h2></div>' +
@@ -361,9 +363,35 @@
   }
   const ir = (h) => { if (location.hash === h) render(); else location.hash = h; };
 
+  // ---------- Porta: a primeira missão é livre; as outras, o treino e o diagnóstico pedem para entrar ----------
+  // O que foi feito sem conta fica no aparelho e vai junto para a conta. No computador de quem desenvolve (localhost) a porta
+  // fica aberta, porque o login só funciona no endereço publicado. Quem já entrou passa mesmo com a conta fora do ar.
+  const PEDIDA = 'hermit-rs:pedida';
+  let telaVista = '#/';
+  function esquecerPedida() { try { sessionStorage.removeItem(PEDIDA); } catch (e) { /* sem armazenamento */ } }
+  function precisaEntrar(r) {
+    if (!(r.tela === 'missao' && r.missao !== MISSOES[0]) && r.tela !== 'treino' && r.tela !== 'diagnostico') return false;
+    if (NUVEM.logado || NUVEM.sessaoGuardada()) return false;
+    return !!window.PORTA_FECHADA || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  }
+  function irParaPedida() {
+    let h = null;
+    try { h = sessionStorage.getItem(PEDIDA); } catch (e) { /* sem armazenamento */ }
+    esquecerPedida();
+    if (/^#\/[\w/-]+$/.test(h || '')) { M = null; ir(h); }
+  }
+
   let M = null; // estado da missão aberta (não é salvo)
   function render(manterFoco) {
     const r = rota();
+    if (precisaEntrar(r)) {
+      try { sessionStorage.setItem(PEDIDA, location.hash); } catch (e) { /* sem armazenamento */ }
+      history.replaceState(null, '', telaVista);
+      if (!M) render();
+      abrirModal('pedir');
+      return;
+    }
+    telaVista = location.hash || '#/';
     alternarMenu(false);
     if (r.tela === 'ir') {
       S.inicio = Math.max(S.inicio || 0, MUNDOS.indexOf(r.mundo) + 1);
@@ -1289,7 +1317,11 @@
     som(el) { S.som = el.dataset.v === '1'; salvar(); SOM.definir(S.som); SOM.tocar('clique'); renderMenu(); menu.querySelector('[data-acao="som"][aria-pressed="true"]').focus(); },
     escala(el) { S.escala = Number(el.dataset.v); salvar(); aplicarPreferencias(); renderMenu(); menu.querySelector('[data-acao="escala"][aria-pressed="true"]').focus(); },
     movimento(el) { S.movimento = el.dataset.v; salvar(); aplicarPreferencias(); renderMenu(); menu.querySelector('[data-acao="movimento"][aria-pressed="true"]').focus(); },
-    entrar(el) { NUVEM.entrar(el.dataset.v); },
+    async entrar(el) {
+      const tipo = modalAtual && modalAtual.tipo;
+      if (!await NUVEM.entrar(el.dataset.v) && modalAtual && modalAtual.tipo === tipo) { modalAtual.extra = { aviso: t('loginIndisponivel') }; renderModal(); }
+    },
+    'conta-denovo'(el) { el.disabled = true; NUVEM.iniciar(); },
     sair() { fecharModal(); NUVEM.sair(); },
     baixar() { baixarDados(); },
     'apagar-conta'() { if (NUVEM.logado) abrirModal('apagar'); },
@@ -1347,7 +1379,7 @@
   });
   $('#marca').addEventListener('click', () => { SOM.tocar('clique'); ir('#/'); });
   bAjustes.addEventListener('click', () => { SOM.tocar('clique'); alternarMenu(); });
-  bConta.addEventListener('click', () => { SOM.tocar('clique'); abrirModal(NUVEM.logado ? 'conta' : 'bemvindo'); });
+  bConta.addEventListener('click', () => { SOM.tocar('clique'); abrirModal(NUVEM.logado ? 'conta' : 'entrar'); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { alternarMenu(false); bAjustes.focus(); } });
   document.addEventListener('click', (e) => { if (!menu.hidden && e.target.isConnected && !menu.contains(e.target) && !bAjustes.contains(e.target)) alternarMenu(false); });
   window.addEventListener('hashchange', () => render());
@@ -1356,9 +1388,9 @@
   // Quem já tinha missões feitas antes da revisão espaçada ganha os cartões, já prontos para revisar.
   MISSOES.filter((x) => feita(x.id)).forEach((x) => cartoesDe(x).forEach((k) => { if (!S.revisao[k]) S.revisao[k] = { caixa: 0, proxima: Date.now() }; }));
   render();
-  // Na primeira visita, o Hermit recebe a pessoa com os botões de login (Google, GitHub, Microsoft) e "Jogar sem conta".
+  // Na primeira visita, o Hermit recebe a pessoa com os botões de login (Google, GitHub, Microsoft) e o começo pela primeira missão.
   const DIAS = (Date.now() - (S.ultimaVisita || Date.now())) / 86400000;
-  if (!S.bemvindo && !nFeitas()) abrirModal('bemvindo');
+  if (modalAtual) { /* a pessoa abriu um link que pede conta */ } else if (!S.bemvindo && !nFeitas()) abrirModal('bemvindo');
   else if (DIAS >= 3 && nFeitas() && porId(S.ultimaMissao)) abrirModal('volta');
   S.ultimaVisita = Date.now();
   try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* ignore */ }
@@ -1366,14 +1398,17 @@
   NUVEM.iniciar({
     mudou() {
       aplicarPreferencias();
-      if (modalAtual && (modalAtual.tipo === 'bemvindo' || modalAtual.tipo === 'convite')) {
+      if (modalAtual && DE_ENTRAR.includes(modalAtual.tipo)) {
         if (NUVEM.logado) { fecharModal(); toast(t('sincronizado')); } else renderModal();
       }
       if (rota().tela !== 'missao') render(true);
+      if (NUVEM.logado) irParaPedida();
     },
     progresso: progressoNuvem,
     juntar,
-    aviso(k) { toast(t(k)); }
+    aviso(k) { toast(t(k)); },
+    // O login voltou com erro: a janela explica.
+    erro(e) { abrirModal('entrar', { aviso: t(e.cancelou ? 'erroCancelado' : 'erroLogin') + (e.codigo && !e.cancelou ? ' (' + e.codigo + ')' : '') }); }
   });
   window.HermitJogo = { estado: () => S, rota };
 })();
