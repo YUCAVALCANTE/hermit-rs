@@ -243,7 +243,7 @@ async function pecasDoHub(ctx) {
   const ctx2 = await browser.newContext();
   await pecasDoHub(ctx2);
   await ctx2.addInitScript(() => { localStorage.setItem('hermit-rs-v1', JSON.stringify({ v: 1, idioma: 'pt', bemvindo: true, feitas: {}, codigo: {} })); });
-  await ctx2.route('https://cdn.jsdelivr.net/**', (r) => r.abort());
+  await ctx2.route('**/js/vendor/supabase.js', (r) => r.abort());
   const p2 = await ctx2.newPage();
   await p2.goto(URL_BASE + '#/');
   await p2.click('[data-acao="diagnostico"]');
@@ -269,7 +269,7 @@ async function pecasDoHub(ctx) {
   // 4e. Concha modular e certificado (curso inteiro concluído)
   const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await pecasDoHub(ctx3);
-  await ctx3.route('https://cdn.jsdelivr.net/**', (r) => r.abort());
+  await ctx3.route('**/js/vendor/supabase.js', (r) => r.abort());
   const p3 = await ctx3.newPage();
   await p3.goto(URL_BASE + '#/');
   await p3.evaluate(() => {
