@@ -102,6 +102,16 @@ def resultado_programa(r):
     return {'tipo': 'panico', 'texto': (r['stdout'].rstrip() + '\n' + limpar_panico(r['stderr'])).strip()}
 
 
+def conferir_palpite(s, onde):
+    """O palpite pede a saída do exemplo antes de mostrá-la: a certa é a saída real, aqui só vêm as erradas."""
+    erradas = s['palpite'].get('erradas', [])
+    texto_bilingue(s['palpite'].get('porque'), onde + '.porque')
+    if not s.get('saida'):
+        falha(f'{onde}: só cabe num exemplo que escreve na tela')
+    if len(erradas) < 2 or len({e.strip() for e in erradas} | {s.get('saida', '')}) != len(erradas) + 1:
+        falha(f'{onde}: precisa de pelo menos 2 saídas erradas, diferentes entre si e da saída real')
+
+
 def gerar_licao(m, pasta):
     onde = m['id']
     for i, s in enumerate(m.get('slides', [])):
@@ -114,6 +124,8 @@ def gerar_licao(m, pasta):
             s['codigo'] = codigo.rstrip()
             s['saida'] = r['stdout'].rstrip()
             del s['arquivo']
+        if s.get('palpite'):
+            conferir_palpite(s, f'{onde}.slides[{i}].palpite')
     p = m['pergunta']
     conferir_opcoes(p, onde + '.pergunta')
     if p.get('arquivo'):

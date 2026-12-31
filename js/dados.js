@@ -37,6 +37,16 @@ window.HERMIT_DADOS = {
         "pt": "Este é o menor programa útil. fn main() é o ponto de partida: tudo o que está entre as chaves { } acontece quando o programa roda. println! escreve uma linha na tela, e o texto vai entre aspas. O ponto e vírgula fecha a instrução.",
         "en": "This is the smallest useful program. fn main() is the starting point: everything between the braces { } happens when the program runs. println! writes one line on the screen, with the text in quotes. The semicolon ends the instruction."
        },
+       "palpite": {
+        "erradas": [
+         "fn main()",
+         "println!(\"Olá, Nacre!\");"
+        ],
+        "porque": {
+         "pt": "println! escreve só o que está entre as aspas. O resto do código não aparece na tela.",
+         "en": "println! writes only what is between the quotes. The rest of the code does not show on the screen."
+        }
+       },
        "codigo": "fn main() {\n    println!(\"Olá, Nacre!\");\n}",
        "saida": "Olá, Nacre!"
       },
@@ -732,6 +742,16 @@ window.HERMIT_DADOS = {
        "texto": {
         "pt": "Com ..= o último número entra: 1..=4 vai de 1 a 4.",
         "en": "With ..= the last number is included: 1..=4 goes from 1 to 4."
+       },
+       "palpite": {
+        "erradas": [
+         "Conferindo caixa 1\nConferindo caixa 2\nConferindo caixa 3",
+         "Conferindo caixa {caixa}"
+        ],
+        "porque": {
+         "pt": "1..=4 inclui o 4: o laço dá quatro voltas, e a cada volta caixa vale um número.",
+         "en": "1..=4 includes 4: the loop runs four times, and caixa holds a new number each time."
+        }
        },
        "codigo": "fn main() {\n    for caixa in 1..=4 {\n        println!(\"Conferindo caixa {caixa}\");\n    }\n}",
        "saida": "Conferindo caixa 1\nConferindo caixa 2\nConferindo caixa 3\nConferindo caixa 4"
@@ -1501,6 +1521,16 @@ window.HERMIT_DADOS = {
         "pt": "Uma String guarda texto numa memória que ela possui. Em vez de copiar essa memória, let nova_dona = peca TRANSFERE a posse (move). A partir daí, só nova_dona pode usar a peça: cada valor tem exatamente um dono.",
         "en": "A String keeps text in memory it owns. Instead of copying that memory, let nova_dona = peca TRANSFERS ownership (a move). From then on, only nova_dona can use the part: every value has exactly one owner."
        },
+       "palpite": {
+        "erradas": [
+         "Agora a peça é de nova_dona: peca",
+         "Agora a peça é de nova_dona:"
+        ],
+        "porque": {
+         "pt": "O texto mudou de dona, mas continua o mesmo: nova_dona guarda ENG-7.",
+         "en": "The text changed owners but is still the same: nova_dona holds ENG-7."
+        }
+       },
        "codigo": "fn main() {\n    let peca = String::from(\"ENG-7\");\n    let nova_dona = peca;\n    println!(\"Agora a peça é de nova_dona: {nova_dona}\");\n}",
        "saida": "Agora a peça é de nova_dona: ENG-7"
       },
@@ -1563,6 +1593,16 @@ window.HERMIT_DADOS = {
        "texto": {
         "pt": "Para ter a peça de volta, a função devolve o valor. Quem chama guarda o retorno numa variável, que pode até ter o mesmo nome.",
         "en": "To get the part back, the function returns the value. The caller stores the result in a variable, which can even have the same name."
+       },
+       "palpite": {
+        "erradas": [
+         "engrenagem A",
+         "engrenagem A engrenagem A (polida)"
+        ],
+        "porque": {
+         "pt": "polir recebe a peça, acrescenta \" (polida)\" e devolve. A variável nova guarda o que voltou.",
+         "en": "polir takes the part, adds \" (polida)\" and gives it back. The new variable holds what came back."
+        }
        },
        "codigo": "fn polir(peca: String) -> String {\n    let mut p = peca;\n    p.push_str(\" (polida)\");\n    p\n}\n\nfn main() {\n    let engrenagem = String::from(\"engrenagem A\");\n    let engrenagem = polir(engrenagem);\n    println!(\"{engrenagem}\");\n}",
        "saida": "engrenagem A (polida)"
@@ -2227,6 +2267,16 @@ window.HERMIT_DADOS = {
         "pt": "Com &mut você empresta para alteração. A variável precisa ter mut, e a chamada também diz &mut, para ficar claro quem pode mudar o quê.",
         "en": "With &mut you lend for changing. The variable needs mut, and the call also says &mut, so it is clear who may change what."
        },
+       "palpite": {
+        "erradas": [
+         "ENG-7",
+         "revisado ENG-7"
+        ],
+        "porque": {
+         "pt": "A função recebeu o próprio registro emprestado para alterar, então a mudança continua depois dela.",
+         "en": "The function borrowed the record itself to change it, so the change stays after it ends."
+        }
+       },
        "codigo": "fn acrescentar(texto: &mut String) {\n    texto.push_str(\" revisado\");\n}\n\nfn main() {\n    let mut registro = String::from(\"ENG-7\");\n    acrescentar(&mut registro);\n    println!(\"{registro}\");\n}",
        "saida": "ENG-7 revisado"
       },
@@ -2295,6 +2345,16 @@ window.HERMIT_DADOS = {
        "texto": {
         "pt": "Uma função que só lê texto deve receber &str. Assim ela aceita uma String emprestada (&aviso) e também texto entre aspas. Quem emprestou continua dono.",
         "en": "A function that only reads text should take &str. That way it accepts a borrowed String (&aviso) and also quoted text. The lender stays the owner."
+       },
+       "palpite": {
+        "erradas": [
+         "[alto-falante] turno trocado\n[alto-falante] porta 3 aberta",
+         "turno trocado\nporta 3 aberta\no aviso continua aqui: turno trocado"
+        ],
+        "porque": {
+         "pt": "anunciar só leu o aviso. main continua dono dele e pode usá-lo na última linha.",
+         "en": "anunciar only read the notice. main still owns it and can use it on the last line."
+        }
        },
        "codigo": "fn anunciar(msg: &str) {\n    println!(\"[alto-falante] {msg}\");\n}\n\nfn main() {\n    let aviso = String::from(\"turno trocado\");\n    anunciar(&aviso);\n    anunciar(\"porta 3 aberta\");\n    println!(\"o aviso continua aqui: {aviso}\");\n}",
        "saida": "[alto-falante] turno trocado\n[alto-falante] porta 3 aberta\no aviso continua aqui: turno trocado"
@@ -2970,6 +3030,16 @@ window.HERMIT_DADOS = {
         "pt": "Quando uma função recebe referências e devolve outra, às vezes o Rust precisa saber de qual entrada o resultado depende. A anotação 'a (lê-se \"tempo de vida a\") descreve essa relação: o resultado vale enquanto as entradas valerem.",
         "en": "When a function receives references and returns one, Rust sometimes needs to know which input the result depends on. The annotation 'a (read \"lifetime a\") describes that relationship: the result is valid as long as the inputs are."
        },
+       "palpite": {
+        "erradas": [
+         "ROT-2",
+         "ENG-7 ROT-2"
+        ],
+        "porque": {
+         "pt": "A função devolve a, a primeira referência. A anotação 'a não muda o que ela faz.",
+         "en": "The function returns a, the first reference. The 'a annotation does not change what it does."
+        }
+       },
        "codigo": "fn primeiro_codigo<'a>(a: &'a str, _b: &'a str) -> &'a str {\n    a\n}\n\nfn main() {\n    let x = String::from(\"ENG-7\");\n    let y = String::from(\"ROT-2\");\n    println!(\"{}\", primeiro_codigo(&x, &y));\n}",
        "saida": "ENG-7"
       },
@@ -3030,6 +3100,16 @@ window.HERMIT_DADOS = {
        "texto": {
         "pt": "Com duas referências de entrada, o Rust não adivinha de qual delas a saída depende. Aí você escreve: <'a> dá um nome ao tempo de vida, e cada &'a liga entradas e saída.",
         "en": "With two input references, Rust does not guess which one the output depends on. Then you write it: <'a> names the lifetime, and each &'a ties inputs and output together."
+       },
+       "palpite": {
+        "erradas": [
+         "mais curto: escotilha",
+         "mais curto: 5"
+        ],
+        "porque": {
+         "pt": "porta tem 5 letras e escotilha tem 9. A função devolve o texto, não o tamanho.",
+         "en": "porta has 5 letters and escotilha has 9. The function returns the text, not its length."
+        }
        },
        "codigo": "fn mais_curto<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() <= b.len() { a } else { b }\n}\n\nfn main() {\n    let x = String::from(\"porta\");\n    let y = String::from(\"escotilha\");\n    let r = mais_curto(&x, &y);\n    println!(\"mais curto: {r}\");\n}",
        "saida": "mais curto: porta"
@@ -3551,6 +3631,16 @@ window.HERMIT_DADOS = {
         "pt": "enum lista as formas possíveis de algo: um Estado é Desligado OU Ligado. match escolhe o que fazer em cada caso, e o compilador exige que todos os casos sejam tratados.",
         "en": "enum lists the possible forms of something: a Estado is Desligado OR Ligado. match picks what to do in each case, and the compiler requires every case to be handled."
        },
+       "palpite": {
+        "erradas": [
+         "luz apagada",
+         "Ligado"
+        ],
+        "porque": {
+         "pt": "main passa Estado::Ligado, e o match devolve o texto desse caso.",
+         "en": "main passes Estado::Ligado, and match returns the text for that case."
+        }
+       },
        "codigo": "enum Estado {\n    Desligado,\n    Ligado,\n}\n\nfn painel(estado: Estado) -> &'static str {\n    match estado {\n        Estado::Desligado => \"luz apagada\",\n        Estado::Ligado => \"luz acesa\",\n    }\n}\n\nfn main() {\n    println!(\"{}\", painel(Estado::Ligado));\n}",
        "saida": "luz acesa"
       },
@@ -3613,6 +3703,16 @@ window.HERMIT_DADOS = {
        "texto": {
         "pt": "Uma variante de enum pode carregar dados, como Temperatura(31). No match, você dá um nome a esse dado, g por exemplo, e usa do lado direito da seta.",
         "en": "An enum variant can carry data, like Temperatura(31). In the match, you give that data a name, g for example, and use it on the right of the arrow."
+       },
+       "palpite": {
+        "erradas": [
+         "temperatura: 31 graus",
+         "temperatura: g graus\npressão: p bar\nsensor desligado"
+        ],
+        "porque": {
+         "pt": "São três chamadas, uma para cada variante, e o número guardado entra no lugar de g e de p.",
+         "en": "There are three calls, one for each variant, and the stored number takes the place of g and p."
+        }
        },
        "codigo": "enum Leitura {\n    Temperatura(i32),\n    Pressao(i32),\n    Desligado,\n}\n\nfn mostrar(l: Leitura) {\n    match l {\n        Leitura::Temperatura(g) => println!(\"temperatura: {g} graus\"),\n        Leitura::Pressao(p) => println!(\"pressão: {p} bar\"),\n        Leitura::Desligado => println!(\"sensor desligado\"),\n    }\n}\n\nfn main() {\n    mostrar(Leitura::Temperatura(31));\n    mostrar(Leitura::Pressao(2));\n    mostrar(Leitura::Desligado);\n}",
        "saida": "temperatura: 31 graus\npressão: 2 bar\nsensor desligado"
@@ -4272,6 +4372,16 @@ window.HERMIT_DADOS = {
         "pt": "Generics deixam uma função servir para vários tipos. <T: PartialOrd> diz: qualquer T, desde que saiba se comparar. Isso é um limite de trait (trait bound).",
         "en": "Generics let one function work for many types. <T: PartialOrd> says: any T, as long as it can be compared. That is a trait bound."
        },
+       "palpite": {
+        "erradas": [
+         "3 2.5",
+         "9 1.0"
+        ],
+        "porque": {
+         "pt": "A mesma função compara inteiros e números com casas decimais: 9 é maior que 3, e 2.5 é maior que 1.0.",
+         "en": "The same function compares integers and decimals: 9 is greater than 3, and 2.5 is greater than 1.0."
+        }
+       },
        "codigo": "fn maior<T: PartialOrd>(a: T, b: T) -> T {\n    if a > b { a } else { b }\n}\n\nfn main() {\n    println!(\"{} {}\", maior(3, 9), maior(2.5, 1.0));\n}",
        "saida": "9 2.5"
       },
@@ -4338,6 +4448,16 @@ window.HERMIT_DADOS = {
        "texto": {
         "pt": ".iter() começa a percorrer uma lista. Nada é calculado até uma etapa final, como sum (soma) ou count (conta quantos).",
         "en": ".iter() starts walking through a list. Nothing is computed until a final step, such as sum or count."
+       },
+       "palpite": {
+        "erradas": [
+         "168 leituras, total 4",
+         "4 leituras, total 12557031"
+        ],
+        "porque": {
+         "pt": "count conta os itens da lista (4) e sum soma os valores (12 + 55 + 70 + 31 = 168).",
+         "en": "count counts the items in the list (4) and sum adds the values (12 + 55 + 70 + 31 = 168)."
+        }
        },
        "codigo": "fn main() {\n    let leituras = vec![12, 55, 70, 31];\n    let total: i32 = leituras.iter().sum();\n    let quantas = leituras.iter().count();\n    println!(\"{quantas} leituras, total {total}\");\n}",
        "saida": "4 leituras, total 168"
@@ -4996,6 +5116,16 @@ window.HERMIT_DADOS = {
         "pt": "Quando algo pode falhar, use Result<T, E>: Ok(valor) ou Err(motivo). A falha vira um valor que você trata, não um travamento.",
         "en": "When something can fail, use Result<T, E>: Ok(value) or Err(reason). Failure becomes a value you handle, not a crash."
        },
+       "palpite": {
+        "erradas": [
+         "42\n'abc' não é número",
+         "Ok(42)\nOk(\"abc\")"
+        ],
+        "porque": {
+         "pt": "{:?} mostra o Result inteiro: o que deu certo vem dentro de Ok, e o que falhou, dentro de Err.",
+         "en": "{:?} shows the whole Result: what worked comes inside Ok, and what failed comes inside Err."
+        }
+       },
        "codigo": "fn ler_numero(texto: &str) -> Result<u32, String> {\n    match texto.parse::<u32>() {\n        Ok(n) => Ok(n),\n        Err(_) => Err(format!(\"'{texto}' não é número\")),\n    }\n}\n\nfn main() {\n    println!(\"{:?}\", ler_numero(\"42\"));\n    println!(\"{:?}\", ler_numero(\"abc\"));\n}",
        "saida": "Ok(42)\nErr(\"'abc' não é número\")"
       },
@@ -5062,6 +5192,16 @@ window.HERMIT_DADOS = {
        "texto": {
         "pt": "if let trata só o caso que interessa: se combinar com Some(v), roda o bloco com v; senão, vai para o else.",
         "en": "if let handles only the case you care about: if it matches Some(v), it runs the block with v; otherwise it goes to else."
+       },
+       "palpite": {
+        "erradas": [
+         "sem sinal",
+         "sinal recebido: Some(88)"
+        ],
+        "porque": {
+         "pt": "sinal combina com Some(v), então v vale 88, já sem o Some em volta.",
+         "en": "sinal matches Some(v), so v is 88, without the Some around it."
+        }
        },
        "codigo": "fn main() {\n    let sinal: Option<i32> = Some(88);\n    if let Some(v) = sinal {\n        println!(\"sinal recebido: {v}\");\n    } else {\n        println!(\"sem sinal\");\n    }\n}",
        "saida": "sinal recebido: 88"
@@ -5904,6 +6044,16 @@ window.HERMIT_DADOS = {
         "pt": "Um canal (mpsc) liga trabalhadores ao console: o transmissor tx envia, o receptor rx recebe. move faz a closure levar o tx consigo: a posse do transmissor vai para a thread.",
         "en": "A channel (mpsc) connects workers to the console: the transmitter tx sends, the receiver rx receives. move makes the closure take tx along: ownership of the transmitter goes to the thread."
        },
+       "palpite": {
+        "erradas": [
+         "Console recebeu: mensagem",
+         "relatório do setor A"
+        ],
+        "porque": {
+         "pt": "A thread envia o texto pelo canal, recv espera por ele, e o console escreve a frase com ele dentro.",
+         "en": "The thread sends the text through the channel, recv waits for it, and the console prints the sentence with it."
+        }
+       },
        "codigo": "use std::sync::mpsc;\nuse std::thread;\n\nfn main() {\n    let (tx, rx) = mpsc::channel();\n    thread::spawn(move || {\n        tx.send(String::from(\"relatório do setor A\")).unwrap();\n    });\n    let mensagem = rx.recv().unwrap();\n    println!(\"Console recebeu: {mensagem}\");\n}",
        "saida": "Console recebeu: relatório do setor A"
       },
@@ -5960,6 +6110,16 @@ window.HERMIT_DADOS = {
        "texto": {
         "pt": "move faz a closure levar consigo o que ela usa. Sem move, a thread tentaria só emprestar algo que pode sumir antes de ela terminar, e o compilador recusa.",
         "en": "move makes the closure take along what it uses. Without move, the thread would only borrow something that might vanish before it finishes, and the compiler refuses."
+       },
+       "palpite": {
+        "erradas": [
+         "total do lote: 3",
+         "total do lote: 3, 8, 2"
+        ],
+        "porque": {
+         "pt": "A thread soma 3 + 8 + 2, e join traz o resultado de volta para main.",
+         "en": "The thread adds 3 + 8 + 2, and join brings the result back to main."
+        }
        },
        "codigo": "use std::thread;\n\nfn main() {\n    let lote = vec![3, 8, 2];\n    let h = thread::spawn(move || {\n        let total: i32 = lote.iter().sum();\n        total\n    });\n    println!(\"total do lote: {}\", h.join().unwrap());\n}",
        "saida": "total do lote: 13"
@@ -6487,6 +6647,16 @@ window.HERMIT_DADOS = {
         "pt": "use traz um nome para perto, para não escrever o caminho inteiro toda vez. HashMap, da biblioteca padrão, guarda pares chave e valor. Comentários com /// viram documentação.",
         "en": "use brings a name close, so you do not write the full path every time. HashMap, from the standard library, stores key and value pairs. Comments with /// become documentation."
        },
+       "palpite": {
+        "erradas": [
+         "ENG-7: 5",
+         "ROT-2: 5"
+        ],
+        "porque": {
+         "pt": "c[\"ENG-7\"] busca o valor guardado com essa chave, que é 3. O 5 pertence a ROT-2.",
+         "en": "c[\"ENG-7\"] looks up the value stored under that key, which is 3. The 5 belongs to ROT-2."
+        }
+       },
        "codigo": "use std::collections::HashMap;\n\n/// Conta quantas peças existem de cada código.\nfn catalogo() -> HashMap<&'static str, u32> {\n    let mut pecas = HashMap::new();\n    pecas.insert(\"ENG-7\", 3);\n    pecas.insert(\"ROT-2\", 5);\n    pecas\n}\n\nfn main() {\n    let c = catalogo();\n    println!(\"ENG-7: {}\", c[\"ENG-7\"]);\n}",
        "saida": "ENG-7: 3"
       },
@@ -6547,6 +6717,16 @@ window.HERMIT_DADOS = {
        "texto": {
         "pt": "get devolve um Option: Some(valor) se a chave existe, None se não existe. Assim procurar algo fora do catálogo não trava.",
         "en": "get returns an Option: Some(value) if the key exists, None if it does not. That way looking for something outside the catalog does not crash."
+       },
+       "palpite": {
+        "erradas": [
+         "arruelas: 80",
+         "arruelas: 0"
+        ],
+        "porque": {
+         "pt": "Só porca foi cadastrada. Para arruela, get devolve None, e o match segue por esse caminho.",
+         "en": "Only porca was registered. For arruela, get returns None, and match takes that path."
+        }
        },
        "codigo": "use std::collections::HashMap;\n\nfn main() {\n    let mut estoque = HashMap::new();\n    estoque.insert(\"porca\", 80);\n    match estoque.get(\"arruela\") {\n        Some(q) => println!(\"arruelas: {q}\"),\n        None => println!(\"arruela não cadastrada\"),\n    }\n}",
        "saida": "arruela não cadastrada"

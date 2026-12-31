@@ -34,7 +34,17 @@
             "pt": "use traz um nome para perto, para não escrever o caminho inteiro toda vez. HashMap, da biblioteca padrão, guarda pares chave e valor. Comentários com /// viram documentação.",
             "en": "use brings a name close, so you do not write the full path every time. HashMap, from the standard library, stores key and value pairs. Comments with /// become documentation."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "ENG-7: 5",
+              "ROT-2: 5"
+            ],
+            "porque": {
+              "pt": "c[\"ENG-7\"] busca o valor guardado com essa chave, que é 3. O 5 pertence a ROT-2.",
+              "en": "c[\"ENG-7\"] looks up the value stored under that key, which is 3. The 5 belongs to ROT-2."
+            }
+          }
         },
         {
           "texto": {
@@ -89,7 +99,17 @@
             "pt": "get devolve um Option: Some(valor) se a chave existe, None se não existe. Assim procurar algo fora do catálogo não trava.",
             "en": "get returns an Option: Some(value) if the key exists, None if it does not. That way looking for something outside the catalog does not crash."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "arruelas: 80",
+              "arruelas: 0"
+            ],
+            "porque": {
+              "pt": "Só porca foi cadastrada. Para arruela, get devolve None, e o match segue por esse caminho.",
+              "en": "Only porca was registered. For arruela, get returns None, and match takes that path."
+            }
+          }
         },
         {
           "texto": {

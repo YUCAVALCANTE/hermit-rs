@@ -34,7 +34,17 @@
             "pt": "Generics deixam uma função servir para vários tipos. <T: PartialOrd> diz: qualquer T, desde que saiba se comparar. Isso é um limite de trait (trait bound).",
             "en": "Generics let one function work for many types. <T: PartialOrd> says: any T, as long as it can be compared. That is a trait bound."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "3 2.5",
+              "9 1.0"
+            ],
+            "porque": {
+              "pt": "A mesma função compara inteiros e números com casas decimais: 9 é maior que 3, e 2.5 é maior que 1.0.",
+              "en": "The same function compares integers and decimals: 9 is greater than 3, and 2.5 is greater than 1.0."
+            }
+          }
         },
         {
           "texto": {
@@ -94,7 +104,17 @@
             "pt": ".iter() começa a percorrer uma lista. Nada é calculado até uma etapa final, como sum (soma) ou count (conta quantos).",
             "en": ".iter() starts walking through a list. Nothing is computed until a final step, such as sum or count."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "168 leituras, total 4",
+              "4 leituras, total 12557031"
+            ],
+            "porque": {
+              "pt": "count conta os itens da lista (4) e sum soma os valores (12 + 55 + 70 + 31 = 168).",
+              "en": "count counts the items in the list (4) and sum adds the values (12 + 55 + 70 + 31 = 168)."
+            }
+          }
         },
         {
           "texto": {

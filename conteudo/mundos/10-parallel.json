@@ -34,7 +34,17 @@
             "pt": "Um canal (mpsc) liga trabalhadores ao console: o transmissor tx envia, o receptor rx recebe. move faz a closure levar o tx consigo: a posse do transmissor vai para a thread.",
             "en": "A channel (mpsc) connects workers to the console: the transmitter tx sends, the receiver rx receives. move makes the closure take tx along: ownership of the transmitter goes to the thread."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "Console recebeu: mensagem",
+              "relatório do setor A"
+            ],
+            "porque": {
+              "pt": "A thread envia o texto pelo canal, recv espera por ele, e o console escreve a frase com ele dentro.",
+              "en": "The thread sends the text through the channel, recv waits for it, and the console prints the sentence with it."
+            }
+          }
         },
         {
           "texto": {
@@ -88,7 +98,17 @@
             "pt": "move faz a closure levar consigo o que ela usa. Sem move, a thread tentaria só emprestar algo que pode sumir antes de ela terminar, e o compilador recusa.",
             "en": "move makes the closure take along what it uses. Without move, the thread would only borrow something that might vanish before it finishes, and the compiler refuses."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "total do lote: 3",
+              "total do lote: 3, 8, 2"
+            ],
+            "porque": {
+              "pt": "A thread soma 3 + 8 + 2, e join traz o resultado de volta para main.",
+              "en": "The thread adds 3 + 8 + 2, and join brings the result back to main."
+            }
+          }
         },
         {
           "texto": {

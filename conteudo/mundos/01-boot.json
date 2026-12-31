@@ -18,6 +18,16 @@
         },
         {
           "texto": { "pt": "Este é o menor programa útil. fn main() é o ponto de partida: tudo o que está entre as chaves { } acontece quando o programa roda. println! escreve uma linha na tela, e o texto vai entre aspas. O ponto e vírgula fecha a instrução.", "en": "This is the smallest useful program. fn main() is the starting point: everything between the braces { } happens when the program runs. println! writes one line on the screen, with the text in quotes. The semicolon ends the instruction." },
+          "palpite": {
+            "erradas": [
+              "fn main()",
+              "println!(\"Olá, Nacre!\");"
+            ],
+            "porque": {
+              "pt": "println! escreve só o que está entre as aspas. O resto do código não aparece na tela.",
+              "en": "println! writes only what is between the quotes. The rest of the code does not show on the screen."
+            }
+          },
           "arquivo": "ex1.rs"
         },
         {

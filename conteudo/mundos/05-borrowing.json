@@ -34,7 +34,17 @@
             "pt": "Com &mut você empresta para alteração. A variável precisa ter mut, e a chamada também diz &mut, para ficar claro quem pode mudar o quê.",
             "en": "With &mut you lend for changing. The variable needs mut, and the call also says &mut, so it is clear who may change what."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "ENG-7",
+              "revisado ENG-7"
+            ],
+            "porque": {
+              "pt": "A função recebeu o próprio registro emprestado para alterar, então a mudança continua depois dela.",
+              "en": "The function borrowed the record itself to change it, so the change stays after it ends."
+            }
+          }
         },
         {
           "texto": {
@@ -96,7 +106,17 @@
             "pt": "Uma função que só lê texto deve receber &str. Assim ela aceita uma String emprestada (&aviso) e também texto entre aspas. Quem emprestou continua dono.",
             "en": "A function that only reads text should take &str. That way it accepts a borrowed String (&aviso) and also quoted text. The lender stays the owner."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "[alto-falante] turno trocado\n[alto-falante] porta 3 aberta",
+              "turno trocado\nporta 3 aberta\no aviso continua aqui: turno trocado"
+            ],
+            "porque": {
+              "pt": "anunciar só leu o aviso. main continua dono dele e pode usá-lo na última linha.",
+              "en": "anunciar only read the notice. main still owns it and can use it on the last line."
+            }
+          }
         },
         {
           "texto": {

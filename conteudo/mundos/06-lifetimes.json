@@ -34,7 +34,17 @@
             "pt": "Quando uma função recebe referências e devolve outra, às vezes o Rust precisa saber de qual entrada o resultado depende. A anotação 'a (lê-se \"tempo de vida a\") descreve essa relação: o resultado vale enquanto as entradas valerem.",
             "en": "When a function receives references and returns one, Rust sometimes needs to know which input the result depends on. The annotation 'a (read \"lifetime a\") describes that relationship: the result is valid as long as the inputs are."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "ROT-2",
+              "ENG-7 ROT-2"
+            ],
+            "porque": {
+              "pt": "A função devolve a, a primeira referência. A anotação 'a não muda o que ela faz.",
+              "en": "The function returns a, the first reference. The 'a annotation does not change what it does."
+            }
+          }
         },
         {
           "texto": {
@@ -89,7 +99,17 @@
             "pt": "Com duas referências de entrada, o Rust não adivinha de qual delas a saída depende. Aí você escreve: <'a> dá um nome ao tempo de vida, e cada &'a liga entradas e saída.",
             "en": "With two input references, Rust does not guess which one the output depends on. Then you write it: <'a> names the lifetime, and each &'a ties inputs and output together."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "mais curto: escotilha",
+              "mais curto: 5"
+            ],
+            "porque": {
+              "pt": "porta tem 5 letras e escotilha tem 9. A função devolve o texto, não o tamanho.",
+              "en": "porta has 5 letters and escotilha has 9. The function returns the text, not its length."
+            }
+          }
         },
         {
           "texto": {

@@ -34,7 +34,17 @@
             "pt": "enum lista as formas possíveis de algo: um Estado é Desligado OU Ligado. match escolhe o que fazer em cada caso, e o compilador exige que todos os casos sejam tratados.",
             "en": "enum lists the possible forms of something: a Estado is Desligado OR Ligado. match picks what to do in each case, and the compiler requires every case to be handled."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "luz apagada",
+              "Ligado"
+            ],
+            "porque": {
+              "pt": "main passa Estado::Ligado, e o match devolve o texto desse caso.",
+              "en": "main passes Estado::Ligado, and match returns the text for that case."
+            }
+          }
         },
         {
           "texto": {
@@ -90,7 +100,17 @@
             "pt": "Uma variante de enum pode carregar dados, como Temperatura(31). No match, você dá um nome a esse dado, g por exemplo, e usa do lado direito da seta.",
             "en": "An enum variant can carry data, like Temperatura(31). In the match, you give that data a name, g for example, and use it on the right of the arrow."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "temperatura: 31 graus",
+              "temperatura: g graus\npressão: p bar\nsensor desligado"
+            ],
+            "porque": {
+              "pt": "São três chamadas, uma para cada variante, e o número guardado entra no lugar de g e de p.",
+              "en": "There are three calls, one for each variant, and the stored number takes the place of g and p."
+            }
+          }
         },
         {
           "texto": {
