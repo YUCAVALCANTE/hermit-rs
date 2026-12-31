@@ -25,42 +25,107 @@
     return {
       v: 1, idioma: b.idioma || 'pt',
       som: b.som !== undefined ? b.som : true, escala: b.escala || 1, movimento: b.movimento || 'normal',
-      livre: false, feitas: {}, codigo: {}, certificado: null, consentiu: false, bemvindo: false, convite: 0, ultimaVisita: 0, ultimaMissao: '',
+      livre: false, feitas: {}, codigo: {}, codigoEm: {}, certificado: null, consentiu: false, bemvindo: false, convite: 0, ultimaVisita: 0, ultimaMissao: '',
       revisao: {}, dias: {}, meta: 0, inicio: 0, ocultas: [], nomeCertificado: '', concluidoEm: 0
     };
   }
+  // ---------- o progresso não se perde por causa de outra aba, de outro aparelho ou de outra pessoa ----------
+  // O que vem do aparelho ou da conta pode estar estragado por dentro: cada campo volta ao tipo certo em vez de travar o jogo.
+  const objeto = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+  const fichas = (o) => Object.fromEntries(Object.entries(objeto(o)).filter(([, f]) => f && typeof f === 'object'));
+  function arrumar(j) {
+    const n = novoEstado(), r = Object.assign({}, n, j);
+    ['codigo', 'codigoEm', 'dias'].forEach((k) => { r[k] = objeto(r[k]); });
+    r.feitas = fichas(r.feitas); r.revisao = fichas(r.revisao);
+    if (!Array.isArray(r.ocultas)) r.ocultas = [];
+    if (!TX[r.idioma]) r.idioma = n.idioma;
+    return r;
+  }
+  let gravado = null;
+  function doAparelho() {
+    const bruto = localStorage.getItem(CHAVE);
+    if (!bruto || bruto === gravado) return null;
+    gravado = bruto;
+    try { const s = JSON.parse(bruto); return s && s.v === 1 ? arrumar(s) : null; } catch (e) { return null; }
+  }
   function carregar() {
-    try {
-      const s = JSON.parse(localStorage.getItem(CHAVE) || 'null');
-      if (s && s.v === 1) return Object.assign(novoEstado(), s);
-    } catch (e) { /* estado corrompido: começa de novo */ }
-    return novoEstado();
+    try { return doAparelho() || novoEstado(); } catch (e) { return novoEstado(); }
   }
   let S = carregar();
-  function salvar() {
-    try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* modo privado */ }
-    NUVEM.salvar();
+  // Duas abas gravam no mesmo lugar: antes de gravar, o que a outra aba escreveu é lido e juntado. S.dono: de quem é o progresso
+  // guardado aqui. S.trocas: quantas vezes o aparelho mudou de dono (a aba que ficou para trás segue a mais nova).
+  function juntarAparelho() {
+    const d = doAparelho();
+    if (!d) return false;
+    if ((d.trocas || 0) > (S.trocas || 0)) { S = Object.assign(d, preferencias()); return true; }
+    if ((d.trocas || 0) < (S.trocas || 0)) return false;
+    unir(d);
+    ['ultimaMissao', 'certificado', 'nomeCertificado', 'dono'].forEach((k) => { S[k] = S[k] || d[k]; });
+    S.bemvindo = S.bemvindo || d.bemvindo;
+    return true;
   }
+  const preferencias = () => ({ idioma: S.idioma, som: S.som, escala: S.escala, movimento: S.movimento });
+  function gravar() {
+    try { juntarAparelho(); const x = JSON.stringify(S); localStorage.setItem(CHAVE, x); gravado = x; } catch (e) { /* modo privado */ }
+  }
+  function salvar() { gravar(); NUVEM.salvar(); }
   // O que vai para a nuvem: só progresso, nunca preferências do aparelho.
-  function progressoNuvem() { return { v: 1, feitas: S.feitas, codigo: S.codigo, consentiu: S.consentiu, revisao: S.revisao, dias: S.dias, inicio: S.inicio, concluidoEm: S.concluidoEm }; }
-  // Junta o progresso do navegador com o da conta: nada feito em um dos dois se perde.
-  function juntar(r) {
-    if (!r || typeof r !== 'object') return;
-    const f = Object.assign({}, r.feitas || {});
+  function progressoNuvem() { return { v: 1, feitas: S.feitas, codigo: S.codigo, codigoEm: S.codigoEm, consentiu: S.consentiu, revisao: S.revisao, dias: S.dias, inicio: S.inicio, concluidoEm: S.concluidoEm }; }
+  // Junta o progresso do navegador com o da conta: nada feito em um dos dois se perde. dono: quem está na conta.
+  function juntar(r, dono) {
+    if (dono && S.dono && S.dono !== dono) trocarDeDono();
+    if (r && typeof r === 'object') unir(arrumar(r));
+    if (dono) { S.dono = dono; retomarGuardado(dono); }
+    gravar();
+  }
+  function unir(r) {
+    const f = Object.assign({}, r.feitas);
     Object.entries(S.feitas).forEach(([k, v]) => {
       const o = f[k];
       f[k] = o ? { xp: Math.max(o.xp || 0, v.xp || 0), transf: !!(o.transf || v.transf) } : v;
     });
     S.feitas = f;
-    S.codigo = Object.assign({}, r.codigo || {}, S.codigo);
+    // Código de cada missão: vale o mais recente, e apagar para recomeçar também conta como mudança.
+    new Set([...Object.keys(r.codigo), ...Object.keys(r.codigoEm)]).forEach((k) => {
+      const er = r.codigoEm[k] || 0, es = S.codigoEm[k] || 0;
+      if (!(er > es || (er === es && S.codigo[k] === undefined))) return;
+      if (r.codigo[k] === undefined) delete S.codigo[k]; else S.codigo[k] = r.codigo[k];
+      if (er) S.codigoEm[k] = er;
+    });
     S.consentiu = !!(S.consentiu || r.consentiu);
-    // Revisão: fica o cartão mais avançado; dias praticados: o maior número de cada dia.
-    Object.entries(r.revisao || {}).forEach(([k, v]) => { const o = S.revisao[k]; if (!o || (v.caixa || 0) > (o.caixa || 0)) S.revisao[k] = v; });
-    Object.entries(r.dias || {}).forEach(([k, v]) => { S.dias[k] = Math.max(S.dias[k] || 0, v || 0); });
+    // Revisão: fica a resposta mais recente; sem data, o cartão mais avançado. Dias praticados: o maior número de cada dia.
+    Object.entries(r.revisao).forEach(([k, v]) => {
+      const o = S.revisao[k], ev = v.em || 0, eo = (o && o.em) || 0;
+      if (!o || ev > eo || (ev === eo && (v.caixa || 0) > (o.caixa || 0))) S.revisao[k] = v;
+    });
+    Object.entries(r.dias).forEach(([k, v]) => { S.dias[k] = Math.max(S.dias[k] || 0, v || 0); });
     S.inicio = Math.max(S.inicio || 0, r.inicio || 0);
     if (r.concluidoEm && (!S.concluidoEm || r.concluidoEm < S.concluidoEm)) S.concluidoEm = r.concluidoEm;
-    try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* ignore */ }
   }
+  // Aparelho dividido: o progresso de quem saiu fica guardado à parte e volta quando essa pessoa entrar de novo.
+  const lugarDe = (dono) => CHAVE + ':guardado:' + dono;
+  function trocarDeDono() {
+    try { localStorage.setItem(lugarDe(S.dono), JSON.stringify(S)); } catch (e) { /* sem espaço */ }
+    S = Object.assign(novoEstado(S), { bemvindo: true, trocas: (S.trocas || 0) + 1 });
+  }
+  function retomarGuardado(dono) {
+    try {
+      const g = JSON.parse(localStorage.getItem(lugarDe(dono)) || 'null');
+      if (g) { unir(arrumar(g)); localStorage.removeItem(lugarDe(dono)); }
+    } catch (e) { /* estragado ou sem armazenamento */ }
+  }
+  function mudarCodigo(id, codigo) {
+    if (codigo === undefined) delete S.codigo[id]; else S.codigo[id] = codigo;
+    S.codigoEm[id] = Date.now();
+  }
+  // Outra aba gravou: as telas de consulta se atualizam; missão, treino e diagnóstico não são refeitos por baixo da pessoa.
+  window.addEventListener('storage', (e) => {
+    if (e.key !== CHAVE || !e.newValue) return;
+    try {
+      if (!juntarAparelho() || modalAtual || !menu.hidden || ['missao', 'treino', 'diagnostico', 'certificado'].includes(rota().tela)) return;
+      const y = window.scrollY; render(true); window.scrollTo(0, y);
+    } catch (er) { /* sem armazenamento */ }
+  });
 
   const t = (k) => TX[S.idioma][k];
   const tr = (o) => (o ? (o[S.idioma] || o.pt || '') : '');
@@ -122,6 +187,7 @@
   function responderCartao(k, acertou) {
     const c = S.revisao[k] || { caixa: 0 };
     c.caixa = acertou ? Math.min(INTERVALOS.length - 1, (c.caixa || 0) + 1) : 0;
+    c.em = Date.now();
     c.proxima = Date.now() + (acertou ? INTERVALOS[c.caixa] : 1) * DIA;
     S.revisao[k] = c;
   }
@@ -1053,7 +1119,7 @@
       toast(t('ajudaParado'));
       SOM.tocar('garra');
     }, 180000);
-    ed.addEventListener('input', () => { S.codigo[M.missao.id] = ed.value; salvarDepois(); atualizar(); });
+    ed.addEventListener('input', () => { mudarCodigo(M.missao.id, ed.value); salvarDepois(); atualizar(); });
     ed.addEventListener('scroll', rolar);
     ed.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { liberarTab = true; return; }
@@ -1085,7 +1151,7 @@
     if (!S.consentiu) { abrirModal('consentimento'); return; }
     const ed = $('#editor');
     const codigo = ed ? ed.value : codigoAtual();
-    S.codigo[M.missao.id] = codigo;
+    if (S.codigo[M.missao.id] !== codigo) mudarCodigo(M.missao.id, codigo);
     salvar();
     M.verificando = true;
     SOM.tocar('enviar');
@@ -1308,9 +1374,9 @@
       const ult = main.querySelector('.pistas li:last-child');
       if (ult) { ult.setAttribute('tabindex', '-1'); ult.focus(); }
     },
-    restaurar() { delete S.codigo[M.missao.id]; salvar(); M.ultimo = null; renderMissao(); $('#editor').focus(); },
+    restaurar() { mudarCodigo(M.missao.id); salvar(); M.ultimo = null; renderMissao(); $('#editor').focus(); },
     solucao() { M.solucao = true; SOM.tocar('pista'); renderMissao(); },
-    'usar-solucao'() { S.codigo[M.missao.id] = M.missao.codigo.solucao; salvar(); renderMissao(); $('#editor').focus(); },
+    'usar-solucao'() { mudarCodigo(M.missao.id, M.missao.codigo.solucao); salvar(); renderMissao(); $('#editor').focus(); },
     'sem-verificar'() { M.aprovado = true; M.ultimo = null; ACOES.avancar(); },
     consentir() { S.consentiu = true; salvar(); modalAtual = null; $('#modal-raiz').innerHTML = ''; verificar(); },
     idioma(el) { S.idioma = el.dataset.v; salvar(); render(true); alternarMenu(true); },
@@ -1393,7 +1459,7 @@
   if (modalAtual) { /* a pessoa abriu um link que pede conta */ } else if (!S.bemvindo && !nFeitas()) abrirModal('bemvindo');
   else if (DIAS >= 3 && nFeitas() && porId(S.ultimaMissao)) abrirModal('volta');
   S.ultimaVisita = Date.now();
-  try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) { /* ignore */ }
+  gravar();
   METRICAS.ev('inicio', {});
   NUVEM.iniciar({
     mudou() {

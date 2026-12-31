@@ -42,6 +42,7 @@ jobs:
           sleep 1
           node testes/e2e.js http://localhost:8765/
           node testes/nuvem.mjs http://localhost:8765/
+          node testes/aparelhos.mjs http://localhost:8765/
           node testes/porta.mjs http://localhost:8765/
           node testes/biblioteca.mjs http://localhost:8765/
 

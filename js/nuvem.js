@@ -24,8 +24,6 @@
   let estado = 'carregando'; // carregando | fora | dentro | off
   let ao = { mudou() {}, progresso() { return null; }, juntar(a) { return a; }, aviso() {}, erro() {} };
   let envioT = null;
-  // lido: o progresso da conta já foi lido e juntado nesta sessão. Sem isso, nada é gravado por cima dele.
-  let lido = false;
 
   // Se o login volta com erro, o Supabase põe error=... no endereço. Lê e limpa já ao carregar, antes de o jogo usar o # como
   // tela. Do endereço só aproveita o código curto, nunca o texto: um link qualquer poderia trazer texto falso.
@@ -95,37 +93,50 @@
     if (!ses) { usuario = null; estado = 'fora'; ao.mudou(); return; }
     usuario = ses.user;
     estado = 'dentro';
-    lido = false;
-    const leu = await ler();
-    if (!leu && usuario) ao.aviso('offline');
+    await enviar();
     ao.mudou();
-    if (leu) salvar();
   }
 
-  // Lê a linha da pessoa e junta com o que está no aparelho. Se falhar, a próxima gravação tenta de novo.
+  // Lê a linha da pessoa e junta com o que está no aparelho. Se falhar, nada é gravado.
   async function ler() {
     const quem = usuario.id;
     const { data, error } = await sb.from(NUVEM.tabela).select('dados').eq('user_id', quem).maybeSingle();
     if (error || !usuario || usuario.id !== quem) return false;
-    lido = true;
-    ao.juntar(data && data.dados);
+    ao.juntar(data && data.dados, quem);
     return true;
   }
 
-  function salvar() {
+  function salvar(ms) {
     if (!sb || !usuario) return;
     clearTimeout(envioT);
-    envioT = setTimeout(enviar, 700);
+    envioT = setTimeout(enviar, ms || 700);
   }
 
-  async function enviar() {
-    if (!sb || !usuario) return;
-    if (!lido && !await ler()) { if (usuario) ao.aviso('offline'); return; }
-    const dados = ao.progresso();
-    if (!dados) return;
-    const { error } = await sb.from(NUVEM.tabela).upsert({ user_id: usuario.id, dados, atualizado: new Date().toISOString() });
-    if (error) ao.aviso('offline');
+  // Antes de cada gravação a conta é lida de novo: outro aparelho pode ter gravado enquanto este estava aberto. Um envio espera o
+  // outro terminar. Devolve true só quando a conta confirmou; se falhar, tenta de novo sozinho algumas vezes.
+  let fila = Promise.resolve(false), falhas = 0;
+  const ate = (ms, tarefa) => Promise.race([tarefa, new Promise((ok) => { setTimeout(ok, ms, false); })]);
+  function enviar() { return (fila = fila.then(enviarJa, enviarJa)); }
+  async function lerEGravar() {
+    if (!await ler()) return false;
+    const { error } = await sb.from(NUVEM.tabela).upsert({ user_id: usuario.id, dados: ao.progresso(), atualizado: new Date().toISOString() });
+    return !error;
   }
+  async function enviarJa() {
+    envioT = null;
+    if (!sb || !usuario) return false;
+    const ok = await ate(20000, lerEGravar().catch(() => false));
+    if (!usuario) return false;
+    if (ok) { falhas = 0; return true; }
+    if (!falhas) ao.aviso('offline');
+    if (!envioT && falhas < 4) salvar([5, 15, 45, 120][falhas++] * 1000);
+    return false;
+  }
+  // Ao trocar de aba ou fechar, o que falta subir sobe logo. Quando a internet volta, também.
+  const jaVai = () => { if (envioT && usuario) { clearTimeout(envioT); enviar(); } };
+  window.addEventListener('pagehide', jaVai);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) jaVai(); });
+  window.addEventListener('online', () => { if (sb && usuario) { clearTimeout(envioT); falhas = 0; enviar(); } });
 
   // Antes de sair da página, confere se o serviço de contas responde. Devolve false se não deu para seguir.
   async function entrar(p) {
@@ -141,11 +152,14 @@
     } catch (e) { return false; }
   }
 
+  // Sair não apaga nada deste aparelho: o que ainda não subiu continua aqui e sobe quando a mesma pessoa entrar de novo.
   async function sair() {
     clearTimeout(envioT);
-    if (sb && usuario) await enviar();
+    if (sb && usuario) await ate(6000, enviar());
+    clearTimeout(envioT);
     usuario = null; estado = 'fora';
-    if (sb) await sb.auth.signOut().catch(() => {});
+    const r = sb && await sb.auth.signOut().catch((e) => ({ error: e }));
+    if (r && r.error) try { Object.keys(localStorage).filter((k) => /^sb-.*-auth-token/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* sem armazenamento */ }
     ao.mudou();
   }
 
@@ -193,7 +207,7 @@
   }
 
   window.HermitNuvem = {
-    iniciar, entrar, sair, sessaoGuardada, salvar, apagarConta, emitirCertificado, provedores, nome, contaParaExportar,
+    iniciar, entrar, sair, sessaoGuardada, salvar: () => salvar(), apagarConta, emitirCertificado, provedores, nome, contaParaExportar,
     icone: (p) => ICONES[p] || '', nomeProvedor: (p) => NOMES[p] || p,
     get estado() { return estado; }, get logado() { return !!usuario; }, get pronto() { return !!sb; }
   };
