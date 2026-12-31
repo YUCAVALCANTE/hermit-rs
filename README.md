@@ -34,9 +34,9 @@ Não há vidas nem cronômetro. As pistas têm três níveis e uma solução apa
 
 O código da oficina é compilado no [Rust Playground](https://play.rust-lang.org/), o serviço público do projeto Rust (decisão 0006 do hub da Code Fauna). Só o código vai, sem cookies nem dados da pessoa, e o jogo pede confirmação antes do primeiro envio. Os testes de cada missão são acrescentados ao código com um token aleatório, e o resultado é classificado em erro de compilação, resultado incorreto, pânico ou aprovado. Toda a camada de execução fica em `js/motor.js`.
 
-## Conta opcional
+## Conta a partir da segunda missão
 
-Dá para jogar sem conta (o progresso fica no navegador). Quem quiser entra com Google, GitHub ou Microsoft e o progresso vai para o Supabase, na mesma conta Code Fauna do Coral.py e do Silk.web. A tabela e as regras de acesso estão em `supabase/esquema.sql`.
+A primeira missão é livre (o progresso fica no navegador). Para continuar, a pessoa entra com Google, GitHub ou Microsoft e o progresso vai para o Supabase, na mesma conta Code Fauna do Coral.py e do Silk.web. A tabela e as regras de acesso estão em `supabase/esquema.sql`.
 
 ## Estatísticas anônimas
 
@@ -51,7 +51,7 @@ js/arte.js            Hermit, Torque, Echo, Rivet, o mapa e as cenas (monta as i
 ferramentas/arte/      geram essas imagens em 3D facetado com o Blender (gerar_estacao.py)
 js/audio.js           efeitos sonoros sintetizados (sem som ambiente)
 js/motor.js           envio ao Rust Playground e classificação do resultado
-js/nuvem.js           login opcional e progresso na nuvem
+js/nuvem.js           login e progresso na nuvem
 js/erros.js           explicação em PT e EN dos erros mais comuns do compilador
 js/metricas.js        estatísticas anônimas (desligáveis)
 js/jogo.js            mapa, setores, missões e progresso

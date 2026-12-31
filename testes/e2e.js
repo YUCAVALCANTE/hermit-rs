@@ -106,7 +106,7 @@ async function pecasDoHub(ctx) {
   await page.click('.modal .b-login.gh');
   const login = await page.evaluate(() => window.__login[0]);
   ok(login.provider === 'github' && login.options.redirectTo.startsWith('http'), 'login GitHub usa redirectTo da página');
-  await page.click('text=Jogar sem conta');
+  await page.click('text=Começar pela primeira missão');
   ok(!(await page.$('.modal')), 'Jogar sem conta fecha o diálogo');
   ok(await page.$eval('#voltar-cf', (a) => a.getAttribute('href')) === '/code-fauna/', 'botão < Code Fauna aponta para /code-fauna/');
   await shot('02-mapa');
