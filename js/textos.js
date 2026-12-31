@@ -134,6 +134,7 @@ window.HERMIT_TEXTOS = {
     falas: {
       hermit: 'Hermit', torque: 'Torque', echo: 'Echo', rivet: 'Rivet'
     },
+    palpite: 'O que você acha que este código escreve na tela?', falaPalpite: 'Dê um palpite antes de ver. Errar aqui não custa nada.', oi: 'Oi!',
     falaSlide: 'Vamos com calma. Leia o texto ao lado e passe quando quiser.',
     falaSlideCodigo: 'Leia o código de cima para baixo, uma linha por vez. Embaixo está o que ele escreve de verdade.',
     falaPergunta: 'Sem pressa e sem vidas para perder. Se errar, eu explico.',
@@ -273,6 +274,7 @@ window.HERMIT_TEXTOS = {
     apagarTitulo: 'Delete your account?', apagarTexto: 'This deletes your Code Fauna account and the cloud progress of every game. Progress in this browser stays here. It cannot be undone.',
     apagarSim: 'Delete account', apagada: 'Account deleted.', apagarErro: 'Could not delete it now. Try again later.',
     falas: { hermit: 'Hermit', torque: 'Torque', echo: 'Echo', rivet: 'Rivet' },
+    palpite: 'What do you think this code writes on the screen?', falaPalpite: 'Take a guess before you see it. Being wrong here costs nothing.', oi: 'Hi!',
     falaSlide: 'Take it easy. Read the text and move on whenever you like.',
     falaSlideCodigo: 'Read the code top to bottom, one line at a time. Below it is what it really prints.',
     falaPergunta: 'No rush and no lives to lose. If you miss, I will explain.',

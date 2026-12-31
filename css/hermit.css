@@ -700,3 +700,12 @@ pre.codigo {
   box-shadow: inset 0 0 40px rgba(0,0,0,.45), 0 18px 40px rgba(0,0,0,.35);
 }
 @media (max-width: 560px) { .oficina-parede { padding: .7rem; border-radius: 12px; } }
+
+/* O palpite: cada opção é uma saída de programa, com as quebras de linha */
+.opcoes.saidas .opcao span { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .95rem; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+/* O gesto de quem espera (js/espera.js) */
+.fala .personagem { position: relative; }
+.oi { position: absolute; z-index: 3; left: 38%; top: -22px; padding: 4px 12px; border-radius: 14px 14px 14px 3px; background: #f3ead9; color: #1d252d; border: 2px solid var(--cobre); font-weight: 800; font-size: 16px; line-height: 1.3; white-space: nowrap; pointer-events: none; animation: oi 2.6s ease both; }
+@keyframes oi { 0%, 100% { opacity: 0; transform: translateY(6px); } 14%, 84% { opacity: 1; transform: none; } }
+.personagem.acena > svg { animation: ola .65s ease-in-out 2; transform-origin: 50% 100%; }
+@keyframes ola { 0%, 100% { transform: none; } 30% { transform: translateY(-5px) rotate(-4deg); } 70% { transform: translateY(-2px) rotate(4deg); } }

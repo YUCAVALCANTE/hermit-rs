@@ -855,6 +855,8 @@
       '<div class="painel">' + corpoEtapa() + '</div></section></div>';
     main.innerHTML = h;
     ligarOficina();
+    // o bicho que fala na lição dá um oi para quem fica parado
+    window.gestoDeEspera(main.querySelector('.fala .personagem'), t('oi'));
   }
 
   function falaAtual() {
@@ -864,6 +866,7 @@
     if (M.humor === 'feliz') return p(t('falaAprovado'));
     if (M.humor === 'erro') return p(t('falaErro'));
     if (et === 'contexto') return (x.briefing || []).map((b) => p(tr(b))).join('');
+    if (et === 'aprender' && x.slides[M.slide].palpite) return p(t('falaPalpite'));
     if (et === 'aprender') return p(x.slides[M.slide].codigo ? t('falaSlideCodigo') : t('falaSlide'));
     if (et === 'pergunta') return p(t('falaPergunta'));
     if (et === 'exercicio') return p(M.exOk[M.ex] ? t('falaAprovado') : t(x.exercicios[M.ex].tipo === 'montar' ? 'falaMontar' : 'falaLacunas'));
@@ -873,11 +876,19 @@
     return p(t('falaCapa'));
   }
 
+  // O palpite: a pessoa diz o que o exemplo escreve antes de ver a saída real. É a primeira pergunta da lição.
+  function palpiteDe(s) {
+    const o = (x) => ({ pt: x, en: x });
+    return {
+      texto: { pt: t('palpite'), en: t('palpite') }, codigo: s.codigo, explicacao: s.palpite.porque,
+      opcoes: [Object.assign(o(s.saida), { certa: true })].concat(s.palpite.erradas.map(o)), resultado: { tipo: 'saida', texto: s.saida }
+    };
+  }
   function pergunta(chave, q, opts) {
     const r = M.resp[chave] || {};
     const confirmada = !!r.confirmada;
     let h = blocoCodigo(q.codigo);
-    h += '<fieldset class="opcoes"><legend>' + esc(tr(q.texto || q.pergunta)) + '</legend>';
+    h += '<fieldset class="opcoes' + (opts.classe ? ' ' + opts.classe : '') + '"><legend>' + esc(tr(q.texto || q.pergunta)) + '</legend>';
     ordemNaTela(q.opcoes).forEach((i) => {
       const o = q.opcoes[i];
       let cl = '';
@@ -889,7 +900,7 @@
     h += '</fieldset>';
     if (!confirmada) {
       h += '<p class="aviso-escolha" id="aviso-' + chave + '" hidden>' + t('escolhaUma') + '</p>' +
-        '<div class="linha-botoes"><button type="button" class="b-pri" data-acao="confirmar" data-chave="' + chave + '">' + t('confirmar') + '</button></div>';
+        '<div class="linha-botoes">' + (opts.antes || '') + '<button type="button" class="b-pri" data-acao="confirmar" data-chave="' + chave + '">' + t('confirmar') + '</button></div>';
     } else {
       const acertou = q.opcoes[r.escolha] && q.opcoes[r.escolha].certa;
       h += '<div class="retorno ' + (acertou ? 'ok' : 'alerta') + '" role="status"><h3>' + (acertou ? t('certo') : t('quase')) + '</h3><p>' + esc(tr(q.explicacao)) + '</p></div>';
@@ -905,11 +916,12 @@
     if (et === 'aprender') {
       const s = x.slides[M.slide];
       const ultimo = M.slide === x.slides.length - 1;
+      const voltar = M.slide > 0 ? '<button type="button" class="b-sec" data-acao="slide" data-v="-1">' + t('anterior') + '</button>' : '';
+      const seguir = '<button type="button" class="b-pri" data-acao="' + (ultimo ? 'avancar' : 'slide') + '" data-v="1">' + (ultimo ? t('irPergunta') : t('proximo')) + '</button>';
       return '<h2>' + IC.licao + t('etapasLicao')[0] + '</h2><p class="slide-cont">' + t('slideDe')(M.slide + 1, x.slides.length) + '</p>' +
-        '<p class="texto-slide">' + esc(tr(s.texto)) + '</p>' + blocoCodigo(s.codigo) +
+        '<p class="texto-slide">' + esc(tr(s.texto)) + '</p>' + (s.palpite ? pergunta('palpite' + M.slide, palpiteDe(s), { classe: 'saidas', antes: voltar, depois: voltar + seguir }) : blocoCodigo(s.codigo) +
         (s.saida !== undefined ? blocoResultado({ tipo: 'saida', texto: s.saida }) : '') +
-        '<div class="linha-botoes">' + (M.slide > 0 ? '<button type="button" class="b-sec" data-acao="slide" data-v="-1">' + t('anterior') + '</button>' : '') +
-        '<button type="button" class="b-pri" data-acao="' + (ultimo ? 'avancar' : 'slide') + '" data-v="1">' + (ultimo ? t('irPergunta') : t('proximo')) + '</button></div>';
+        '<div class="linha-botoes">' + voltar + seguir + '</div>');
     }
     if (et === 'pergunta') {
       return '<h2>' + t('etapasLicao')[1] + '</h2>' + pergunta('licao', x.pergunta, { depois: '<button type="button" class="b-pri" data-acao="concluir">' + t('verResultado') + '</button>' }) +
@@ -1255,6 +1267,7 @@
     livre() { S.livre = !S.livre; salvar(); render(true); },
     slide(el) {
       M.slide = Math.max(0, Math.min(M.missao.slides.length - 1, M.slide + Number(el.dataset.v)));
+      M.humor = '';
       SOM.tocar('deslizar');
       renderMissao();
       focarPainel();
@@ -1273,7 +1286,7 @@
       if (r.escolha === undefined) { const a = $('#aviso-' + k); if (a) a.hidden = false; return; }
       r.confirmada = true;
       M.resp[k] = r;
-      const q = k === 'licao' ? M.missao.pergunta : k === 'previsao' ? M.missao.previsao : M.missao.transferencia;
+      const q = k.startsWith('palpite') ? palpiteDe(M.missao.slides[M.slide]) : k === 'licao' ? M.missao.pergunta : k === 'previsao' ? M.missao.previsao : M.missao.transferencia;
       const ok = q.opcoes[r.escolha].certa;
       METRICAS.ev('resposta', { licao: M.missao.id, exercicio: k, acertou: !!ok });
       SOM.tocar(ok ? 'certo' : 'erro');

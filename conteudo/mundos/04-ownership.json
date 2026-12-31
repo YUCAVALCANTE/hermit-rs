@@ -34,7 +34,17 @@
             "pt": "Uma String guarda texto numa memória que ela possui. Em vez de copiar essa memória, let nova_dona = peca TRANSFERE a posse (move). A partir daí, só nova_dona pode usar a peça: cada valor tem exatamente um dono.",
             "en": "A String keeps text in memory it owns. Instead of copying that memory, let nova_dona = peca TRANSFERS ownership (a move). From then on, only nova_dona can use the part: every value has exactly one owner."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "Agora a peça é de nova_dona: peca",
+              "Agora a peça é de nova_dona:"
+            ],
+            "porque": {
+              "pt": "O texto mudou de dona, mas continua o mesmo: nova_dona guarda ENG-7.",
+              "en": "The text changed owners but is still the same: nova_dona holds ENG-7."
+            }
+          }
         },
         {
           "texto": {
@@ -90,7 +100,17 @@
             "pt": "Para ter a peça de volta, a função devolve o valor. Quem chama guarda o retorno numa variável, que pode até ter o mesmo nome.",
             "en": "To get the part back, the function returns the value. The caller stores the result in a variable, which can even have the same name."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "engrenagem A",
+              "engrenagem A engrenagem A (polida)"
+            ],
+            "porque": {
+              "pt": "polir recebe a peça, acrescenta \" (polida)\" e devolve. A variável nova guarda o que voltou.",
+              "en": "polir takes the part, adds \" (polida)\" and gives it back. The new variable holds what came back."
+            }
+          }
         },
         {
           "texto": {

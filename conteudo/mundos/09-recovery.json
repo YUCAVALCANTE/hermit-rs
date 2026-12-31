@@ -34,7 +34,17 @@
             "pt": "Quando algo pode falhar, use Result<T, E>: Ok(valor) ou Err(motivo). A falha vira um valor que você trata, não um travamento.",
             "en": "When something can fail, use Result<T, E>: Ok(value) or Err(reason). Failure becomes a value you handle, not a crash."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "42\n'abc' não é número",
+              "Ok(42)\nOk(\"abc\")"
+            ],
+            "porque": {
+              "pt": "{:?} mostra o Result inteiro: o que deu certo vem dentro de Ok, e o que falhou, dentro de Err.",
+              "en": "{:?} shows the whole Result: what worked comes inside Ok, and what failed comes inside Err."
+            }
+          }
         },
         {
           "texto": {
@@ -94,7 +104,17 @@
             "pt": "if let trata só o caso que interessa: se combinar com Some(v), roda o bloco com v; senão, vai para o else.",
             "en": "if let handles only the case you care about: if it matches Some(v), it runs the block with v; otherwise it goes to else."
           },
-          "arquivo": "ex2.rs"
+          "arquivo": "ex2.rs",
+          "palpite": {
+            "erradas": [
+              "sem sinal",
+              "sinal recebido: Some(88)"
+            ],
+            "porque": {
+              "pt": "sinal combina com Some(v), então v vale 88, já sem o Some em volta.",
+              "en": "sinal matches Some(v), so v is 88, without the Some around it."
+            }
+          }
         },
         {
           "texto": {

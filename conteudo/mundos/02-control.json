@@ -91,6 +91,16 @@
         },
         {
           "texto": { "pt": "Com ..= o último número entra: 1..=4 vai de 1 a 4.", "en": "With ..= the last number is included: 1..=4 goes from 1 to 4." },
+          "palpite": {
+            "erradas": [
+              "Conferindo caixa 1\nConferindo caixa 2\nConferindo caixa 3",
+              "Conferindo caixa {caixa}"
+            ],
+            "porque": {
+              "pt": "1..=4 inclui o 4: o laço dá quatro voltas, e a cada volta caixa vale um número.",
+              "en": "1..=4 includes 4: the loop runs four times, and caixa holds a new number each time."
+            }
+          },
           "arquivo": "ex2.rs"
         },
         {

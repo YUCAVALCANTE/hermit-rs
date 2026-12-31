@@ -118,6 +118,7 @@ async function pecasDoHub(ctx) {
   await page.waitForSelector('.painel .texto-slide');
   await shot('03-licao');
   for (let i = 0; i < 8; i++) {
+    if (await page.$('[data-chave^="palpite"][data-acao="confirmar"]')) { await page.click('.opcoes.saidas .opcao'); await page.click('text=Confirmar resposta'); }
     const b = await page.$('[data-acao="slide"][data-v="1"]');
     if (!b) break;
     await b.click();
