@@ -59,6 +59,41 @@ await Promise.all([
     const falta = await p.evaluate(() => window.HERMIT_DADOS.mundos.flatMap(m => m.missoes).filter(m => m.slides?.length > 2 && !m.slides[1].palpite).map(m => m.id)); ok(!falta.length, 'toda lição de três partes ou mais tem um palpite: ' + falta);
   })(),
 ]);
+// os sons do jogo e a voz do bicho têm controles separados, e o bicho anda no mapa até o lugar da vez
+{
+  const abre = async (opcoes = {}, de) => {
+    const p = await (await b.newContext({ locale: 'pt-BR', viewport: { width: 1280, height: 800 }, ...opcoes })).newPage();
+    p.erros = []; p.on('pageerror', e => p.erros.push(e.message));
+    await p.addInitScript(() => { window.TOQUES = 0; for (const c of [OscillatorNode, AudioBufferSourceNode]) { const o = c.prototype.start; c.prototype.start = function (...x) { window.TOQUES++; return o.apply(this, x); }; } });
+    await p.goto(BASE);
+    await p.evaluate(async ([de]) => {
+      const J = u => fetch(u).then(r => r.json());
+      const ids = HERMIT_DADOS.mundos.slice(0, 2).flatMap(m => m.missoes.map(x => x.id)); localStorage.setItem('hermit-rs-v1', JSON.stringify({ v: 1, idioma: 'pt', bemvindo: true, feitas: Object.fromEntries(ids.map(x => [x, { em: 1 }])) }));
+      if (de) localStorage.setItem('hermit-rs-caminho', HERMIT_DADOS.mundos[0].id);
+    }, [de]);
+    await p.reload(); await p.locator('.capa-hermit').first().waitFor(); await p.waitForTimeout(700); return p; // espera a conta responder: a tela é redesenhada
+  };
+  const p = await abre(); const toques = () => p.evaluate(() => window.TOQUES);
+  ok(await toques() === 0, 'nada toca antes do primeiro toque');
+  const fala = async () => { await p.waitForTimeout(950); await p.evaluate(() => { window.TOQUES = 0; }); await p.locator('.capa-hermit').first().click({ force: true }); return toques(); };
+  const toca = async () => { await p.evaluate(() => { window.TOQUES = 0; }); await p.locator('#marca').first().click(); return toques(); };
+  const ajusta = async (qual, v) => { const x = p.locator(`[data-acao=${qual}][data-v="${v ? 1 : 0}"]`); if (!await x.isVisible()) await p.locator('#b-ajustes').click(); await x.click(); await p.keyboard.press('Escape'); };
+  ok(await fala() > 0 && await toca() > 0, 'clicar no bicho faz ele falar, e os botões têm som');
+  await ajusta('som', false); ok(await fala() > 0 && await toca() === 0, 'só o som do bicho ligado');
+  await ajusta('somBicho', false); ok(await fala() === 0, 'os dois desligados: silêncio');
+  await p.reload(); await p.locator('.capa-hermit').first().waitFor(); ok(await fala() === 0 && await toca() === 0, 'a escolha fica guardada');
+  ok(!p.erros.length, `sem erro na página ${p.erros}`);
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    const q = await abre({ viewport }, true), anda = q.locator('.hermit-mapa');
+    ok(await q.evaluate(s => document.querySelector(s).getAnimations().length, '.hermit-mapa') === 1 && await q.evaluate(() => localStorage.getItem('hermit-rs-caminho') === HERMIT_DADOS.mundos[0].id), 'o bicho espera o lugar aparecer na tela');
+    await q.evaluate(s => document.querySelector(s).parentElement.scrollIntoView({ block: 'center', behavior: 'instant' }), '.hermit-mapa'); await q.waitForTimeout(400);
+    ok(await anda.evaluate(x => x.classList.contains('andando')), 'e então anda até lá'); await q.waitForTimeout(4700);
+    ok(await anda.evaluate(x => !x.classList.contains('andando') && !x.getAnimations().length), 'chega e para');
+    ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `sem rolagem lateral em ${viewport.width}`);
+    await q.reload(); await anda.waitFor(); ok(await anda.evaluate(x => !x.getAnimations().length), 'não repete o caminho'); ok(!q.erros.length, `sem erro na página ${q.erros}`);
+  }
+  const r = await abre({ reducedMotion: 'reduce' }, true); ok(await r.locator('.hermit-mapa').evaluate(x => !x.getAnimations().length), 'com movimento reduzido, já aparece no lugar certo');
+}
 await b.close();
 console.log(`${oks} conferências ok, ${falhas} falharam`);
 process.exit(falhas ? 1 : 0);

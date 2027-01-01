@@ -709,3 +709,7 @@ pre.codigo {
 @keyframes oi { 0%, 100% { opacity: 0; transform: translateY(6px); } 14%, 84% { opacity: 1; transform: none; } }
 .personagem.acena > svg { animation: ola .65s ease-in-out 2; transform-origin: 50% 100%; }
 @keyframes ola { 0%, 100% { transform: none; } 30% { transform: translateY(-5px) rotate(-4deg); } 70% { transform: translateY(-2px) rotate(4deg); } }
+
+/* o Hermit anda pela estação até o setor da vez; clicar nele, na capa ou na lição, faz ele falar */
+.anda-corpo { display: block; }
+.capa-hermit, .eh-hermit { cursor: pointer; }

@@ -10,6 +10,9 @@
   const MOTOR = window.HermitMotor;
   const NUVEM = window.HermitNuvem;
   const METRICAS = window.HermitMetricas;
+  const VOZ = window.VozDoBicho;
+  // a voz do bicho tem controle próprio; quem já jogava sem som continua sem som
+  const bichoLigado = () => (S.somBicho === undefined ? S.som : S.somBicho);
   const CHAVE = 'hermit-rs-v1';
   const REPO = 'https://github.com/YUCAVALCANTE/hermit-rs';
 
@@ -24,7 +27,7 @@
     const b = base || {};
     return {
       v: 1, idioma: b.idioma || 'pt',
-      som: b.som !== undefined ? b.som : true, escala: b.escala || 1, movimento: b.movimento || 'normal',
+      som: b.som !== undefined ? b.som : true, somBicho: b.somBicho, escala: b.escala || 1, movimento: b.movimento || 'normal',
       livre: false, feitas: {}, codigo: {}, codigoEm: {}, certificado: null, consentiu: false, bemvindo: false, convite: 0, ultimaVisita: 0, ultimaMissao: '',
       revisao: {}, dias: {}, meta: 0, inicio: 0, ocultas: [], nomeCertificado: '', concluidoEm: 0
     };
@@ -64,7 +67,7 @@
     S.bemvindo = S.bemvindo || d.bemvindo;
     return true;
   }
-  const preferencias = () => ({ idioma: S.idioma, som: S.som, escala: S.escala, movimento: S.movimento });
+  const preferencias = () => ({ idioma: S.idioma, som: S.som, somBicho: S.somBicho, escala: S.escala, movimento: S.movimento });
   function gravar() {
     try { juntarAparelho(); const x = JSON.stringify(S); localStorage.setItem(CHAVE, x); gravado = x; } catch (e) { /* modo privado */ }
   }
@@ -268,6 +271,7 @@
     document.documentElement.style.setProperty('--escala', String(S.escala));
     document.body.classList.toggle('sem-movimento', S.movimento === 'reduzido');
     SOM.definir(S.som);
+    VOZ.ligar(bichoLigado());
     $('#pular').textContent = t('pular');
     $('#voltar-leitor').textContent = t('voltarLeitor');
     $('#marca-sub').textContent = t('marcaSub');
@@ -302,6 +306,7 @@
     menu.innerHTML = '<h2>' + t('ajustes') + '</h2>' +
       '<div class="ajuste"><span>' + t('idioma') + '</span>' + grupo('idioma', [['pt', 'PT'], ['en', 'EN']], S.idioma) + '</div>' +
       '<div class="ajuste"><span>' + t('som') + '</span>' + grupo('som', [['1', t('ligado')], ['0', t('desligado')]], S.som ? 1 : 0) + '</div>' +
+      '<div class="ajuste"><span>' + t('somBicho') + '</span>' + grupo('somBicho', [['1', t('ligado')], ['0', t('desligado')]], bichoLigado() ? 1 : 0) + '</div>' +
       '<div class="ajuste"><span>' + t('texto') + '</span>' + grupo('escala', [['1', 'A'], ['1.15', 'A+'], ['1.3', 'A++']], S.escala) + '</div>' +
       '<div class="ajuste"><span>' + t('movimento') + '</span>' + grupo('movimento', [['normal', t('normal')], ['reduzido', t('reduzido')]], S.movimento) + '</div>' +
       '<div class="ajuste"><span>' + t('metaDiaria') + '</span>' + grupo('meta', [['0', t('desligado')], ['1', '1'], ['2', '2'], ['3', '3']], S.meta || 0) + '</div>';
@@ -530,8 +535,8 @@
       const f = feitasMundo(m);
       const selo = seloMundo(m);
       const aqui = atual === m;
-      h += '<div class="modulo col-' + col + ' lin-' + (2 * ato) + (aqui ? ' atual' : '') + (mundoCompleto(m) ? ' completo' : '') + '">' +
-        (aqui ? '<div class="hermit-mapa" aria-hidden="true"><span class="placa-aqui">' + t('voceAqui') + '</span>' + A.hermit({ estado: 'falando', pecas: pecasVisiveis() }) + '</div>' : '') +
+      h += '<div class="modulo col-' + col + ' lin-' + (2 * ato) + (aqui ? ' atual' : '') + (mundoCompleto(m) ? ' completo' : '') + '" data-setor="' + m.id + '">' +
+        (aqui ? '<div class="hermit-mapa" aria-hidden="true"><span class="anda-corpo">' + A.hermit({ estado: 'falando', pecas: pecasVisiveis() }) + '</span><span class="placa-aqui">' + t('voceAqui') + '</span></div>' : '') +
         '<button type="button" class="mundo-cartao' + (ab ? '' : ' trancado') + '" data-acao="abrir-setor" data-v="' + m.id + '"' + (ab ? '' : ' aria-disabled="true"') + '>' +
         '<span class="mini">' + A.cena(m.cena, { ativa: mundoCompleto(m), mini: true }) + '</span><span class="info">' +
         '<span class="num">' + t('setor') + ' ' + String(m.numero).padStart(2, '0') + (ab ? '' : ' · ' + t('trancado')) + '</span>' +
@@ -546,6 +551,8 @@
       (!S.livre && !n ? '<button type="button" class="b-sec" data-acao="diagnostico">' + t('fazerDiagnostico') + '</button>' : '') +
       '<button type="button" class="b-sec" data-acao="livre" aria-pressed="' + S.livre + '">' + (S.livre ? t('fecharTodos') : t('abrirTodos')) + '</button></div></div>';
     main.innerHTML = h;
+    // o Hermit anda de lado pela estação, do setor em que a pessoa estava até o de agora
+    if (atual) window.andarNoMapa(main.querySelector('.hermit-mapa'), Array.from(main.querySelectorAll('[data-setor]'), (el) => ({ id: el.dataset.setor, el })), atual.id);
   }
 
   // Painel de prática no mapa: treino de revisão, meta do dia (opcional) e a semana.
@@ -848,7 +855,7 @@
     if (x.estado) {
       h += '<div class="cartao-estado"><p class="rotulo">' + (ativa ? t('estadoDepois') : t('estadoAntes')) + '</p><p>' + esc(tr(ativa ? x.estado.depois : x.estado.antes)) + '</p></div>';
     }
-    h += '<div class="fala"><div class="personagem">' + (x.personagem === 'hermit' || !x.personagem ? A.hermit({ estado: M.humor || 'falando', pecas: pecasVisiveis() }) : A.personagem(x.personagem)) + '</div>' +
+    h += '<div class="fala"><div class="personagem' + (x.personagem === 'hermit' || !x.personagem ? ' eh-hermit' : '') + '">' + (x.personagem === 'hermit' || !x.personagem ? A.hermit({ estado: M.humor || 'falando', pecas: pecasVisiveis() }) : A.personagem(x.personagem)) + '</div>' +
       '<div class="balao" aria-live="polite"><p class="quem">' + esc(t('falas')[x.personagem] || 'Hermit') + '</p>' + falaAtual() + '</div></div></aside>';
     h += '<section class="painel-missao"><p class="sobre">' + rotuloTipo(x) + ' · ' + tempo(x) + ' · ' + x.xp + ' XP</p><h1>' + esc(tr(x.titulo)) + '</h1>' +
       '<ol class="etapas" aria-label="' + t('etapasRotulo') + '">' + nomes.map((n, i) => '<li' + (i === M.etapa ? ' aria-current="step"' : '') + (i < M.etapa ? ' class="feita"' : '') + '>' + n + '</li>').join('') + '</ol>' +
@@ -1224,6 +1231,7 @@
     M.aprovado = true;
     humor('feliz');
     SOM.tocar(M.seloNovo ? 'selo' : 'sucesso');
+    setTimeout(() => { if (main.querySelector('.conclusao')) VOZ.falar(); }, 2000); // depois da música, o bicho comemora
     if (x.tipo === 'licao') M.concluida = true;
     else M.etapa = M.etapas.indexOf('resultado');
     renderMissao();
@@ -1393,7 +1401,8 @@
     'sem-verificar'() { M.aprovado = true; M.ultimo = null; ACOES.avancar(); },
     consentir() { S.consentiu = true; salvar(); modalAtual = null; $('#modal-raiz').innerHTML = ''; verificar(); },
     idioma(el) { S.idioma = el.dataset.v; salvar(); render(true); alternarMenu(true); },
-    som(el) { S.som = el.dataset.v === '1'; salvar(); SOM.definir(S.som); SOM.tocar('clique'); renderMenu(); menu.querySelector('[data-acao="som"][aria-pressed="true"]').focus(); },
+    somBicho(el) { S.somBicho = el.dataset.v === '1'; salvar(); VOZ.ligar(S.somBicho); renderMenu(); menu.querySelector('[data-acao="somBicho"][aria-pressed="true"]').focus(); VOZ.falar(); },
+    som(el) { S.somBicho = bichoLigado(); S.som = el.dataset.v === '1'; salvar(); SOM.definir(S.som); SOM.tocar('clique'); renderMenu(); menu.querySelector('[data-acao="som"][aria-pressed="true"]').focus(); },
     escala(el) { S.escala = Number(el.dataset.v); salvar(); aplicarPreferencias(); renderMenu(); menu.querySelector('[data-acao="escala"][aria-pressed="true"]').focus(); },
     movimento(el) { S.movimento = el.dataset.v; salvar(); aplicarPreferencias(); renderMenu(); menu.querySelector('[data-acao="movimento"][aria-pressed="true"]').focus(); },
     async entrar(el) {
@@ -1456,6 +1465,7 @@
       SOM.tocar('escolher');
     }
   });
+  document.addEventListener('click', (e) => { if (e.target.closest('.capa-hermit, .eh-hermit')) VOZ.falar(); }); // clicar no Hermit faz ele falar
   $('#marca').addEventListener('click', () => { SOM.tocar('clique'); ir('#/'); });
   bAjustes.addEventListener('click', () => { SOM.tocar('clique'); alternarMenu(); });
   bConta.addEventListener('click', () => { SOM.tocar('clique'); abrirModal(NUVEM.logado ? 'conta' : 'entrar'); });
