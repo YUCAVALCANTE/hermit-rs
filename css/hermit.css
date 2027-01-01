@@ -713,3 +713,11 @@ pre.codigo {
 /* o Hermit anda pela estação até o setor da vez; clicar nele, na capa ou na lição, faz ele falar */
 .anda-corpo { display: block; }
 .capa-hermit, .eh-hermit { cursor: pointer; }
+
+/* o selo do setor é rosqueado no casco, volta a volta, até travar; uma vez só */
+.retorno .selo-novo { display: flex; align-items: center; gap: 12px; }
+.retorno .selo-novo svg { width: 46px; height: 46px; flex: none; }
+.selo-novo svg { animation: selo-rosqueia 1.3s cubic-bezier(.3, .3, .3, 1) .35s both; }
+@keyframes selo-rosqueia { 0% { opacity: 0; transform: rotate(-540deg) scale(1.5); } 25% { opacity: 1; } 80% { transform: rotate(8deg) scale(.96); } 90% { transform: rotate(-3deg); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .selo-novo svg { animation: none; } }
+body.sem-movimento .selo-novo svg { animation: none; }
