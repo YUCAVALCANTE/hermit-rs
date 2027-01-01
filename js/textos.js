@@ -3,7 +3,7 @@
 window.HERMIT_TEXTOS = {
   pt: {
     pular: 'Pular para o conteúdo', voltarLeitor: ' (voltar ao ecossistema)', marcaSub: 'estação Nacre', marcaRotulo: 'Hermit.rs, ir para o mapa',
-    ajustes: 'Ajustes', conta: 'Conta', idioma: 'Idioma', som: 'Sons', ligado: 'Ligado', desligado: 'Desligado', texto: 'Texto', movimento: 'Movimento',
+    ajustes: 'Ajustes', conta: 'Conta', idioma: 'Idioma', som: 'Sons do jogo', somBicho: 'Som do bicho', ligado: 'Ligado', desligado: 'Desligado', texto: 'Texto', movimento: 'Movimento',
     normal: 'Normal', reduzido: 'Reduzido', fechar: 'Fechar',
     capaSobre: 'Code Fauna · Rust e engenharia de software',
     capaTitulo: 'Conserte a estação <em>Nacre</em> aprendendo Rust do zero.',
@@ -146,7 +146,7 @@ window.HERMIT_TEXTOS = {
   },
   en: {
     pular: 'Skip to content', voltarLeitor: ' (back to the ecosystem)', marcaSub: 'Nacre station', marcaRotulo: 'Hermit.rs, go to the map',
-    ajustes: 'Settings', conta: 'Account', idioma: 'Language', som: 'Sounds', ligado: 'On', desligado: 'Off', texto: 'Text', movimento: 'Motion',
+    ajustes: 'Settings', conta: 'Account', idioma: 'Language', som: 'Game sounds', somBicho: 'Animal sounds', ligado: 'On', desligado: 'Off', texto: 'Text', movimento: 'Motion',
     normal: 'Normal', reduzido: 'Reduced', fechar: 'Close',
     capaSobre: 'Code Fauna · Rust and software engineering',
     capaTitulo: 'Repair the <em>Nacre</em> station while learning Rust from zero.',
