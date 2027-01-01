@@ -104,6 +104,7 @@ async function pecasDoHub(ctx) {
   ok(provs.some((p) => /Google/.test(p)) && provs.some((p) => /GitHub/.test(p)) && provs.some((p) => /Microsoft/.test(p)), 'boas-vindas mostra Google, GitHub e Microsoft: ' + provs.join(' | '));
   await shot('01-boas-vindas');
   await page.click('.modal .b-login.gh');
+  await page.waitForFunction(() => window.__login[0]); // o jogo consulta os provedores antes de chamar o login
   const login = await page.evaluate(() => window.__login[0]);
   ok(login.provider === 'github' && login.options.redirectTo.startsWith('http'), 'login GitHub usa redirectTo da página');
   await page.click('text=Começar pela primeira missão');

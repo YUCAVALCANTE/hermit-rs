@@ -16,7 +16,12 @@ async function abrir(ms, opcoes = {}, prefs = {}) {
     addEventListener('DOMContentLoaded', () => new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.classList?.contains('oi')) window.OIS++; }))).observe(document.body, { childList: true, subtree: true }));
   }, ms);
   await p.goto(BASE); await p.locator('.modal [data-acao]', { hasText: /primeira missão/ }).click();
-  if (prefs.movimento) { await p.locator('#b-ajustes').click(); await p.locator('[data-acao=movimento][data-v=' + prefs.movimento + ']').click(); await p.keyboard.press('Escape'); }
+  if (prefs.movimento) {
+    // o botão é redesenhado quando o login termina de carregar, e um clique bem nessa hora se perde: tenta de novo
+    const opcao = p.locator('[data-acao=movimento][data-v=' + prefs.movimento + ']');
+    for (let i = 0; i < 5 && !await opcao.isVisible(); i++) { await p.locator('#b-ajustes').click(); await opcao.waitFor({ timeout: 1000 }).catch(() => {}); }
+    await opcao.click(); await p.keyboard.press('Escape');
+  }
   await p.evaluate(() => { location.hash = '#/missao/boot-programa'; }); await p.locator('.painel .texto-slide').waitFor();
   return p;
 }
