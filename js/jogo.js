@@ -1047,7 +1047,7 @@
     const proxGeral = !prox ? proximaMissao() : null;
     let h = '<div class="retorno ok conclusao" role="status"><h3>' + t('resultado') + (M.xpGanho ? ' · ' + t('xpGanho')(M.xpGanho) : '') + '</h3>';
     if (x.solucaoComentario && x.tipo !== 'licao') h += '<p>' + esc(tr(x.solucaoComentario)) + '</p>';
-    if (M.seloNovo) h += '<p class="selo-msg">' + IC.selo + ' ' + t('seloNovo')(tr(mundo.nome)) + '</p>';
+    if (M.seloNovo) h += '<p class="selo-msg selo-novo">' + IC.selo + ' ' + t('seloNovo')(tr(mundo.nome)) + '</p>';
     if (!prox && mundoCompleto(mundo)) h += '<p>' + t('setorCompleto') + '</p>';
     if (M.pecaNova) h += '<p class="selo-msg">' + t('pecaNova')(t('pecas')[mundo.id]) + '</p>';
     if (M.cursoNovo) h += '<p class="selo-msg">' + t('cursoCompleto') + '</p>';
@@ -1175,7 +1175,7 @@
     M.verificando = true;
     SOM.tocar('enviar');
     renderMissao();
-    let r = await MOTOR.verificar(codigo, M.missao.codigo.oculto);
+    let r = await window.trabalhando(MOTOR.verificar(codigo, M.missao.codigo.oculto), '.fala .personagem');
     if (r.tipo === 'servico') {
       await new Promise((ok) => setTimeout(ok, 2500));
       r = await MOTOR.verificar(codigo, M.missao.codigo.oculto);
