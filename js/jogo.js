@@ -1264,6 +1264,7 @@
   }
 
   // ---------- Ações ----------
+  let ultimoClique = -1e9; // hora do último clique nos botões de apagar a conta
   const ACOES = {
     mapa() { ir('#/'); },
     'abrir-setor'(el) {
@@ -1412,8 +1413,11 @@
     'conta-denovo'(el) { el.disabled = true; NUVEM.iniciar(); },
     sair() { fecharModal(); NUVEM.sair(); },
     baixar() { baixarDados(); },
-    'apagar-conta'() { if (NUVEM.logado) abrirModal('apagar'); },
-    async 'apagar-sim'() {
+    // Duplo clique, toque duplo e tecla segurada contam como um clique só: quem confirma é um clique separado.
+    'apagar-conta'(el, e) { ultimoClique = e.timeStamp; if (NUVEM.logado) abrirModal('apagar'); },
+    async 'apagar-sim'(el, e) {
+      const colado = e.detail > 1 || e.timeStamp - ultimoClique < 600; ultimoClique = e.timeStamp;
+      if (colado) return;
       const ok = await NUVEM.apagarConta();
       if (ok) { S.certificado = null; salvar(); }
       fecharModal();
