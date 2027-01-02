@@ -69,7 +69,7 @@
   }
   const preferencias = () => ({ idioma: S.idioma, som: S.som, somBicho: S.somBicho, escala: S.escala, movimento: S.movimento });
   function gravar() {
-    try { juntarAparelho(); const x = JSON.stringify(S); localStorage.setItem(CHAVE, x); gravado = x; } catch (e) { /* modo privado */ }
+    try { juntarAparelho(); const x = JSON.stringify(S); localStorage.setItem(CHAVE, x); gravado = x; } catch (e) { dispatchEvent(new Event('sem-guardar')); /* modo privado ou sem espaço */ }
   }
   function salvar() { gravar(); NUVEM.salvar(); }
   // O que vai para a nuvem: só progresso, nunca preferências do aparelho.
@@ -472,13 +472,13 @@
     }
     if (r.tela === 'missao') {
       const mundo = mundoDe(r.missao.mundo);
-      if (!aberto(mundo)) { ir('#/'); return; }
+      if (!aberto(mundo)) { Cuidados.aindaFechada(); ir('#/'); return; }
       if (!M || M.missao !== r.missao) { M = novaMissao(r.missao); METRICAS.ev('licao_inicio', { licao: r.missao.id }); }
       renderMissao();
     } else {
       M = null;
       if (r.tela === 'setor') {
-        if (!aberto(r.mundo)) { ir('#/'); return; }
+        if (!aberto(r.mundo)) { Cuidados.aindaFechada(); ir('#/'); return; }
         renderSetor(r.mundo);
       } else if (r.tela === 'treino') renderTreino();
       else if (r.tela === 'diagnostico') renderDiagnostico();
@@ -1173,6 +1173,7 @@
     if (S.codigo[M.missao.id] !== codigo) mudarCodigo(M.missao.id, codigo);
     salvar();
     M.verificando = true;
+    const eu = M;
     SOM.tocar('enviar');
     renderMissao();
     let r = await window.trabalhando(MOTOR.verificar(codigo, M.missao.codigo.oculto), '.fala .personagem');
@@ -1180,7 +1181,7 @@
       await new Promise((ok) => setTimeout(ok, 2500));
       r = await MOTOR.verificar(codigo, M.missao.codigo.oculto);
     }
-    if (!M) return;
+    if (M !== eu) return; // a pessoa já abriu outra missão: o resultado não é dela
     METRICAS.ev('resposta', { licao: M.missao.id, exercicio: 'oficina', acertou: r.tipo === 'aprovado', detalhe: r.tipo });
     M.verificando = false;
     M.ultimo = r;
