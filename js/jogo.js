@@ -798,7 +798,7 @@
     } catch (e) {
       el.disabled = false;
       const m = (e && e.motivo) || 'rede';
-      st.textContent = m === 'curso_incompleto' && e.minimo ? t('certFaltaConta')(e.minimo - (e.feitos || 0)) : (t('certErro')[m] || t('certErro').rede);
+      st.textContent = e && e.texto ? e.texto : m === 'curso_incompleto' && e.minimo ? t('certFaltaConta')(e.minimo - (e.feitos || 0)) : (t('certErro')[m] || t('certErro').rede);
     }
   }
 
